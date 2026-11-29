@@ -86,10 +86,31 @@ Uses the existing Resend account; a reset is two emails. No AWS cost.
    `replace-key` (hidden input) remain for a separate key later. The trade-off: Docs and Identity
    share one key, one rate limit and one sending reputation, so revoking it stops both.
 3. **[O] Yes to the Testing pin + apply**: Identity image with #37, `identity_email_config =
-   { from_address = "no-reply@notify.munaxa.com" }`, and the new bundle version. This goes into the
+   { from_address = "no-reply@mail.munaxa.com" }`, and the new bundle version. This goes into the
    same declaration and apply as the company sign-in pin (munaxa-platform#223) and the School/Work
    re-pins, with one gate for the owner. Claude prepares it and dispatches nothing without the yes.
 4. Claude tests a reset end to end on Testing and reports.
+
+## What happened next (29 Nov) [V]
+
+- 12:25 UTC `copy-from-docs` stopped with `ABORT DOCS_VALUE_IS_NOT_A_RESEND_KEY`, and nothing was
+  written. The pinned `docs-api` version still holds the placeholder, so Docs Testing has no real
+  Resend key, contrary to the assumption above. The owner then created a new **sending-only** key in
+  Resend for the verified domain **mail.munaxa.com** (not notify.munaxa.com) and ran `add-key`.
+- 12:33 UTC: `munaxa-nonprod/identity` `6619f4e2-acbd-4f97-b499-bb9aa0f306e1` AWSCURRENT
+  (`3a9814de` AWSPREVIOUS), `IDENTITY_EMAIL_RESEND_API_KEY` added, both company sign-in keys carried
+  over (script read-back).
+- Testing pin, which joins the combined apply after munaxa-platform#223 and #225:
+  - Identity api `testing-c75c3f3` (`sha256:4f2d9a3c…`, listed in `dssl-exception.tf`). Migrate is
+    unchanged, since there is no schema change since 101ef90.
+  - `identity_email_config = { from_address = "no-reply@mail.munaxa.com" }`.
+  - `secret_version_ids.identity` = `6619f4e2`, with the E-1 manifest and guard following.
+  - `EXPECTED_BASE` in both owner scripts = `6619f4e2`.
+  - `identity-sso-secrets.sh` now carries the Resend key over (review K-I-2). It no longer refuses it
+    as an unknown key.
+  - Declared changes: no new address. Identity, identity-bootstrap, identity-probe,
+    work-demo-account and db-admin were already listed.
+  - Stack tests 136/136 and owner script tests pass locally.
 
 ## Residual risks
 
