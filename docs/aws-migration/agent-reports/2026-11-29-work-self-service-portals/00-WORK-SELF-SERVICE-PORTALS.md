@@ -4,7 +4,7 @@
 
 | Repository | PR | What |
 |---|---|---|
-| munaxa-work | [#66](https://github.com/munaxa/munaxa-work/pull/66) | Portals, own and my-team leave routes, the M-1 working calendar, fixes from the security review, portal Dockerfiles |
+| munaxa-work | [#66](https://github.com/munaxa/munaxa-work/pull/66) | **Merged** as `2ac0fb4`. Portals, own and my-team leave routes, the M-1 working calendar, fixes from the security review, portal Dockerfiles |
 | munaxa-platform | [#235](https://github.com/munaxa/munaxa-platform/pull/235) | Portal services on the Work host, behind their image digests, plus this report |
 | munaxa-work | [#64](https://github.com/munaxa/munaxa-work/pull/64) (lead thread, merged `f390bfa`) | Declares `leave.read-team` and `leave.approve-team` and gives them to the manager persona |
 
