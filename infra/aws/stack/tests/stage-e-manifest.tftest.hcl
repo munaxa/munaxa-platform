@@ -211,6 +211,10 @@ run "stage_e_task_definitions_match_the_manifest" {
       microsoft_client_id = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_SSO_MICROSOFT_CLIENT_ID
       google_client_id    = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_SSO_GOOGLE_CLIENT_ID
     }
+    # Self-service password reset (envs/nonprod.tfvars, 29 Nov 2026): the sender, from the manifest.
+    identity_email_config = {
+      from_address = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_EMAIL_FROM
+    }
     identity_security_config = {
       mfa_primary_kid      = "mfa-nonprod-2026-11"
       mfa_policy           = "privileged"

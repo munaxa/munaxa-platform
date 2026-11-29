@@ -92,10 +92,12 @@ BUNDLE = f"{PREFIX}/identity"
 BASE_KEYS = ["DATABASE_URL", "IDENTITY_SIGNING_PRIVATE_KEY", "IDENTITY_SIGNING_SECRET", "REDIS_URL",
              "REDIS_PASSWORD", "MFA_ENCRYPTION_KEYS"]
 SSO_KEYS = ["IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET"]
+# Written by identity-resend-secret.sh (password reset email); this script only carries it over.
+RESEND_KEY = "IDENTITY_EMAIL_RESEND_API_KEY"
 # The version Testing pins (nonprod.tfvars secret_version_ids.identity). A write builds on it only;
 # if AWSCURRENT is anything else, values nobody reviewed would be carried forward. Update this
 # constant together with the pin before the next run.
-EXPECTED_BASE = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
+EXPECTED_BASE = "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
 ENDPOINTS = {"sts": f"https://sts.{REGION}.amazonaws.com",
@@ -249,17 +251,21 @@ def sso_value_problem(key, v):
 
 
 def bundle_problem(b):
-    """The current bundle: the base keys, plus zero or more provider keys, every value a non-empty
-    string, provider values well formed and distinct from every other value."""
+    """The current bundle: the base keys, plus zero or more provider keys and the Resend key
+    (identity-resend-secret.sh, carried over untouched), every value a non-empty string, provider
+    and Resend values well formed and distinct from every other value."""
     extra = sorted(set(b) - set(BASE_KEYS))
-    if not set(BASE_KEYS) <= set(b) or any(k not in SSO_KEYS for k in extra):
+    if not set(BASE_KEYS) <= set(b) or any(k not in SSO_KEYS + [RESEND_KEY] for k in extra):
         return "KEYS"
     if not all(isinstance(v, str) and v for v in b.values()):
         return "EMPTY_VALUE"
     if not b["DATABASE_URL"].startswith("postgresql://") or not b["REDIS_URL"].startswith(("redis://", "rediss://")):
         return "URLS"
     for k in extra:
-        if sso_value_problem(k, b[k]):
+        if k == RESEND_KEY:
+            if not re.fullmatch(r"re_[\x21-\x7e]{16,256}", b[k]):
+                return k
+        elif sso_value_problem(k, b[k]):
             return k
     values = list(b.values())
     if len(set(values)) != len(values):

@@ -19,7 +19,7 @@ HOST = base.HOST
 MS = "FAKEVALUE8Q~abcdefghijklmnopqrstuvwxyz0123"          # Entra Value column shape, 40 characters
 MS2 = "FAKEVALUE9Q~ZYXWVUTSRQPONMLKJIHGFEDCBA9876"
 GOOGLE = "GOCSPX-FAKEVALUEabcdefghij_KLMNOP-qrs"
-PINNED = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"         # nonprod.tfvars secret_version_ids.identity
+PINNED = "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"         # nonprod.tfvars secret_version_ids.identity
 SECRET_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"         # what Entra shows as "Secret ID"
 BASE_KEYS = ["DATABASE_URL", "IDENTITY_SIGNING_PRIVATE_KEY", "IDENTITY_SIGNING_SECRET", "REDIS_URL", "REDIS_PASSWORD",
              "MFA_ENCRYPTION_KEYS"]
@@ -164,6 +164,24 @@ class IdentitySsoSecretsTest(unittest.TestCase):
         self.assertIn("sso_keys        IDENTITY_SSO_GOOGLE_CLIENT_SECRET IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", out)
         self.assertEqual(self.stages(), [["AWSPREVIOUS"], ["AWSCURRENT"]])
         self.assertClean(out)
+
+    def test_replace_keeps_the_resend_key_byte_for_byte(self):
+        resend = "re_FAKEVALUE_resend_Abcdefghijklmnop12"
+        before = self.h.seed(IDENTITY_SSO_MICROSOFT_CLIENT_SECRET=MS, IDENTITY_EMAIL_RESEND_API_KEY=resend)
+        rc, out = self.h.run("replace-key", "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", answers=["REPLACE", MS2])
+        self.assertEqual(rc, 0, out)
+        after = self.h.current(BUNDLE)
+        self.assertEqual(after["IDENTITY_EMAIL_RESEND_API_KEY"], resend)
+        self.assertEqual({k: v for k, v in after.items() if k != "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET"},
+                         {k: v for k, v in before.items() if k != "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET"})
+        self.assertClean(out)
+
+    def test_malformed_resend_key_in_the_bundle_is_refused(self):
+        self.h.seed(IDENTITY_EMAIL_RESEND_API_KEY="pending-resend-key-" + "x" * 32)
+        rc, out = self.add()
+        self.assertEqual(rc, 1)
+        self.assertIn("ABORT CURRENT_BUNDLE_NOT_AS_EXPECTED IDENTITY_EMAIL_RESEND_API_KEY", out)
+        self.assertEqual(self.writes(), [])
 
     def test_add_when_present_is_refused(self):
         self.h.seed(IDENTITY_SSO_MICROSOFT_CLIENT_SECRET=MS)
