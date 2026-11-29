@@ -118,10 +118,12 @@ variable "testing_session_cleanup" {
 variable "testing_control_credential_delivery" {
   description = "Licence credentials delivered by Control (stack/control-credential-delivery.tf): widens the nonprod workload boundary so Control's task role can add a version to a munaxa-nonprod/*-control-token secret (PutSecretValue) and have Secrets Manager encrypt it (kms:GenerateDataKey). Write only; no read. Nonprod only. Applied by root, before the stack apply that sets control_credential_delivery."
   type        = bool
-  # Off: merging this changes no bootstrap plan. The owner's reviewed root plan passes
-  # -var testing_control_credential_delivery=true (1 in-place update: the nonprod boundary), then a
-  # follow-up PR makes it the default once applied, as R-8 did for testing_session_cleanup.
-  default = false
+  # On (29 Nov 2026, owner approval 11:43 UTC, report 2026-11-29-control-credential-delivery): the
+  # root connector made the nonprod boundary's default version v5 with exactly these two statements,
+  # in this order. A root plan without the flag would otherwise remove them and break delivery. Prod
+  # is unaffected either way: the statements are gated on the nonprod key. Pass false only to retire
+  # delivery, in a reviewed plan.
+  default = true
 }
 
 variable "testing_rds_restart_stop" {

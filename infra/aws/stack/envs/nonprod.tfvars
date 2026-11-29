@@ -93,12 +93,15 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 # exception, owner decision 26 Nov 21:30 UTC), and Identity api and migrate at 101ef90
 # (testing-101ef90: identity#32 company sign-in code, #33 Identity as OIDC provider, #34 truthful
 # email_verified), all under D-SSL-2026-11 and listed in dssl-exception.tf.
+# Control re-pin 29 Nov 2026 (report 2026-11-29-control-credential-delivery): Control api and portal
+# at 5c88e86 (testing-5c88e86, publish-images-testing.yml; control#20 credential delivery), under
+# D-SSL-2026-11 and listed in dssl-exception.tf. Control migrate stays at 659c8b8 (no schema change).
 images = {
   identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30"
   identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196"
-  control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:885e694f175a4b7b4fd320b96188422f425ebba66fe49eccdc8d67d9fc57e0e7"
+  control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:77607fbfc950e9c7ca1d1e6ca55b8f1652ed6f766eca09820e94a1c5d60feac1"
   control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:b871492f32224fabd144f5aeb38aab4c099b88415dd5319c0ddf4d3440a065f9"
-  control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:030be8122e190c83eb5d085d55ab823880ee092e26465509f6baa29ec42df2b9"
+  control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:21f116527971e18fecc048fe329f7ac82b18fed7eb03f6362091503ffc7d9392"
   docs_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:62a563cb84a020372ddc3370693c6f8556e16a635641276de949f15ba45dd693"
   docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:224bc621630dbc678b76439f6c3398245b2cdc9b2b5f3617c40e9f586a5153ee"
   docs_antivirus   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:801c77e1560ec63430463346810c83527a5183982e94cc82950cbbed3f015dfc"
@@ -240,4 +243,15 @@ session_cleanup_enabled = true
 identity_probe_source = {
   commit = "2f6d44317b921d4cf59649285f2481c8bef9fdb0"
   sha256 = "7254a0bade48dcd3d1d3517a0597181967e4b753b6a5b455b26ff48e13a7e369"
+}
+
+# Licence credentials delivered by Control (29 Nov 2026, owner approval 11:43 UTC, report
+# 2026-11-29-control-credential-delivery). Each listed product API reads CONTROL_PLANE_TOKEN from its
+# own munaxa-nonprod/<service>-control-token secret (current version, no pin), and Control writes a
+# newly issued credential of the named Control deployment straight into it (PutSecretValue only, no
+# read). Names exactly as on Control's Deployments page. Needs the nonprod boundary's v5 (applied).
+control_credential_delivery = {
+  docs-api   = "docs-nonprod"
+  work-api   = "work-nonprod"
+  school-api = "school-nonprod"
 }

@@ -50,6 +50,10 @@ locals {
     "sha256:885e694f175a4b7b4fd320b96188422f425ebba66fe49eccdc8d67d9fc57e0e7" = "munaxa-control/api 659c8b8 (run 45692524545): D-SSL Testing-only"
     "sha256:b871492f32224fabd144f5aeb38aab4c099b88415dd5319c0ddf4d3440a065f9" = "munaxa-control/migrate 659c8b8 (run 45692524545): D-SSL Testing-only"
     "sha256:030be8122e190c83eb5d085d55ab823880ee092e26465509f6baa29ec42df2b9" = "munaxa-control/portal 659c8b8 (run 45692524545): D-SSL Testing-only"
+    # Published 29 Nov 2026 (control#20 credential delivery), pinned by the Control re-pin (report
+    # 2026-11-29-control-credential-delivery). Control migrate is not re-pinned.
+    "sha256:77607fbfc950e9c7ca1d1e6ca55b8f1652ed6f766eca09820e94a1c5d60feac1" = "munaxa-control/api testing-5c88e86: D-SSL Testing-only"
+    "sha256:21f116527971e18fecc048fe329f7ac82b18fed7eb03f6362091503ffc7d9392" = "munaxa-control/portal testing-5c88e86: D-SSL Testing-only"
 
     # Published 23 Nov 2026 (Y-1), pinned by Apply 2. munaxa-docs/antivirus passed the permanent gate
     # and is not listed.
