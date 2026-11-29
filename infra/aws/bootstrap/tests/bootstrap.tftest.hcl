@@ -345,11 +345,11 @@ run "h1_each_environment_has_its_own_boundary" {
     condition = alltrue([
       for env in ["nonprod", "prod"] : alltrue([
         for s in jsondecode(aws_iam_policy.workload_boundary[env].policy).Statement : alltrue([
-          for r in flatten([s.Resource]) : strcontains(r, "munaxa-${env}") || strcontains(r, "/munaxa/${env}/") || r == "*" || endswith(r, "repository/munaxa-*") || endswith(r, "secret:rds!*") || endswith(r, ":key/*") || (s.Sid == "OwnEmail" && r == "arn:aws:ses:eu-central-1:229251310592:identity/${var.email_domains[env]}")
+          for r in flatten([s.Resource]) : strcontains(r, "munaxa-${env}") || strcontains(r, "/munaxa/${env}/") || r == "*" || endswith(r, "repository/munaxa-*") || endswith(r, "secret:rds!*") || endswith(r, ":key/*")
         ]) if s.Effect == "Allow"
       ])
     ])
-    error_message = "H-1: every boundary allow names its own environment (or is ECR sign-in/pull, the tag-conditioned RDS secret or keys, or its own SES sending domain)."
+    error_message = "H-1: every boundary allow names its own environment (or is ECR sign-in/pull, the tag-conditioned RDS secret or keys)."
   }
 
   assert {
@@ -850,7 +850,7 @@ run "rds_restart_stop_is_off_by_default" {
       "EcrSignIn", "EcrPull", "Logs", "OwnSecrets", "OwnRdsMasterSecret", "OwnRdsMasterSecretByTag", "OwnKeys",
       "OwnFileBuckets", "ScheduledTasks", "PassOwnRoles", "ThisRegionOnly", "NeverFromADeployerSession",
       "NeverTheOtherEnvironment", "NeverMunaxaDocsProduction", "MunaxaDocsImagesPullOnly", "TestingBackstop",
-      "TestingSessionCleanup", "TestingSessionCleanupLookups", "OwnEmail",
+      "TestingSessionCleanup", "TestingSessionCleanupLookups",
     ]
     error_message = "Off: the nonprod boundary keeps exactly the applied statements, in order."
   }
@@ -920,8 +920,8 @@ run "rds_restart_stop_on_adds_exactly_these_statements" {
     error_message = "On: the nonprod boundary gains exactly StartExecution on this state machine, ListSchedules, and DescribeSecret on the nonprod master secret."
   }
   assert {
-    condition     = length(jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement) == 23
-    error_message = "On: the nonprod boundary has the 18 applied statements, OwnEmail (email.tf) and these 4, nothing else changed."
+    condition     = length(jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement) == 22
+    error_message = "On: the nonprod boundary has the 18 applied statements plus 4, nothing else changed."
   }
   assert {
     condition = [for s in jsondecode(aws_iam_policy.workload_boundary["prod"].policy).Statement : s.Sid] == [
@@ -1071,87 +1071,4 @@ run "testing_image_environment_cannot_be_image_release" {
   }
 
   expect_failures = [var.testing_image_environment]
-}
-
-# --- Identity's password-reset email (email.tf) ----------------------------------------------------
-
-run "email_nonprod_sends_from_its_own_identity_only" {
-  command = plan
-
-  assert {
-    condition = [for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s if s.Sid == "OwnEmail"] == [{
-      Sid    = "OwnEmail"
-      Effect = "Allow"
-      Action = "ses:SendEmail"
-      Resource = [
-        "arn:aws:ses:eu-central-1:229251310592:identity/test.munaxa.com",
-        "arn:aws:ses:eu-central-1:229251310592:configuration-set/munaxa-nonprod-identity",
-      ]
-    }]
-    error_message = "Email: the nonprod boundary sends only from test.munaxa.com with munaxa-nonprod-identity."
-  }
-
-  assert {
-    condition     = length([for s in jsondecode(aws_iam_policy.workload_boundary["prod"].policy).Statement : s if s.Sid == "OwnEmail"]) == 0
-    error_message = "Email: prod has no sending domain by default, so its boundary allows no send."
-  }
-
-  assert {
-    condition     = keys(aws_sesv2_email_identity.identity) == ["nonprod"] && aws_sesv2_email_identity.identity["nonprod"].email_identity == "test.munaxa.com"
-    error_message = "Email: one domain identity, test.munaxa.com, for nonprod."
-  }
-
-  assert {
-    condition = (
-      aws_sesv2_email_identity.identity["nonprod"].configuration_set_name == "munaxa-nonprod-identity" &&
-      aws_sesv2_email_identity.identity["nonprod"].dkim_signing_attributes[0].next_signing_key_length == "RSA_2048_BIT"
-    )
-    error_message = "Email: the identity uses its configuration set by default and signs with 2048-bit Easy DKIM."
-  }
-
-  assert {
-    condition = (
-      aws_sesv2_configuration_set.identity["nonprod"].configuration_set_name == "munaxa-nonprod-identity" &&
-      aws_sesv2_configuration_set.identity["nonprod"].delivery_options[0].tls_policy == "REQUIRE" &&
-      toset(aws_sesv2_configuration_set.identity["nonprod"].suppression_options[0].suppressed_reasons) == toset(["BOUNCE", "COMPLAINT"]) &&
-      aws_sesv2_configuration_set.identity["nonprod"].tags.Environment == "nonprod"
-    )
-    error_message = "Email: TLS required, bounces and complaints suppressed, tagged for nonprod."
-  }
-}
-
-run "email_off_without_a_domain" {
-  command = plan
-
-  variables {
-    email_domains = {}
-  }
-
-  assert {
-    condition = (
-      length(aws_sesv2_email_identity.identity) == 0 && length(aws_sesv2_configuration_set.identity) == 0 &&
-      length([for env in ["nonprod", "prod"] : env if strcontains(aws_iam_policy.workload_boundary[env].policy, "ses:")]) == 0
-    )
-    error_message = "Email: no domain, no SES resource and no SES permission anywhere."
-  }
-}
-
-run "email_domain_must_be_munaxa" {
-  command = plan
-
-  variables {
-    email_domains = { nonprod = "evil.example" }
-  }
-
-  expect_failures = [var.email_domains]
-}
-
-run "email_domains_are_not_shared" {
-  command = plan
-
-  variables {
-    email_domains = { nonprod = "test.munaxa.com", prod = "test.munaxa.com" }
-  }
-
-  expect_failures = [var.email_domains]
 }

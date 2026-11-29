@@ -98,7 +98,7 @@ resource "aws_service_discovery_private_dns_namespace" "main" {
 #
 # IDENTITY_PASSWORD_RESET is "disabled" here: Identity refuses `enabled` in production without a
 # working email transport, and its default is `enabled`. identity_email_config (identity-email.tf)
-# replaces it with "enabled" and the SES transport settings, merged after this map.
+# replaces it with "enabled" and the Resend transport settings, merged after this map.
 locals {
   identity_security_environment = var.identity_security_config == null ? {} : merge(
     {
@@ -173,9 +173,7 @@ module "identity" {
     # address and so one per-IP login limiter (identity#2).
     TRUST_PROXY_HOPS = "1"
   }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment)
-  # Only with identity_email_config: ses:SendEmail from the one reset sender (identity-email.tf).
-  task_role_policy_json = local.identity_email_task_policy
-  secret_arn            = aws_secretsmanager_secret.service["identity"].arn
+  secret_arn = aws_secretsmanager_secret.service["identity"].arn
   # local.identity_secret_keys (data.tf): MFA_ENCRYPTION_KEYS joins only with identity_security_config.
   secret_keys       = local.secret_keys["identity"]
   secret_version_id = lookup(var.secret_version_ids, "identity", "")

@@ -2078,18 +2078,13 @@ run "emergency_lets_administrators_use_passwords" {
 
 # --- Self-service password reset (identity-email.tf; report 2026-11-29-identity-self-service-password-reset)
 
-run "identity_email_on_enables_reset_with_ses_and_a_scoped_task_role" {
+run "identity_email_on_enables_reset_with_resend" {
   command = plan
 
   override_resource {
     target          = aws_secretsmanager_secret.service["identity"]
     override_during = plan
     values          = { arn = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-AbCdEf" }
-  }
-  override_resource {
-    target          = module.identity[0].aws_iam_role.task[0]
-    override_during = plan
-    values          = { arn = "arn:aws:iam::229251310592:role/munaxa-shared/munaxa-nonprod-identity-task" }
   }
 
   variables {
@@ -2103,8 +2098,7 @@ run "identity_email_on_enables_reset_with_ses_and_a_scoped_task_role" {
       mfa_policy      = "off"
     }
     identity_email_config = {
-      from_address      = "no-reply@test.munaxa.com"
-      configuration_set = "munaxa-nonprod-identity"
+      from_address = "no-reply@notify.munaxa.com"
     }
   }
 
@@ -2113,15 +2107,13 @@ run "identity_email_on_enables_reset_with_ses_and_a_scoped_task_role" {
       for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value
       if startswith(e.name, "IDENTITY_PASSWORD_RESET") || startswith(e.name, "IDENTITY_EMAIL_")
       } == {
-      IDENTITY_PASSWORD_RESET              = "enabled"
-      IDENTITY_PASSWORD_RESET_URL          = "https://id.test.munaxa.com/api/auth/password/reset"
-      IDENTITY_EMAIL_TRANSPORT             = "ses"
-      IDENTITY_EMAIL_FROM                  = "no-reply@test.munaxa.com"
-      IDENTITY_EMAIL_FROM_NAME             = "Munaxa"
-      IDENTITY_EMAIL_SES_REGION            = "eu-central-1"
-      IDENTITY_EMAIL_SES_CONFIGURATION_SET = "munaxa-nonprod-identity"
+      IDENTITY_PASSWORD_RESET     = "enabled"
+      IDENTITY_PASSWORD_RESET_URL = "https://id.test.munaxa.com/api/auth/password/reset"
+      IDENTITY_EMAIL_TRANSPORT    = "resend"
+      IDENTITY_EMAIL_FROM         = "no-reply@notify.munaxa.com"
+      IDENTITY_EMAIL_FROM_NAME    = "Munaxa"
     }
-    error_message = "With identity_email_config, reset is enabled with the SES transport, the reset page on Identity's own origin, and nothing else changes in the reset settings."
+    error_message = "With identity_email_config, reset is enabled with Resend and the reset page on Identity's own origin."
   }
   assert {
     condition     = length([for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e if e.name == "IDENTITY_PASSWORD_RESET"]) == 1
@@ -2132,25 +2124,22 @@ run "identity_email_on_enables_reset_with_ses_and_a_scoped_task_role" {
     error_message = "The reset page's origin is trusted, or Identity refuses the reset URL at startup."
   }
   assert {
-    condition     = module.identity[0].task_role_arn == "arn:aws:iam::229251310592:role/munaxa-shared/munaxa-nonprod-identity-task"
-    error_message = "Identity gets a task role (with the module's workload boundary), so the SDK signs the SES call with it."
+    condition = {
+      for s in jsondecode(module.identity[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
+    }["IDENTITY_EMAIL_RESEND_API_KEY"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-AbCdEf:IDENTITY_EMAIL_RESEND_API_KEY::00000000-0000-4000-8000-000000000002"
+    error_message = "The Resend key comes from its own JSON key of the identity bundle, at the pinned version."
   }
   assert {
-    condition = jsondecode(local.identity_email_task_policy).Statement == [{
-      Sid    = "SendPasswordResetEmail"
-      Effect = "Allow"
-      Action = "ses:SendEmail"
-      Resource = [
-        "arn:aws:ses:eu-central-1:229251310592:identity/test.munaxa.com",
-        "arn:aws:ses:eu-central-1:229251310592:configuration-set/munaxa-nonprod-identity",
-      ]
-      Condition = { StringEquals = { "ses:FromAddress" = "no-reply@test.munaxa.com" } }
-    }]
-    error_message = "The task role sends only from the reset sender, through the bootstrap identity and configuration set."
+    condition     = !contains([for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name], "IDENTITY_EMAIL_RESEND_API_KEY")
+    error_message = "The Resend key is never a plain environment value."
+  }
+  assert {
+    condition     = module.identity[0].task_role_arn == null
+    error_message = "Resend needs no AWS permission: no task role."
   }
 }
 
-run "identity_email_off_keeps_reset_disabled_and_no_task_role" {
+run "identity_email_off_keeps_reset_disabled" {
   command = plan
 
   override_resource {
@@ -2172,8 +2161,8 @@ run "identity_email_off_keeps_reset_disabled_and_no_task_role" {
   }
 
   assert {
-    condition     = module.identity[0].task_role_arn == null && local.identity_email_task_policy == null && !strcontains(module.identity[0].task_definition_container_definitions, "IDENTITY_EMAIL_")
-    error_message = "Without identity_email_config there is no task role and no email setting."
+    condition     = !strcontains(module.identity[0].task_definition_container_definitions, "IDENTITY_EMAIL_") && !contains(local.secret_keys["identity"], "IDENTITY_EMAIL_RESEND_API_KEY")
+    error_message = "Without identity_email_config there is no email setting and no Resend key in the bundle contract."
   }
   assert {
     condition     = { for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value }["IDENTITY_PASSWORD_RESET"] == "disabled"
@@ -2181,30 +2170,12 @@ run "identity_email_off_keeps_reset_disabled_and_no_task_role" {
   }
 }
 
-run "identity_email_refuses_another_environments_configuration_set" {
-  command = plan
-
-  variables {
-    identity_security_config = {
-      mfa_primary_kid = "nonprod-2026-11"
-      mfa_policy      = "off"
-    }
-    identity_email_config = {
-      from_address      = "no-reply@test.munaxa.com"
-      configuration_set = "munaxa-prod-identity"
-    }
-  }
-
-  expect_failures = [var.identity_email_config]
-}
-
 run "identity_email_needs_the_hardened_identity" {
   command = plan
 
   variables {
     identity_email_config = {
-      from_address      = "no-reply@test.munaxa.com"
-      configuration_set = "munaxa-nonprod-identity"
+      from_address = "no-reply@notify.munaxa.com"
     }
   }
 
@@ -2220,9 +2191,8 @@ run "identity_email_refuses_a_header_breaking_display_name" {
       mfa_policy      = "off"
     }
     identity_email_config = {
-      from_address      = "no-reply@test.munaxa.com"
-      from_name         = "Munaxa <x@evil.example>"
-      configuration_set = "munaxa-nonprod-identity"
+      from_address = "no-reply@notify.munaxa.com"
+      from_name    = "Munaxa <x@evil.example>"
     }
   }
 
