@@ -2,8 +2,8 @@
 
 Follow-up to `00-SCHOOL-ACCOUNT-LINKING-REVIEW.md`. Read-only, code only. I read the changes since the
 reviewed heads: munaxa-identity `8f9746c..f51a186` (identity#39, already merged) and
-munaxa-school#37 at head `1be5353`, compared with the reviewed school#36 head `4302e78` (#37 carries
-all of #36 plus the fixes; #36 is not merged).
+munaxa-school#37 at head `1be5353`, compared with the reviewed school#36 head `4302e78` (#36 was merged as
+`730b4f2`; #37 adds the fixes on top).
 
 ## Verdict
 
