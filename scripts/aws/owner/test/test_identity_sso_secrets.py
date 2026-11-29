@@ -19,7 +19,7 @@ HOST = base.HOST
 MS = "FAKEVALUE8Q~abcdefghijklmnopqrstuvwxyz0123"          # Entra Value column shape, 40 characters
 MS2 = "FAKEVALUE9Q~ZYXWVUTSRQPONMLKJIHGFEDCBA9876"
 GOOGLE = "GOCSPX-FAKEVALUEabcdefghij_KLMNOP-qrs"
-PINNED = "80914756-68cd-420d-8094-0fd49afe3492"         # nonprod.tfvars secret_version_ids.identity
+PINNED = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"         # nonprod.tfvars secret_version_ids.identity
 SECRET_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"         # what Entra shows as "Secret ID"
 BASE_KEYS = ["DATABASE_URL", "IDENTITY_SIGNING_PRIVATE_KEY", "IDENTITY_SIGNING_SECRET", "REDIS_URL", "REDIS_PASSWORD",
              "MFA_ENCRYPTION_KEYS"]

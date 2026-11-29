@@ -42,7 +42,7 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 
    ```bash
    curl -fsSLo identity-sso-secrets.sh https://raw.githubusercontent.com/munaxa/munaxa-platform/main/scripts/aws/owner/identity-sso-secrets.sh
-   echo "e2bf41e896660208bd33120dfc861e7fd334687567bb242feee06dd467e08bb4  identity-sso-secrets.sh" | sha256sum -c -
+   echo "ead59ea4401b660e88f9ac8ba8eba5c19000568a650b009722c620ec4dd1c11f  identity-sso-secrets.sh" | sha256sum -c -
    /bin/bash -p ./identity-sso-secrets.sh add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET IDENTITY_SSO_GOOGLE_CLIENT_SECRET
    ```
 
@@ -70,6 +70,9 @@ owner script) accepted for now, to be fixed in all owner scripts together. Re-re
 Critical/High/Medium; L-4 (a Google secret pasted into the Microsoft prompt) fixed: refused.
 
 ## Notes
+
+- Review L-5 (29 Nov, #223): `EXPECTED_BASE` moved to `3a9814de-…` together with the pin, so the next
+  `replace-key` works; the step 2 checksum above is the script at that commit.
 
 - The secret expires after 12 months: rotate with `replace-key` before then (runbook "Secret
   rotation"), after moving `EXPECTED_BASE` to the pinned version of that time.
