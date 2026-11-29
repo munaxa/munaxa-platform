@@ -376,6 +376,17 @@ MANIFEST = {
                         "--role",
                         "control-operator-admin"
                     ]
+                },
+                "operator-work-role": {
+                    "container": "identity-bootstrap",
+                    "command": [
+                        "node",
+                        "scripts/bootstrap-account.mjs",
+                        "--organisation",
+                        "munaxa-group",
+                        "--role",
+                        "work-testing-org-admin"
+                    ]
                 }
             },
             "volumes": []
