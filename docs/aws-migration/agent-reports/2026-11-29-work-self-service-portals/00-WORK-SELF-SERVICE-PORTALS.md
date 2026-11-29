@@ -1,0 +1,96 @@
+# Work self-service portals, team-scoped leave and working-week leave (29 Nov 2026)
+
+**Result: built in the repository and nothing deployed.** This fixes walkthrough findings C-2 (employees and managers have nothing to use), H-4 (managers see and approve leave across the whole company) and M-1 (leave needs hidden setup steps). An independent security review found no Critical or High issues. I fixed its Medium findings and most of its Low ones. The portals can be added to the Testing stack (code only), but they only appear there once their images are set. No AWS, DNS, secret or Testing change was made.
+
+| Repository | PR | What |
+|---|---|---|
+| munaxa-work | [#66](https://github.com/munaxa/munaxa-work/pull/66) | Portals, own and my-team leave routes, the M-1 working calendar, fixes from the security review, portal Dockerfiles |
+| munaxa-platform | [#235](https://github.com/munaxa/munaxa-platform/pull/235) | Portal services on the Work host, behind their image digests, plus this report |
+| munaxa-work | [#64](https://github.com/munaxa/munaxa-work/pull/64) (lead thread, merged `f390bfa`) | Declares `leave.read-team` and `leave.approve-team` and gives them to the manager persona |
+
+Source: the walkthrough report, [2026-11-29-work-new-customer-walkthrough](../2026-11-29-work-new-customer-walkthrough/).
+
+## What a customer gets
+
+- **Employee portal (`/me` on the Work host).**
+  - Shows the reader's own profile and line manager, their balances in hours, and their requests with each request's state.
+  - The reader can ask for leave (the request is raised and submitted in one step) and withdraw a request.
+  - English and Arabic, with right-to-left layout and the correct `lang` and `dir`.
+  - Can be installed on a phone, with its manifest scoped to `/me`.
+- **Manager portal (`/team`).**
+  - Shows the manager's direct reports, their pending requests with the approval chain, and recently decided requests.
+  - The manager can approve or reject with a comment.
+  - A manager never sees the requester's own words, reason code or attachment.
+- **Clear access messages.**
+  - "Not signed in", "signed in but not a member", "no permission" and "Work unavailable" are four different messages. This fixes walkthrough H-3.
+  - Sign-out is a POST.
+  - An expired session refreshes silently.
+- **Leave without hidden steps (M-1).**
+  - A company states its working week and public holidays once, on an organization calendar. Leave is then counted against that calendar.
+  - No attendance policy and no per-employee schedule are needed.
+  - The walkthrough's request (Sunday 6 to Saturday 12 December, with a Sunday to Thursday week) counts as 5 days.
+  - If something is missing, the refusal says what to do:
+    - `no_working_week`: set a working week or a schedule;
+    - `working_week_needs_contracted_hours`: record weekly hours on the contract.
+
+## How access is decided (H-4)
+
+- **No route takes an employment id from the caller.**
+  - "Me" comes from the authenticated membership. Identity resolves it to the primary employment (`identity.primary-employment-for-membership`).
+  - "My team" is the active direct reports on the primary line as of today. Employment supplies them (`employment.search`), and the list is filtered again and excludes the caller.
+- **Every cross-module read runs under its own bounded service grant.**
+  - The grants are `identity.employment-link.read`, `employment.employment.read`, `people.person.read` (names only) and `organization.calendar.read`.
+  - Any failure counts as nobody, never as everybody.
+- **New routes.**
+  - `me/leave/*` requires `leave.read-own` or `leave.request-own`.
+  - `my-team/leave/*` requires `leave.read-team` or `leave.approve-team`.
+  - A request belonging to someone else answers 404, the same as an identifier that does not exist.
+- **Existing rules still apply.** Self-approval is still refused. An HR administrator keeps tenant-wide `leave.approve` through the register.
+
+## Independent security review (subagent, read-only)
+
+The verdict was **no Critical and no High findings**.
+
+| ID | Finding | Status |
+|---|---|---|
+| M1 | A blank attachment reference counted as "has an attachment", so an employee could get auto-approved on a type that requires one | **Fixed.** The check now uses the trimmed value. An employee's own request carries no reference: such leave goes through HR until Documents can verify the file. |
+| M2 | The team view still showed the reason code and attachment reference, which are close to health data | **Fixed.** The team view is now an allow-list. |
+| L1 | Response timing could reveal whether a request id exists | **Fixed.** The team is read before the request. |
+| L2 | An employee can submit or withdraw a request HR raised for them | Left as designed: it is their own leave. |
+| L3 | Self-approval compares users, not people (secondary employment) | Pre-existing in `decision.use-case.ts`. Not changed. |
+| L4 | Text from the address bar was shown in the failure banner | **Fixed.** Only known catalogue keys are shown. |
+| L5 | The refresh redirect uses the Host header and the request protocol | Open. The ALB terminates TLS, so this should be checked when the portals go to Testing. |
+| L6 | The calendar could stand in for an Attendance outage; the grant label was wrong | **Fixed.** An outage still refuses with `no_working_pattern`. The grant is now labelled `leave.count-working-days`. |
+| L7 | The tenant cookie is not `__Host-` | Open. The API still checks membership. |
+
+## Testing stack (munaxa-platform #235, code only)
+
+- **Two services, `work-employee-portal` and `work-manager-portal`.**
+  - They exist only when `images.work_employee_portal` and `images.work_manager_portal` are set.
+  - ALB rule 46 serves `/me` and `/me/*`; rule 47 serves `/team` and `/team/*`. Both are on the Work host only.
+  - work-api admits their security groups.
+  - The backstop and the session cleanup scale them in once they exist.
+- **Without the images, the plan does not change.**
+  - `tests/work-portals.tftest.hcl` covers this. `terraform test` passes all 138 tests, using a mock provider and making no AWS call.
+  - So no pending `expected-changes.json` intent is affected.
+- **Still to do before they run in Testing:**
+  1. Add the ECR repositories `munaxa-work/employee-portal` and `munaxa-work/manager-portal` to the bootstrap `image_repositories`. This is a bootstrap change and an owner-approved apply.
+  2. Add the portals to the Work CI image job and to the publish workflow. Their scan would need the Testing-only D-SSL exception widened, which I did not do. This can follow once OpenSSL 3.5.10 is published, or after a separate owner decision.
+  3. Set the two digests in a Testing pin PR and get approval for that apply.
+
+## Mobile screens
+
+**Not built.** The Flutter app needs a native sign-in through Identity (a PKCE client for a mobile app), and Identity does not have one. Screens without sign-in would be placeholders. Until then the installable employee portal works on phones.
+
+## Evidence
+
+- munaxa-work tests, with Postgres, at the head of #66:
+  - leave: 93 tests;
+  - organization: 159 tests;
+  - API: 1,222 tests in 111 files;
+  - each portal: 15 session tests.
+- Lint, typecheck, format, standards, architecture and localization checks all pass.
+- `next build` succeeds for both portals.
+- The OpenAPI document was regenerated: 12 new self-service paths.
+- **Local smoke test.** The employee portal production build answers `/me` with 200 and `Cache-Control: no-store` when signed out. It shows "Sign in", with `returnTo` limited to `/me`.
+- **Not done:** a full browser walkthrough with a signed-in Identity session.
