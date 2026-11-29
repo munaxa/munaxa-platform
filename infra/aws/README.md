@@ -249,6 +249,16 @@ write one JSON secret version with the keys listed in `stack/data.tf`.
   step 4 issues the real `mxc_` credentials, write a placeholder of at least 32 random characters
   (`openssl rand -hex 16`) or keep those services at `desired_counts = 0`. Licence checks fail
   with the placeholder, which is the expected state until step 4.
+- **`CONTROL_PLANE_TOKEN` delivered by Control (`control_credential_delivery`):** instead of the
+  copy-and-paste `replace-key CONTROL_PLANE_TOKEN` below, list a product API with its Control
+  deployment name (`{ school-api = "school-nonprod" }`). It then reads the token from its own
+  `<env>/<service>-control-token` secret (current version, no pin), and "Issue credential" in the
+  Control portal writes the new credential there; nobody sees or copies it. Control may only add
+  versions to those secrets, never read them (`stack/control-credential-delivery.tf`); the
+  workload boundary must admit it first (`bootstrap` `-var testing_control_credential_delivery=true`).
+  The secret needs a first version before the product's first start after the apply (issue the
+  credential, or write the marked placeholder once). A new credential takes effect at the product's
+  next start; revoke the old one after that.
 - **School:** `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (different), `CONTROL_PLANE_TOKEN`,
   `RESEND_API_KEY` (sending access only).
 - **Docs (Testing):** the three bundles `docs-operator`, `docs-migrate` and `docs-api` are filled by the

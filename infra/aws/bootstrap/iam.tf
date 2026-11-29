@@ -164,6 +164,33 @@ resource "aws_iam_policy" "workload_boundary" {
         ]
       },
       ] : [], [for statement in [
+        # Licence credentials delivered by Control (stack/control-credential-delivery.tf): when the
+        # owner issues a product's credential in the Control portal, Control writes it into that
+        # product's own <env>/<service>-control-token secret. Write only: add a version to a
+        # -control-token secret, and the data key Secrets Manager encrypts it with. No read of any
+        # secret is added (OwnSecrets already caps reads), and no other secret can be written. The
+        # role that uses it is Control's task role, whose own policy names exactly those secrets.
+        # Testing first; production gets the same two statements with its first delivery.
+        {
+          Sid      = "ControlTokenDelivery"
+          Effect   = "Allow"
+          Action   = "secretsmanager:PutSecretValue"
+          Resource = "arn:aws:secretsmanager:${var.region}:${var.account_id}:secret:munaxa-${each.key}/*-control-token-??????"
+        },
+        {
+          Sid      = "ControlTokenDeliveryEncrypt"
+          Effect   = "Allow"
+          Action   = "kms:GenerateDataKey"
+          Resource = "arn:aws:kms:${var.region}:${var.account_id}:key/*"
+          Condition = {
+            StringEquals = {
+              "aws:ResourceTag/Project"     = "munaxa"
+              "aws:ResourceTag/Environment" = each.key
+              "kms:ViaService"              = "secretsmanager.${var.region}.amazonaws.com"
+            }
+          }
+        },
+        ] : statement if each.key == "nonprod" && var.testing_control_credential_delivery], [for statement in [
         # Testing's independent session cleanup (stack/session-cleanup.tf, BE-2): the cleanup role
         # deletes the one-run bootstrap secret and the session ALB, stops tasks and the database; the
         # backstop scheduler role starts the cleanup state machine. Nonprod names only.
