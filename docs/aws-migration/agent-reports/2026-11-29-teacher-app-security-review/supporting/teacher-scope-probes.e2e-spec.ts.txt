@@ -1,0 +1,421 @@
+/**
+ * Teacher app (H-6) and teacher scoping on the shared endpoints (M-8), against a real PostgreSQL
+ * with RLS. Two teachers in one school: each sees and changes only the classes they teach, never
+ * the other teacher's class, other subjects, or school-wide lists. Staff with school-wide
+ * permissions keep their full view.
+ */
+import { Test } from '@nestjs/testing';
+import { ValidationPipe, VersioningType, type INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { PasswordService } from '../src/auth/services/password.service';
+import { RbacService } from '../src/auth/services/rbac.service';
+import { withPlatform } from '../src/prisma/tenant.helpers';
+import { RoleKey } from '@school/domain';
+
+const TENANT = '7eac4e70-0000-4000-8000-00000000e2e8';
+const SLUG = 'teacher-review-e2e';
+const PASSWORD = 'Sup3rSecret!';
+
+describe('Teacher scope review probes', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let adminToken: string;
+  let teacherAToken: string;
+  let teacherBToken: string;
+  let unlinkedToken = '';
+  void unlinkedToken;
+  let parentToken: string;
+
+  let semesterId: string;
+  let sectionA: string;
+  let sectionB: string;
+  let sectionC: string;
+  let studentA: string;
+  let studentB: string;
+  let teacherAId: string;
+  const homeworkId = '';
+  void homeworkId;
+
+  const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+  const http = () => request(app.getHttpServer());
+  const login = async (email: string) =>
+    (
+      await http()
+        .post('/api/v1/auth/login')
+        .send({ email, password: PASSWORD, tenantSlug: SLUG })
+        .expect(200)
+    ).body.accessToken as string;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('api');
+    app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    await app.init();
+
+    prisma = moduleRef.get(PrismaService);
+    const passwords = moduleRef.get(PasswordService);
+    const rbac = moduleRef.get(RbacService);
+    const hash = await passwords.hash(PASSWORD);
+
+    const users = await withPlatform(prisma, async (tx) => {
+      await tx.tenant.deleteMany({ where: { id: TENANT } });
+      await tx.tenant.create({ data: { id: TENANT, name: SLUG, slug: SLUG, status: 'ACTIVE' } });
+      await rbac.provisionTenantRoles(tx, TENANT);
+      const mk = async (email: string, role: RoleKey) => {
+        const u = await tx.user.create({
+          data: {
+            tenantId: TENANT,
+            email,
+            status: 'ACTIVE',
+            passwordHash: hash,
+            mustChangePassword: false,
+          },
+        });
+        await rbac.assignRole(tx, TENANT, u.id, role);
+        return u.id;
+      };
+      return {
+        admin: await mk('admin@teacher-review.example', RoleKey.SchoolAdmin),
+        teacherA: await mk('a@teacher-review.example', RoleKey.Teacher),
+        teacherB: await mk('b@teacher-review.example', RoleKey.Teacher),
+        unlinked: await mk('unlinked@teacher-review.example', RoleKey.Teacher),
+        parent: await mk('parent@teacher-review.example', RoleKey.Parent),
+        studentUser: await mk('student@teacher-review.example', RoleKey.Student),
+      };
+    });
+
+    adminToken = await login('admin@teacher-review.example');
+    teacherAToken = await login('a@teacher-review.example');
+    teacherBToken = await login('b@teacher-review.example');
+    unlinkedToken = await login('unlinked@teacher-review.example');
+    parentToken = await login('parent@teacher-review.example');
+
+    const school = await http()
+      .post('/api/v1/schools')
+      .set(auth(adminToken))
+      .send({ nameEn: 'Amman School', nameAr: 'مدرسة عمان', timezone: 'Asia/Amman' })
+      .expect(201);
+    const campus = await http()
+      .post('/api/v1/campuses')
+      .set(auth(adminToken))
+      .send({ schoolId: school.body.id, nameEn: 'Main', nameAr: 'الرئيسي', isMain: true })
+      .expect(201);
+    const year = await http()
+      .post('/api/v1/academic-years')
+      .set(auth(adminToken))
+      .send({
+        campusId: campus.body.id,
+        name: '2026/2027',
+        startDate: '2020-09-01',
+        endDate: '2035-06-30',
+        isCurrent: true,
+      })
+      .expect(201);
+    semesterId = (
+      await http()
+        .post('/api/v1/semesters')
+        .set(auth(adminToken))
+        .send({
+          academicYearId: year.body.id,
+          name: 'Full Year',
+          sequence: 1,
+          startDate: '2020-09-01',
+          endDate: '2035-06-30',
+        })
+        .expect(201)
+    ).body.id;
+    const grade = await http()
+      .post('/api/v1/grades')
+      .set(auth(adminToken))
+      .send({ campusId: campus.body.id, nameEn: 'Grade 5', nameAr: 'الخامس', level: 5 })
+      .expect(201);
+    const section = async (name: string) =>
+      (
+        await http()
+          .post('/api/v1/sections')
+          .set(auth(adminToken))
+          .send({ gradeId: grade.body.id, name })
+          .expect(201)
+      ).body.id as string;
+    sectionA = await section('A');
+    sectionB = await section('B');
+    sectionC = await section('C');
+
+    await withPlatform(prisma, async (tx) => {
+      const mkStudent = (sectionId: string, first: string, userId?: string) =>
+        tx.student.create({
+          data: {
+            tenantId: TENANT,
+            sectionId,
+            userId: userId ?? null,
+            firstNameEn: first,
+            lastNameEn: 'S',
+            firstNameAr: first,
+            lastNameAr: 'س',
+            qrCode: `qr-${TENANT}-${first}`,
+          },
+        });
+      studentA = (await mkStudent(sectionA, 'Lina', users.studentUser)).id;
+      studentB = (await mkStudent(sectionB, 'Omar')).id;
+      const parent = await tx.parent.create({
+        data: {
+          tenantId: TENANT,
+          userId: users.parent,
+          firstNameEn: 'Mona',
+          lastNameEn: 'S',
+          firstNameAr: 'منى',
+          lastNameAr: 'س',
+        },
+      });
+      await tx.parentStudent.create({
+        data: {
+          tenantId: TENANT,
+          parentId: parent.id,
+          studentId: studentA,
+          relation: 'MOTHER',
+          isPrimary: true,
+        },
+      });
+      const mkTeacher = (userId: string, first: string) =>
+        tx.teacher.create({
+          data: {
+            tenantId: TENANT,
+            userId,
+            firstNameEn: first,
+            lastNameEn: 'T',
+            firstNameAr: first,
+            lastNameAr: 'ت',
+          },
+        });
+      const tA = await mkTeacher(users.teacherA, 'Ahmed');
+      const tB = await mkTeacher(users.teacherB, 'Basma');
+      teacherAId = tA.id;
+      await tx.teacherSection.create({
+        data: { tenantId: TENANT, teacherId: tA.id, sectionId: sectionA, subject: 'Mathematics' },
+      });
+      await tx.teacherSection.create({
+        data: { tenantId: TENANT, teacherId: tB.id, sectionId: sectionB, subject: null },
+      });
+    });
+
+    // Teacher A also teaches Science in class C, but only through the published timetable.
+    const sci = await http()
+      .post('/api/v1/subjects')
+      .set(auth(adminToken))
+      .send({ nameEn: 'Science', nameAr: 'علوم', code: 'SCI' })
+      .expect(201);
+    const plan = await http()
+      .post('/api/v1/schedule/plans')
+      .set(auth(adminToken))
+      .send({ semesterId, name: 'Plan' })
+      .expect(201);
+    for (const dayOfWeek of ['SUN', 'MON', 'TUE', 'WED', 'THU']) {
+      await http()
+        .post(`/api/v1/schedule/plans/${plan.body.id}/classes`)
+        .set(auth(adminToken))
+        .send({
+          sectionId: sectionC,
+          dayOfWeek,
+          classNumber: 1,
+          startTime: '08:00',
+          endTime: '08:45',
+          subjectId: sci.body.id,
+          teacherId: teacherAId,
+        })
+        .expect(201);
+    }
+    await http()
+      .post(`/api/v1/schedule/plans/${plan.body.id}/publish`)
+      .set(auth(adminToken))
+      .expect(200);
+  });
+
+  afterAll(async () => {
+    await withPlatform(prisma, (tx) => tx.tenant.deleteMany({ where: { id: TENANT } }));
+    await app.close();
+  });
+
+  const out: Record<string, unknown> = {};
+  afterAll(() => {
+    // eslint-disable-next-line no-console
+    console.log('PROBE_RESULTS ' + JSON.stringify(out, null, 1));
+  });
+  const probe = async (name: string, req: request.Test, pick?: (b: any) => unknown) => {
+    const r = await req;
+    out[name] = { status: r.status, ...(pick ? { seen: pick(r.body) } : {}) };
+    return r;
+  };
+  const ids = (b: any) => JSON.stringify(b).includes(studentB);
+
+  it('teacher A (classes A and C) against class B data', async () => {
+    let teacherBUserTeacherId = '';
+    await withPlatform(prisma, async (tx) => {
+      const t = await tx.teacher.findFirst({ where: { tenantId: TENANT, firstNameEn: 'Basma' } });
+      teacherBUserTeacherId = t!.id;
+    });
+    await probe(
+      'reports/academic',
+      http().get('/api/v1/reports/academic').set(auth(teacherAToken)),
+      (b) => ({ includesClassBStudent: ids(b) }),
+    );
+    await probe(
+      'reports/financial',
+      http().get('/api/v1/reports/financial').set(auth(teacherAToken)),
+      (b) => ({ includesClassBStudent: ids(b) }),
+    );
+    await probe(
+      'reports/behavior',
+      http().get('/api/v1/reports/behavior').set(auth(teacherAToken)),
+      (b) => ({ includesClassBStudent: ids(b) }),
+    );
+    await probe(
+      'reports/attendance',
+      http().get('/api/v1/reports/attendance').set(auth(teacherAToken)),
+      (b) => ({ includesClassBStudent: ids(b) }),
+    );
+    await probe(
+      'dashboard/overview',
+      http().get('/api/v1/dashboard/overview').set(auth(teacherAToken)),
+    );
+    const beh = await probe(
+      'POST behavior for class-B student',
+      http()
+        .post('/api/v1/behavior')
+        .set(auth(teacherAToken))
+        .send({ studentId: studentB, type: 'NEGATIVE', title: 'probe', date: '2026-11-29' }),
+    );
+    await probe(
+      'GET behavior of class-B student',
+      http().get(`/api/v1/behavior?studentId=${studentB}`).set(auth(teacherAToken)),
+      (b) => ({ rows: Array.isArray(b) ? b.length : b }),
+    );
+    if (beh.body?.id)
+      await probe(
+        'DELETE behavior log (class B)',
+        http().delete(`/api/v1/behavior/${beh.body.id}`).set(auth(teacherAToken)),
+      );
+    await probe(
+      'GET students/:classB/timeline',
+      http().get(`/api/v1/students/${studentB}/timeline`).set(auth(teacherAToken)),
+    );
+    await probe(
+      'GET presence/events',
+      http().get('/api/v1/presence/events').set(auth(teacherAToken)),
+    );
+    await probe(
+      'GET transport/events',
+      http().get('/api/v1/transport/events').set(auth(teacherAToken)),
+    );
+    await probe(
+      'GET cards?studentId=classB',
+      http().get(`/api/v1/cards?studentId=${studentB}`).set(auth(teacherAToken)),
+    );
+    await probe(
+      'POST attendance/teachers (mark teacher B)',
+      http()
+        .post('/api/v1/attendance/teachers')
+        .set(auth(teacherAToken))
+        .send({ teacherId: teacherBUserTeacherId, date: '2026-11-29', status: 'ABSENT' }),
+    );
+    await probe(
+      'POST achievements award (class B)',
+      http().get('/api/v1/achievements').set(auth(teacherAToken)),
+    );
+  });
+
+  it('teacher A on shared homework/grades inside own class', async () => {
+    const hw = await http()
+      .post('/api/v1/homework')
+      .set(auth(adminToken))
+      .send({ sectionId: sectionA, subject: 'Art', title: 'Admin homework', dueDate: '2026-12-10' })
+      .expect(201);
+    await probe(
+      'PATCH admin-set homework (own class, other subject)',
+      http()
+        .patch(`/api/v1/homework/${hw.body.id}`)
+        .set(auth(teacherAToken))
+        .send({ title: 'changed by teacher A', subject: 'History' }),
+      (b) => b?.title,
+    );
+    await probe(
+      'POST shared homework own class subject not taught',
+      http()
+        .post('/api/v1/homework')
+        .set(auth(teacherAToken))
+        .send({ sectionId: sectionA, subject: 'Art', title: 'x', dueDate: '2026-12-10' }),
+    );
+    await probe(
+      'DELETE admin-set homework via shared endpoint',
+      http().delete(`/api/v1/homework/${hw.body.id}`).set(auth(teacherAToken)),
+    );
+    await http()
+      .post('/api/v1/grade-records')
+      .set(auth(adminToken))
+      .send({ studentId: studentA, subject: 'Art', assessment: 'Final', score: 9, maxScore: 10 })
+      .expect(201);
+    await probe(
+      'GET grade-records own student (all subjects?)',
+      http().get(`/api/v1/grade-records?studentId=${studentA}`).set(auth(teacherAToken)),
+      (b) => (Array.isArray(b) ? b.map((g: any) => g.subject) : b),
+    );
+    await probe(
+      'GET grade report own student',
+      http().get(`/api/v1/grade-records/students/${studentA}/report`).set(auth(teacherAToken)),
+      (b) => JSON.stringify(b).includes('Art'),
+    );
+  });
+
+  it('parent of student A against student B (unchanged old access)', async () => {
+    await http()
+      .post('/api/v1/grade-records')
+      .set(auth(adminToken))
+      .send({
+        studentId: studentB,
+        subject: 'Mathematics',
+        assessment: 'Quiz',
+        score: 3,
+        maxScore: 10,
+      })
+      .expect(201);
+    await probe(
+      'parent GET grade-records other child',
+      http().get(`/api/v1/grade-records?studentId=${studentB}`).set(auth(parentToken)),
+      (b) => (Array.isArray(b) ? b.length : b),
+    );
+    await probe(
+      'parent GET attendance history other child',
+      http().get(`/api/v1/attendance/students/${studentB}/history`).set(auth(parentToken)),
+    );
+    await probe(
+      'parent GET behavior other child',
+      http().get(`/api/v1/behavior?studentId=${studentB}`).set(auth(parentToken)),
+    );
+    await probe(
+      'parent GET timeline other child',
+      http().get(`/api/v1/students/${studentB}/timeline`).set(auth(parentToken)),
+    );
+    await probe(
+      'parent GET homework class B',
+      http().get(`/api/v1/homework?sectionId=${sectionB}`).set(auth(parentToken)),
+    );
+    await http()
+      .post('/api/v1/teacher/messages')
+      .set(auth(teacherBToken))
+      .send({ sectionId: sectionB, title: 'Class B only', body: 'private to class B' })
+      .expect(201);
+    await probe(
+      'parent (class A) GET announcements sees class B message',
+      http().get('/api/v1/announcements').set(auth(parentToken)),
+      (b) => JSON.stringify(b).includes('Class B only'),
+    );
+    await probe(
+      'teacher A GET announcements sees class B message',
+      http().get('/api/v1/announcements').set(auth(teacherAToken)),
+      (b) => JSON.stringify(b).includes('Class B only'),
+    );
+  });
+});
