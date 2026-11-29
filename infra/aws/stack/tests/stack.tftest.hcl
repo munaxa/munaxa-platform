@@ -2075,3 +2075,126 @@ run "emergency_lets_administrators_use_passwords" {
     error_message = "The emergency switch reaches both Docs and School."
   }
 }
+
+# --- Self-service password reset (identity-email.tf; report 2026-11-29-identity-self-service-password-reset)
+
+run "identity_email_on_enables_reset_with_resend" {
+  command = plan
+
+  override_resource {
+    target          = aws_secretsmanager_secret.service["identity"]
+    override_during = plan
+    values          = { arn = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-AbCdEf" }
+  }
+
+  variables {
+    secret_version_ids = { identity = "00000000-0000-4000-8000-000000000002" }
+    images = {
+      identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+    identity_security_config = {
+      mfa_primary_kid = "nonprod-2026-11"
+      mfa_policy      = "off"
+    }
+    identity_email_config = {
+      from_address = "no-reply@notify.munaxa.com"
+    }
+  }
+
+  assert {
+    condition = {
+      for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value
+      if startswith(e.name, "IDENTITY_PASSWORD_RESET") || startswith(e.name, "IDENTITY_EMAIL_")
+      } == {
+      IDENTITY_PASSWORD_RESET     = "enabled"
+      IDENTITY_PASSWORD_RESET_URL = "https://id.test.munaxa.com/api/auth/password/reset"
+      IDENTITY_EMAIL_TRANSPORT    = "resend"
+      IDENTITY_EMAIL_FROM         = "no-reply@notify.munaxa.com"
+      IDENTITY_EMAIL_FROM_NAME    = "Munaxa"
+    }
+    error_message = "With identity_email_config, reset is enabled with Resend and the reset page on Identity's own origin."
+  }
+  assert {
+    condition     = length([for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e if e.name == "IDENTITY_PASSWORD_RESET"]) == 1
+    error_message = "IDENTITY_PASSWORD_RESET appears once: the email settings replace the hardened default, never duplicate it."
+  }
+  assert {
+    condition     = contains(split(",", { for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value }["CSRF_TRUSTED_ORIGINS"]), "https://id.test.munaxa.com")
+    error_message = "The reset page's origin is trusted, or Identity refuses the reset URL at startup."
+  }
+  assert {
+    condition = {
+      for s in jsondecode(module.identity[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
+    }["IDENTITY_EMAIL_RESEND_API_KEY"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-AbCdEf:IDENTITY_EMAIL_RESEND_API_KEY::00000000-0000-4000-8000-000000000002"
+    error_message = "The Resend key comes from its own JSON key of the identity bundle, at the pinned version."
+  }
+  assert {
+    condition     = !contains([for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name], "IDENTITY_EMAIL_RESEND_API_KEY")
+    error_message = "The Resend key is never a plain environment value."
+  }
+  assert {
+    condition     = module.identity[0].task_role_arn == null
+    error_message = "Resend needs no AWS permission: no task role."
+  }
+}
+
+run "identity_email_off_keeps_reset_disabled" {
+  command = plan
+
+  override_resource {
+    target          = aws_secretsmanager_secret.service["identity"]
+    override_during = plan
+    values          = { arn = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-AbCdEf" }
+  }
+
+  variables {
+    secret_version_ids = { identity = "00000000-0000-4000-8000-000000000002" }
+    images = {
+      identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+    identity_security_config = {
+      mfa_primary_kid = "nonprod-2026-11"
+      mfa_policy      = "off"
+    }
+  }
+
+  assert {
+    condition     = !strcontains(module.identity[0].task_definition_container_definitions, "IDENTITY_EMAIL_") && !contains(local.secret_keys["identity"], "IDENTITY_EMAIL_RESEND_API_KEY")
+    error_message = "Without identity_email_config there is no email setting and no Resend key in the bundle contract."
+  }
+  assert {
+    condition     = { for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value }["IDENTITY_PASSWORD_RESET"] == "disabled"
+    error_message = "Without identity_email_config reset stays disabled."
+  }
+}
+
+run "identity_email_needs_the_hardened_identity" {
+  command = plan
+
+  variables {
+    identity_email_config = {
+      from_address = "no-reply@notify.munaxa.com"
+    }
+  }
+
+  expect_failures = [var.identity_email_config]
+}
+
+run "identity_email_refuses_a_header_breaking_display_name" {
+  command = plan
+
+  variables {
+    identity_security_config = {
+      mfa_primary_kid = "nonprod-2026-11"
+      mfa_policy      = "off"
+    }
+    identity_email_config = {
+      from_address = "no-reply@notify.munaxa.com"
+      from_name    = "Munaxa <x@evil.example>"
+    }
+  }
+
+  expect_failures = [var.identity_email_config]
+}

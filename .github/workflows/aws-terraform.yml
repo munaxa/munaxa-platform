@@ -129,6 +129,7 @@ jobs:
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_work_testing_secrets.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_school_testing_secrets.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_identity_sso_secrets.py
+          python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_identity_resend_secret.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_caller_identity.py
 
       # The owner's Docs bootstrap plan script (root, CloudShell, plan only; report

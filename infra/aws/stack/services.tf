@@ -96,9 +96,9 @@ resource "aws_service_discovery_private_dns_namespace" "main" {
 # MFA_ENCRYPTION_PRIMARY_KID does not name an entry of it, if the ring is missing in production, or
 # if an entry is the signing key or IDENTITY_SIGNING_SECRET.
 #
-# IDENTITY_PASSWORD_RESET is fixed at disabled, not a variable: Identity has no production email
-# transport, refuses `enabled` in production without one, and its default is `enabled`. Enabling it
-# is a code change in Identity (a transport adapter) first, then a reviewed change here.
+# IDENTITY_PASSWORD_RESET is "disabled" here: Identity refuses `enabled` in production without a
+# working email transport, and its default is `enabled`. identity_email_config (identity-email.tf)
+# replaces it with "enabled" and the Resend transport settings, merged after this map.
 locals {
   identity_security_environment = var.identity_security_config == null ? {} : merge(
     {
@@ -172,7 +172,7 @@ module "identity" {
     # The ALB is the one proxy in front of Identity; without it every client shares the ALB's
     # address and so one per-IP login limiter (identity#2).
     TRUST_PROXY_HOPS = "1"
-  }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment)
+  }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment)
   secret_arn = aws_secretsmanager_secret.service["identity"].arn
   # local.identity_secret_keys (data.tf): MFA_ENCRYPTION_KEYS joins only with identity_security_config.
   secret_keys       = local.secret_keys["identity"]

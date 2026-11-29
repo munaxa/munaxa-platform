@@ -13,6 +13,7 @@ import test_docs_testing_secrets as docs  # noqa: E402
 import test_control_testing_secrets as control  # noqa: E402
 import test_work_testing_secrets as work  # noqa: E402
 import test_identity_sso_secrets as identity_sso  # noqa: E402
+import test_identity_resend_secret as identity_resend  # noqa: E402
 
 ACCOUNT = "229251310592"
 ENGINEERING = f"arn:aws:sts::{ACCOUNT}:assumed-role/AWSReservedSSO_MunaxaEngineering_0123456789abcdef/operator.name@example.org"
@@ -26,7 +27,8 @@ REFUSED = [
     f"arn:aws:sts::111111111111:assumed-role/AWSReservedSSO_MunaxaEngineering_0123456789abcdef/operator",
 ]
 HARNESSES = [("docs", docs.Harness), ("control", control.ControlHarness), ("work", work.WorkHarness),
-             ("identity-sso", identity_sso.IdentityHarness)]
+             ("identity-sso", identity_sso.IdentityHarness),
+             ("identity-resend", identity_resend.ResendHarness)]
 
 
 def set_caller(h, arn):
