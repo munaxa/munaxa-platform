@@ -125,15 +125,16 @@ identity_security_config = {
   mfa_privileged_roles = ["control-operator-admin", "control-operator-viewer"]
 }
 
-# Company sign-in (munaxa-identity#32, ADR-0007; munaxa-identity docs/runbooks/sso.md). Off until
-# the owner has registered Munaxa with Microsoft and/or Google and written the client secret(s)
-# into munaxa-nonprod/identity as IDENTITY_SSO_MICROSOFT_CLIENT_SECRET / IDENTITY_SSO_GOOGLE_CLIENT_SECRET,
-# and secret_version_ids.identity names that version. Then, in the PR that pins an Identity image
-# containing identity#32, uncomment with the real (public) client ids:
-# identity_sso_config = {
-#   microsoft_client_id = "<Entra Application (client) ID>"
-#   google_client_id    = "<…apps.googleusercontent.com>"
-# }
+# Company sign-in (munaxa-identity#32, ADR-0007; munaxa-identity docs/runbooks/sso.md; report
+# 2026-11-29-identity-microsoft-sign-in). On 29 Nov 2026 the owner registered Munaxa with Microsoft
+# Entra (multitenant) and Google (Web client, External, in production), redirect URI
+# https://id.test.munaxa.com/api/auth/sso/callback, and wrote both client secrets into
+# munaxa-nonprod/identity with scripts/aws/owner/identity-sso-secrets.sh (version 3a9814de, below).
+# The client ids are public. The Identity image (ab390ae) contains identity#32.
+identity_sso_config = {
+  microsoft_client_id = "2754d556-7349-42b7-8f91-73ba417f1993"
+  google_client_id    = "601355653687-v1bo4m6n03lcn51gc9lujrnivo7tn89g.apps.googleusercontent.com"
+}
 
 # Identity as the sign-in provider for Docs (munaxa-identity ADR-0008, docs#192): add a
 # { client_id = "docs-munaxa-group", organisation = "munaxa-group", redirect_uris =
@@ -186,6 +187,8 @@ identity_signing_kid = "identity-nonprod-2026-11"
 identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]"
 
 # Bundle version pins (metadata, not secrets). identity-migrate: supplied by the owner on 10 Nov 2026.
+# identity: 29 Nov 2026, 3a9814de = the stage C version plus IDENTITY_SSO_MICROSOFT_CLIENT_SECRET and
+# IDENTITY_SSO_GOOGLE_CLIENT_SECRET (identity-sso-secrets.sh add-key, owner, CloudShell).
 # identity: the stage C version (report 2026-11-13-identity-stage-c-cli), which adds MFA_ENCRYPTION_KEYS
 # (kid mfa-nonprod-2026-11) to the five earlier values; ad02f18e is its AWSPREVIOUS. Supplied by the
 # owner from the stage C output and checked with describe-secret metadata only. db-admin is replaced
@@ -204,7 +207,7 @@ identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-
 # CONTROL_PLANE_TOKEN is still the marked placeholder pending-control-credential-<hex>: the owner
 # issues the Work credential in the Control portal during a session, and a re-pin to that version follows.
 secret_version_ids = {
-  identity         = "80914756-68cd-420d-8094-0fd49afe3492"
+  identity         = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
   identity-migrate = "a3cc6622-df66-4787-bae7-83ccfec56ff4"
   control-api      = "655501d8-19f2-4190-9460-960b6464a1a2"
   control-migrate  = "ee66de8e-9ab8-4f72-8db8-11c631c1e0e0"

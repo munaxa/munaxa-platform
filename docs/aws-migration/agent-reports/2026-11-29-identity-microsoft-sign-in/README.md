@@ -1,6 +1,6 @@
 # Microsoft and Google sign-in on Testing (29 Nov 2026)
 
-**State: PREPARED, nothing written or applied.** Company sign-in (munaxa-identity#32, runbook
+**State: SECRETS STORED (owner, 29 Nov), Testing switch PR open, nothing applied.** Company sign-in (munaxa-identity#32, runbook
 `munaxa-identity docs/runbooks/sso.md`) is in the Identity image Testing runs (101ef90). It stays off
 until `identity_sso_config` is set. This folder holds the custody step that puts the Microsoft and Google client
 secrets into `munaxa-nonprod/identity` without it passing through Claude, plus the owner steps.
@@ -14,8 +14,13 @@ secrets into `munaxa-nonprod/identity` without it passing through Claude, plus t
 | 10:01 | No card for Google Cloud billing is needed; Microsoft first needs an Azure account |
 | 10:08 | Owner added a card to a free Azure account: "continue with azure" |
 | 10:22 | "Now setup google if we finish azure": Google registration too; both secrets go in one custody run |
+| 11:34 | Owner ran the custody script: new version `3a9814de-69be-4d37-a3a8-e6de90c2bc08` AWSCURRENT, both SSO keys added |
 
 Microsoft client id `2754d556-7349-42b7-8f91-73ba417f1993` (public, from the owner 10:15).
+Google client id `601355653687-v1bo4m6n03lcn51gc9lujrnivo7tn89g.apps.googleusercontent.com` (public, from the owner).
+
+After the custody run (connector metadata only, no value read) [V]: `3a9814de-…` AWSCURRENT created 11:34:24Z,
+`80914756-…` AWSPREVIOUS.
 
 ## What is in the repository
 
@@ -43,7 +48,7 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 
    Type `ADD`, paste the Microsoft Value into the first hidden prompt and the Google client secret into the second. Send Claude only the
    `version_id` and `changed_key` lines.
-3. **Claude: Testing PR** (`nonprod.tfvars`): `identity_sso_config = { microsoft_client_id = "2754d556-…",
+3. **Claude: Testing PR** (DONE as a PR, see the PR "company sign-in, Microsoft + Google"; `nonprod.tfvars`): `identity_sso_config = { microsoft_client_id = "2754d556-…",
    google_client_id = "<…apps.googleusercontent.com>" }` and `secret_version_ids.identity` = the new version. Expected plan: the
    Identity task definitions replaced (new environment variables and one more secret reference),
    nothing else. Independent review, then merge under the standing rule.

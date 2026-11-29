@@ -39,7 +39,7 @@
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "DATABASE_URL",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "CONTROL_APP_URL": {
               "form": "full",
@@ -436,43 +436,55 @@
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "DATABASE_URL",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "IDENTITY_SIGNING_PRIVATE_KEY": {
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "IDENTITY_SIGNING_PRIVATE_KEY",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "IDENTITY_SIGNING_SECRET": {
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "IDENTITY_SIGNING_SECRET",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "REDIS_URL": {
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "REDIS_URL",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "REDIS_PASSWORD": {
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "REDIS_PASSWORD",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "MFA_ENCRYPTION_KEYS": {
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "MFA_ENCRYPTION_KEYS",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             },
             "IDENTITY_OIDC_CLIENT_SECRETS": {
               "form": "full",
               "secret": "munaxa-nonprod/identity-oidc-clients",
               "key": "IDENTITY_OIDC_CLIENT_SECRETS",
               "version": "3e83e65c-8d47-461f-830f-b70110e5e711"
+            },
+            "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET": {
+              "form": "full",
+              "secret": "munaxa-nonprod/identity",
+              "key": "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET",
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
+            },
+            "IDENTITY_SSO_GOOGLE_CLIENT_SECRET": {
+              "form": "full",
+              "secret": "munaxa-nonprod/identity",
+              "key": "IDENTITY_SSO_GOOGLE_CLIENT_SECRET",
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             }
           },
           "environmentNames": [
@@ -485,6 +497,9 @@
             "IDENTITY_PASSWORD_RESET",
             "IDENTITY_SIGNING_ALGORITHM",
             "IDENTITY_SIGNING_KID",
+            "IDENTITY_SSO",
+            "IDENTITY_SSO_GOOGLE_CLIENT_ID",
+            "IDENTITY_SSO_MICROSOFT_CLIENT_ID",
             "LOG_PRETTY",
             "MFA_ENCRYPTION_PRIMARY_KID",
             "MFA_POLICY",
@@ -539,6 +554,9 @@
             "IDENTITY_PASSWORD_RESET": "disabled",
             "IDENTITY_SIGNING_ALGORITHM": "ES256",
             "IDENTITY_SIGNING_KID": "identity-nonprod-2026-11",
+            "IDENTITY_SSO": "enabled",
+            "IDENTITY_SSO_GOOGLE_CLIENT_ID": "601355653687-v1bo4m6n03lcn51gc9lujrnivo7tn89g.apps.googleusercontent.com",
+            "IDENTITY_SSO_MICROSOFT_CLIENT_ID": "2754d556-7349-42b7-8f91-73ba417f1993",
             "LOG_PRETTY": "false",
             "MFA_ENCRYPTION_PRIMARY_KID": "mfa-nonprod-2026-11",
             "MFA_POLICY": "privileged",
@@ -564,7 +582,7 @@
               "form": "full",
               "secret": "munaxa-nonprod/identity",
               "key": "REDIS_PASSWORD",
-              "version": "80914756-68cd-420d-8094-0fd49afe3492"
+              "version": "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
             }
           },
           "environmentNames": [],
