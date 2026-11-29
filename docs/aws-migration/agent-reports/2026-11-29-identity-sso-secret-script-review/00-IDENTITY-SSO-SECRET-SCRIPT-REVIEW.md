@@ -67,3 +67,37 @@ Tests run locally at aa838a8:
 - The docs, control, work and school custody suites: all pass.
 
 No AWS call was made.
+
+## Addendum 2: the SSO Testing pin, munaxa-platform#223 at head `5fb515a` (29 Nov 2026, about 11:55 UTC)
+
+**Verdict: no Critical, High or Medium findings. One Low (L-5).**
+
+The PR pins three things:
+- `identity_sso_config`, with the public Entra Application ID `2754d556-…` and the Google client id `601355653687-….apps.googleusercontent.com`;
+- `secret_version_ids.identity = 3a9814de-69be-4d37-a3a8-e6de90c2bc08`, the stage C version plus both SSO keys, written by the owner with the script reviewed above;
+- the E-1 manifest, task guard, tftest and expected-changes declaration that go with them.
+
+### Declaration and plan
+
+- **Who reads the identity bundle.** Only two resources read `munaxa-nonprod/identity` at the pinned version:
+  - `module.identity[0]`, through its secret map and the valkey `REDIS_PASSWORD` (`services.tf:179`, `:211`);
+  - `db_admin[0]`, through `DATABASE_URL` (`ops.tf:140`).
+
+  Both were already declared, so the combined total stays at 9 replaced task definitions. Identity-bootstrap, identity-probe and work-demo-account read only `identity-migrate`. `identity_cache` is not set in nonprod.
+- **Manifest and guard.** Every identity reference in `nonprod.stage-e-tasks.json` and `e1-task-guard.py` is now `3a9814de`, with no `80914756` left. The two new secret references and `IDENTITY_SSO=enabled` plus the two client ids match `services.tf` `identity_sso_environment` and `data.tf` `identity_secret_keys`. `test_task_guard.py` passes locally (65 tests). The tftest now reads the pins and client ids from the manifest instead of keeping a second copy. The mocked plan tests run in CI.
+
+### No secret values
+
+The PR adds only a version id (metadata) and the two client ids, which are public. Both ids pass the `variables.tf` validations and Identity's own `ssoIssues` checks.
+
+### Redirect and issuer
+
+- **Redirect.** Identity at ab390ae contains #32 (`67b059d`). It builds the callback as `<trusted origin>/api/auth/sso/callback`. For `https://id.test.munaxa.com` that is exactly the redirect URI registered with Microsoft and Google. Callbacks built from the other trusted origins are unknown to the providers, so they fail closed.
+- **Issuers.** Issuers are fixed in code, not configuration. Microsoft uses `https://login.microsoftonline.com/<connection tenant>/v2.0`, checked per organisation connection, which is correct for a multitenant app. Google uses `accounts.google.com`.
+- **Half-configured providers.** Identity refuses a provider that has a client id but no secret, or a secret but no client id.
+
+### Low L-5
+
+`identity-sso-secrets.sh` still has `EXPECTED_BASE = 80914756…`. After the pin, the next `replace-key` stops with `BASE_NOT_PINNED_VERSION` until the constant moves to `3a9814de…`. This fails closed, so it is safe. Move the constant with the pin, as the script's comment asks.
+
+No AWS call was made.
