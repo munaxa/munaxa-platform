@@ -152,7 +152,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/work-api",
                             "key": "DATABASE_URL",
-                            "version": "2364cb0a-a6c2-4481-a65f-4c7fab374a69"
+                            "version": "54859853-5a73-45af-be2d-f84ccb3bfc29"
                         },
                         "SCHOOL_APP_URL": {
                             "form": "full",
@@ -300,7 +300,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "identity-bootstrap": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -406,7 +406,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "throwaway-account": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -461,7 +461,7 @@ MANIFEST = {
                     }
                 },
                 "identity-probe": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30",
                     "secrets": {},
                     "environmentNames": [
                         "NODE_ENV",
@@ -566,7 +566,7 @@ MANIFEST = {
             "service": True,
             "containers": {
                 "identity": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",
@@ -803,6 +803,39 @@ MANIFEST = {
                         "{ACCOUNT_ID}",
                         "--reference",
                         "school-testing-admin",
+                        "--apply"
+                    ]
+                },
+                "role-assign-work-plan": {
+                    "container": "identity",
+                    "command": [
+                        "node",
+                        "dist/ops/operator-cli.js",
+                        "role-assign",
+                        "--organisation",
+                        "munaxa-group",
+                        "--account-id",
+                        "{ACCOUNT_ID}",
+                        "--role",
+                        "work-testing-org-admin",
+                        "--reference",
+                        "work-testing-operator"
+                    ]
+                },
+                "role-assign-work": {
+                    "container": "identity",
+                    "command": [
+                        "node",
+                        "dist/ops/operator-cli.js",
+                        "role-assign",
+                        "--organisation",
+                        "munaxa-group",
+                        "--account-id",
+                        "{ACCOUNT_ID}",
+                        "--role",
+                        "work-testing-org-admin",
+                        "--reference",
+                        "work-testing-operator",
                         "--apply"
                     ]
                 }
