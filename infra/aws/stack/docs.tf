@@ -65,6 +65,9 @@ locals {
   docs_migrate_keys   = ["DATABASE_MIGRATION_URL"] # edms_owner on the tenant database
   docs_provision_keys = ["TENANT_ID", "ADMIN_EMAIL", "ADMIN_NAME", "ADMIN_PASSWORD"]
 
+  # Control writes Docs' CONTROL_PLANE_TOKEN into its own secret (control-credential-delivery.tf).
+  docs_token_delivered = contains(keys(local.control_token_secret), "docs-api")
+
   docs_secret_ref = {
     for key in local.docs_app_keys : key => local.docs_enabled ? "${aws_secretsmanager_secret.service["docs-api"].arn}:${key}::${lookup(var.secret_version_ids, "docs-api", "")}" : ""
   }
@@ -161,10 +164,12 @@ module "docs_api" {
   memory = 2048
   port   = 3001
 
-  environment       = local.docs_api_environment
-  secret_arn        = aws_secretsmanager_secret.service["docs-api"].arn
-  secret_keys       = [for k in local.docs_app_keys : k if k != "REDIS_PASSWORD"]
+  environment = local.docs_api_environment
+  secret_arn  = aws_secretsmanager_secret.service["docs-api"].arn
+  # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
+  secret_keys       = [for k in local.docs_app_keys : k if k != "REDIS_PASSWORD" && !(k == "CONTROL_PLANE_TOKEN" && local.docs_token_delivered)]
   secret_version_id = lookup(var.secret_version_ids, "docs-api", "")
+  extra_secrets     = local.docs_token_delivered ? [local.control_token_secret["docs-api"]] : []
 
   sidecars = [merge(local.docs_redis_container, {
     logConfiguration = {
@@ -508,10 +513,10 @@ resource "aws_iam_role_policy" "docs_provision_execution" {
         Sid    = "ReadAppAndProvisionSecrets"
         Effect = "Allow"
         Action = "secretsmanager:GetSecretValue"
-        Resource = [
+        Resource = concat([
           aws_secretsmanager_secret.service["docs-api"].arn,
           "arn:aws:secretsmanager:${var.region}:${var.account_id}:secret:${local.prefix}/docs-provision/${var.docs_tenant.slug}-??????",
-        ]
+        ], local.docs_token_delivered ? [aws_secretsmanager_secret.control_token["docs-api"].arn] : [])
       },
       {
         Sid       = "DecryptThroughSecretsManager"
@@ -563,7 +568,8 @@ resource "aws_ecs_task_definition" "docs_provision" {
         TENANT_NAME             = var.docs_tenant.name
       }) : { name = k, value = v }]
       secrets = concat(
-        [for k in local.docs_app_keys : { name = k, valueFrom = local.docs_secret_ref[k] } if !contains(["REDIS_PASSWORD", "TENANT_CATALOGUE"], k)],
+        [for k in local.docs_app_keys : { name = k, valueFrom = local.docs_secret_ref[k] } if !contains(["REDIS_PASSWORD", "TENANT_CATALOGUE"], k) && !(k == "CONTROL_PLANE_TOKEN" && local.docs_token_delivered)],
+        local.docs_token_delivered ? [{ name = "CONTROL_PLANE_TOKEN", valueFrom = "${aws_secretsmanager_secret.control_token["docs-api"].arn}:CONTROL_PLANE_TOKEN::" }] : [],
         [for k in local.docs_provision_keys : { name = k, valueFrom = "arn:aws:secretsmanager:${var.region}:${var.account_id}:secret:${local.prefix}/docs-provision/${var.docs_tenant.slug}:${k}::" }],
       )
       dependsOn = [{ containerName = "redis", condition = "HEALTHY" }]

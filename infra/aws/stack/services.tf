@@ -401,14 +401,14 @@ module "control_api" {
     LICENCE_SIGNING_KID        = var.control_licence_kid
     LICENCE_SIGNING_ALGORITHM  = "ES256"
     TRUST_PROXY_HOPS           = "1" # the ALB
-  })
+  }, local.control_credential_delivery_environment)
   secret_arn        = aws_secretsmanager_secret.service["control-api"].arn
   secret_keys       = local.secret_keys["control-api"]
   secret_version_id = lookup(var.secret_version_ids, "control-api", "")
 
   task_role_policy_json = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
+    Statement = concat([{
       Sid      = "SignLicences"
       Effect   = "Allow"
       Action   = ["kms:Sign"]
@@ -419,7 +419,7 @@ module "control_api" {
           "kms:MessageType"      = "DIGEST"
         }
       }
-    }]
+    }], local.control_credential_delivery_statements) # control-credential-delivery.tf
   })
 
   health_check_command = local.node_health["control-api"]
@@ -616,9 +616,11 @@ module "work_api" {
     # Work serves its OpenAPI document unless told not to (packages/config defaults it on).
     OPENAPI_ENABLED = "false"
   }
-  secret_arn        = aws_secretsmanager_secret.service["work-api"].arn
-  secret_keys       = local.secret_keys["work-api"]
+  secret_arn = aws_secretsmanager_secret.service["work-api"].arn
+  # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
+  secret_keys       = [for k in local.secret_keys["work-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "work-api"))]
   secret_version_id = lookup(var.secret_version_ids, "work-api", "")
+  extra_secrets     = contains(keys(local.control_token_secret), "work-api") ? [local.control_token_secret["work-api"]] : []
 
   health_check_command = local.node_health["work-api"]
   create_service       = local.running
@@ -759,8 +761,10 @@ module "school_api" {
       },
     ]
   })
-  secret_keys       = local.secret_keys["school-api"]
+  # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
+  secret_keys       = [for k in local.secret_keys["school-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "school-api"))]
   secret_version_id = lookup(var.secret_version_ids, "school-api", "")
+  extra_secrets     = contains(keys(local.control_token_secret), "school-api") ? [local.control_token_secret["school-api"]] : []
 
   health_check_command = local.node_health["school-api"]
   create_service       = local.running

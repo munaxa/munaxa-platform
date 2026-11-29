@@ -780,3 +780,25 @@ variable "rds_restart_stop_enabled" {
     error_message = "The RDS restart stop exists only in nonprod, and needs the session cleanup (session_cleanup_enabled)."
   }
 }
+
+variable "control_credential_delivery" {
+  description = "Licence credentials Control writes into AWS itself (control-credential-delivery.tf): product API service (docs-api, work-api, school-api) => the name of its deployment in Control (Deployments page), e.g. { school-api = \"school-nonprod\" }. Each listed service gets its own secret <env>/<service>-control-token, which Control may only add versions to and the service reads CONTROL_PLANE_TOKEN from (its bundle key is then unused). Empty keeps copy-and-paste: the token is shown once in the portal."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for service in keys(var.control_credential_delivery) : contains(["docs-api", "work-api", "school-api"], service)])
+    error_message = "control_credential_delivery keys are docs-api, work-api or school-api."
+  }
+
+  # Control's own rule for deployment names (catalogue.controller.ts).
+  validation {
+    condition     = alltrue([for name in values(var.control_credential_delivery) : can(regex("^[a-z0-9][a-z0-9-]{1,62}$", name))])
+    error_message = "control_credential_delivery values are Control deployment names: lowercase letters, digits and hyphens."
+  }
+
+  validation {
+    condition     = length(distinct(values(var.control_credential_delivery))) == length(var.control_credential_delivery)
+    error_message = "control_credential_delivery names each Control deployment once."
+  }
+}
