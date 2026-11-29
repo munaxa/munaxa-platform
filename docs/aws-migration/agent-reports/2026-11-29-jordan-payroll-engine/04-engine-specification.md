@@ -132,7 +132,7 @@ Three rules apply on top:
 
 ## F. Test suite
 
-**94 tests** in `packages/country-packs/src/jordan/jordan.test.ts`:
+**94 tests** in `packages/country-packs/src/jordan/jordan.test.ts` (rules, income tax, exemptions, withholding) and `jordan-payslip.test.ts` (Social Security, components, worked examples, port):
 
 | Group | What it proves |
 |---|---|

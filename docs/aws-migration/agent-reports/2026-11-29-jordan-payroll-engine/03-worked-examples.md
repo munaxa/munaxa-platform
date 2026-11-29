@@ -1,6 +1,6 @@
 # 03. Worked examples
 
-Twenty examples. The expected figures were computed by hand from the rules and are asserted by the test suite (`jordan.test.ts`); the trace below each one is the engine's own output, generated from the pack, so the hand arithmetic and the code are checked against each other. Period: March 2026, private-sector employer, default profile unless stated. Amounts in JOD.
+Twenty examples. The expected figures were computed by hand from the rules and are asserted by the test suite (`jordan-payslip.test.ts`); the trace below each one is the engine's own output, generated from the pack, so the hand arithmetic and the code are checked against each other. Period: March 2026, private-sector employer, default profile unless stated. Amounts in JOD.
 
 ## 1. Single employee, JOD 500 a month
 
