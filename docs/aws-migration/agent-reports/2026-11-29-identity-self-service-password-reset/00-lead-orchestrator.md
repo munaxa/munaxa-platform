@@ -74,14 +74,21 @@ Uses the existing Resend account; a reset is two emails. No AWS cost.
 
 1. Merge munaxa-identity#37 and this PR (standing merge rule, after review). Nothing changes in
    AWS. The Identity merge publishes a new `testing-*` image automatically.
-2. **[O] The Resend key for Identity.** Recommended: a new **sending-only** key in Resend for
-   `notify.munaxa.com`, named "Identity Testing", written into `munaxa-nonprod/identity` as
-   `IDENTITY_EMAIL_RESEND_API_KEY` by a short CloudShell script that asks for it without showing it
-   (as earlier custody scripts). Alternative: Claude prepares a script that copies Docs' existing
-   Resend key inside AWS, so nobody handles it; one key then serves both products.
+2. **[O] The Resend key for Identity.** OWNER DECISION 29 Nov 11:49 UTC (decision card): **reuse
+   the Docs key.** `scripts/aws/owner/identity-resend-secret.sh copy-from-docs` (this PR, 20
+   offline tests) runs in CloudShell. It reads `MAIL_RESEND_API_KEY` from the pinned `docs-api`
+   version `43690bf5` inside the process. It refuses the pending placeholder or anything that is
+   not `re_...`, and it writes one new `munaxa-nonprod/identity` version that adds
+   `IDENTITY_EMAIL_RESEND_API_KEY`. Every other key, including the two company sign-in client
+   secrets in `3a9814de` (written first by `identity-sso-secrets.sh`), is carried over byte for
+   byte. The script refuses unless AWSCURRENT is `3a9814de`. Docs is only read, and nobody types or
+   sees the key. The owner types `COPY` and sends Claude the `version_id` line. `add-key` and
+   `replace-key` (hidden input) remain for a separate key later. The trade-off: Docs and Identity
+   share one key, one rate limit and one sending reputation, so revoking it stops both.
 3. **[O] Yes to the Testing pin + apply**: Identity image with #37, `identity_email_config =
-   { from_address = "no-reply@notify.munaxa.com" }`, and the new bundle version. Claude prepares the
-   PR with declared changes and dispatches the apply after the yes, outside Testing's busy hours.
+   { from_address = "no-reply@notify.munaxa.com" }`, and the new bundle version. This goes into the
+   same declaration and apply as the company sign-in pin (munaxa-platform#223) and the School/Work
+   re-pins, with one gate for the owner. Claude prepares it and dispatches nothing without the yes.
 4. Claude tests a reset end to end on Testing and reports.
 
 ## Residual risks
