@@ -226,7 +226,10 @@ resource "aws_iam_policy" "workload_boundary" {
           Resource  = ["arn:aws:secretsmanager:${var.region}:${var.account_id}:secret:rds!*"]
           Condition = { StringEquals = { "aws:ResourceTag/Project" = "munaxa", "aws:ResourceTag/Environment" = each.key } }
         },
-    ] : statement if each.key == "nonprod" && local.rds_restart_stop_bootstrap])
+      ] : statement if each.key == "nonprod" && local.rds_restart_stop_bootstrap],
+      # Identity's password-reset email (email.tf): send from its own environment's SES identity and
+      # configuration set only. Nothing without an email_domains entry.
+    local.email_send_statements[each.key])
   })
 }
 
