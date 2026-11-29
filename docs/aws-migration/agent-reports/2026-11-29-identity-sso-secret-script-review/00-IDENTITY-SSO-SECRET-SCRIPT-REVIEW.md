@@ -39,3 +39,31 @@ Informational: the PR was `dirty` at review time. The only conflict is the index
 - `test_identity_sso_secrets.py` and `test_caller_identity.py`: 22 passed, with 36 subtests.
 - The docs, control, work and school custody suites all still pass.
 - shellcheck was not available locally; CI runs it.
+
+## Addendum: re-review at head `aa838a8` (29 Nov 2026, about 10:30 UTC)
+
+This re-review covers the changes since `cd1553b`: commit 8573ff9 (the L-1/L-2 fixes), merge 7b843f3, and commit aa838a8 (Microsoft and Google added in one run). At this head the script's sha256 is `ba07b681a9825a5bb35f1ce2974fbaf9cb04e9fa6f10ef16b96b483a77d58cba`, and the PR no longer conflicts with main.
+
+**Verdict: still no Critical, High or Medium findings. Safe to merge and run.**
+
+| Id | Status | Note |
+| -- | ------ | ---- |
+| L-1 | Fixed | `EXPECTED_BASE = 80914756…` is checked in both writing modes before the confirmation prompt and before any GetSecretValue; a mismatch stops with `BASE_NOT_PINNED_VERSION`. Side effect: a re-run after a lost write response also stops safely. The constant has to move together with the pin before the next write, and tests cover that. |
+| L-2 | Fixed | The comment now describes the GetSecretValue that `status` makes and says it prints key names only. |
+| L-3 | Unchanged | Inherited from the other owner scripts; informational. |
+| L-4 | New, Low | A Google value (`GOCSPX-…`) also matches the Microsoft format regex. If only the Microsoft key is added and a Google secret is pasted into that prompt, the script accepts it. The only effect is a failed Microsoft sign-in: the secret stays in AWS custody and nothing leaks. Suggestion: refuse `GOCSPX-` for the Microsoft key. |
+
+What the two-key `add-key` mode does:
+
+- Key names: it accepts two different names from the allow-list only. Bash checks them and Python checks them again (`KEYS_ARGUMENT`). `replace-key` still takes one key.
+- Values: each key gets its own hidden prompt. Each value is checked for format and against every other value, including the key entered just before it in the same run.
+- Writing: there is a single PutSecretValue, made only after both values pass. A bad second value writes nothing (tested).
+- Output: only key names and the version id.
+
+Tests run locally at aa838a8:
+
+- `test_identity_sso_secrets.py`: 23/23 pass.
+- `test_caller_identity.py`: passes.
+- The docs, control, work and school custody suites: all pass.
+
+No AWS call was made.
