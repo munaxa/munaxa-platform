@@ -16,8 +16,8 @@
 #   replace-key <same keys>
 #                       Rotation (runbook "Secret rotation"): one new version where only that key
 #                       changes. The operator types REPLACE first.
-#   status              Metadata only: versions, labels, and which company sign-in keys the current
-#                       version holds (key names only, never a value).
+#   status              Reads the current version inside this process (one GetSecretValue); prints
+#                       versions, labels and the company sign-in key names only, never a value.
 #
 # In both writing modes every other key (DATABASE_URL, IDENTITY_SIGNING_PRIVATE_KEY,
 # IDENTITY_SIGNING_SECRET, REDIS_URL, REDIS_PASSWORD, MFA_ENCRYPTION_KEYS and the other provider's
@@ -82,6 +82,10 @@ BUNDLE = f"{PREFIX}/identity"
 BASE_KEYS = ["DATABASE_URL", "IDENTITY_SIGNING_PRIVATE_KEY", "IDENTITY_SIGNING_SECRET", "REDIS_URL",
              "REDIS_PASSWORD", "MFA_ENCRYPTION_KEYS"]
 SSO_KEYS = ["IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET"]
+# The version Testing pins (nonprod.tfvars secret_version_ids.identity). A write builds on it only;
+# if AWSCURRENT is anything else, values nobody reviewed would be carried forward. Update this
+# constant together with the pin before the next run.
+EXPECTED_BASE = "80914756-68cd-420d-8094-0fd49afe3492"
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
 ENDPOINTS = {"sts": f"https://sts.{REGION}.amazonaws.com",
@@ -430,6 +434,8 @@ if MODE == "status":
 
 # ---- add-key / replace-key: one identity version, one key added or changed ----------------------
 WORD = "ADD" if MODE == "add-key" else "REPLACE"
+if current != EXPECTED_BASE:
+    stop("BASE_NOT_PINNED_VERSION (AWSCURRENT is not the version Testing pins)")
 say("PREFLIGHT OK    nothing written yet")
 confirm(WORD, f"{'add' if WORD == 'ADD' else 'replace'} {KEY_ARG} in {BUNDLE}")
 PHASE = "read"

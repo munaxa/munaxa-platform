@@ -19,6 +19,7 @@ HOST = base.HOST
 MS = "FAKEVALUE8Q~abcdefghijklmnopqrstuvwxyz0123"          # Entra Value column shape, 40 characters
 MS2 = "FAKEVALUE9Q~ZYXWVUTSRQPONMLKJIHGFEDCBA9876"
 GOOGLE = "GOCSPX-FAKEVALUEabcdefghij_KLMNOP-qrs"
+PINNED = "80914756-68cd-420d-8094-0fd49afe3492"         # nonprod.tfvars secret_version_ids.identity
 SECRET_ID = "0f8fad5b-d9cb-469f-a165-70867728950e"         # what Entra shows as "Secret ID"
 BASE_KEYS = ["DATABASE_URL", "IDENTITY_SIGNING_PRIVATE_KEY", "IDENTITY_SIGNING_SECRET", "REDIS_URL", "REDIS_PASSWORD",
              "MFA_ENCRYPTION_KEYS"]
@@ -51,11 +52,11 @@ class IdentityHarness(base.Harness):
         finally:
             base.SCRIPT = saved
 
-    def reset(self, account="229251310592", bundle=None):
+    def reset(self, account="229251310592", bundle=None, version=PINNED):
         secrets = {BUNDLE: {"arn": f"arn:aws:secretsmanager:eu-central-1:229251310592:secret:{BUNDLE}-sn5umm",
                             "kms": base.KMS, "versions": []}}
         if bundle is not None:
-            secrets[BUNDLE]["versions"].append({"id": str(uuid.uuid4()), "string": json.dumps(bundle), "stages": ["AWSCURRENT"]})
+            secrets[BUNDLE]["versions"].append({"id": version, "string": json.dumps(bundle), "stages": ["AWSCURRENT"]})
         json.dump({"account": account, "db_host": HOST, "secrets": secrets, "faults": {}}, open(self.state, "w"))
         if os.path.exists(self.state + ".ops"):
             os.remove(self.state + ".ops")
@@ -119,16 +120,26 @@ class IdentitySsoSecretsTest(unittest.TestCase):
         self.assertIn("changed_key     IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", out)
         self.assertClean(out)
 
-    def test_google_added_after_microsoft_keeps_both(self):
+    def test_second_write_needs_the_pin_moved_first(self):
+        # After a write, AWSCURRENT is no longer the pinned version: a second write is refused until
+        # the Testing pin (and EXPECTED_BASE) name the new version.
         self.h.seed()
         self.assertEqual(self.add()[0], 0)
+        rc, out = self.add("IDENTITY_SSO_GOOGLE_CLIENT_SECRET", GOOGLE)
+        self.assertEqual(rc, 1)
+        self.assertIn("ABORT BASE_NOT_PINNED_VERSION", out)
+        self.assertEqual(len(self.writes()), 1)
+        self.assertClean(out)
+
+    def test_google_added_to_a_bundle_with_microsoft_keeps_both(self):
+        self.h.seed(IDENTITY_SSO_MICROSOFT_CLIENT_SECRET=MS)
         rc, out = self.add("IDENTITY_SSO_GOOGLE_CLIENT_SECRET", GOOGLE)
         self.assertEqual(rc, 0, out)
         after = self.h.current(BUNDLE)
         self.assertEqual(after["IDENTITY_SSO_MICROSOFT_CLIENT_SECRET"], MS)
         self.assertEqual(after["IDENTITY_SSO_GOOGLE_CLIENT_SECRET"], GOOGLE)
         self.assertIn("sso_keys        IDENTITY_SSO_GOOGLE_CLIENT_SECRET IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", out)
-        self.assertEqual(self.stages(), [[], ["AWSPREVIOUS"], ["AWSCURRENT"]])
+        self.assertEqual(self.stages(), [["AWSPREVIOUS"], ["AWSCURRENT"]])
         self.assertClean(out)
 
     def test_add_when_present_is_refused(self):
@@ -173,6 +184,14 @@ class IdentitySsoSecretsTest(unittest.TestCase):
         rc, out = self.add(word="add")
         self.assertEqual(rc, 1)
         self.assertIn("ABORT NOT_CONFIRMED", out)
+        self.assertEqual(self.writes(), [])
+        self.assertEqual([o for o in self.h.ops() if o["op"] == "get-secret-value"], [])
+
+    def test_base_other_than_the_pinned_version_is_refused(self):
+        self.h.reset(bundle=stage_c(), version=str(uuid.uuid4()))
+        rc, out = self.add()
+        self.assertEqual(rc, 1)
+        self.assertIn("ABORT BASE_NOT_PINNED_VERSION", out)
         self.assertEqual(self.writes(), [])
         self.assertEqual([o for o in self.h.ops() if o["op"] == "get-secret-value"], [])
 

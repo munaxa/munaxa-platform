@@ -20,8 +20,8 @@ Google is not part of this step; the script and the configuration accept it late
 
 | File | What |
 | ---- | ---- |
-| `scripts/aws/owner/identity-sso-secrets.sh` | Owner CloudShell custody script. `add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET` (or `..._GOOGLE_...`), `replace-key` for rotation, `status`. One new `munaxa-nonprod/identity` version, every other key carried over byte for byte and checked before and after, the secret typed into hidden input only. Refuses the Entra **Secret ID** (a GUID) in place of the **Value**, a value that reuses another Identity secret, an unexpected bundle, any caller other than root or MunaxaEngineering. |
-| `scripts/aws/owner/test/test_identity_sso_secrets.py` | 19 offline tests through the fake AWS CLI; also added to `test_caller_identity.py` and the AWS Terraform workflow. |
+| `scripts/aws/owner/identity-sso-secrets.sh` | Owner CloudShell custody script. `add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET` (or `..._GOOGLE_...`), `replace-key` for rotation, `status`. One new `munaxa-nonprod/identity` version, every other key carried over byte for byte and checked before and after, the secret typed into hidden input only. Refuses the Entra **Secret ID** (a GUID) in place of the **Value**, a value that reuses another Identity secret, an unexpected bundle, an AWSCURRENT other than the version Testing pins (`EXPECTED_BASE`, review L-1), any caller other than root or MunaxaEngineering. |
+| `scripts/aws/owner/test/test_identity_sso_secrets.py` | 21 offline tests through the fake AWS CLI; also added to `test_caller_identity.py` and the AWS Terraform workflow. |
 
 Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity` has two versions,
 `80914756-68cd-420d-8094-0fd49afe3492` AWSCURRENT (the stage C version Testing pins) and
@@ -36,7 +36,7 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 
    ```bash
    curl -fsSLo identity-sso-secrets.sh https://raw.githubusercontent.com/munaxa/munaxa-platform/main/scripts/aws/owner/identity-sso-secrets.sh
-   echo "<sha256 from the merged PR>  identity-sso-secrets.sh" | sha256sum -c -
+   echo "48d4a22202079605b15d7719aeb0aa745d604bfbbae454419e626cf862900c9a  identity-sso-secrets.sh" | sha256sum -c -
    /bin/bash -p ./identity-sso-secrets.sh add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET
    ```
 
@@ -55,10 +55,17 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 6. **[O] Test**: sign in at `https://id.test.munaxa.com` with "Sign in with Microsoft or Google" and
    a work Microsoft account of that organisation.
 
+## Review
+
+Independent security review (folder `2026-11-29-identity-sso-secret-script-review`), head `cd1553b`: no
+Critical, High or Medium. L-1 (base not compared with the pin) fixed: `EXPECTED_BASE`; L-2 (`status`
+wording) fixed; L-3 (CloudShell container token in `env` argv for milliseconds, inherited by every
+owner script) accepted for now, to be fixed in all owner scripts together.
+
 ## Notes
 
 - The secret expires after 12 months: rotate with `replace-key` before then (runbook "Secret
-  rotation").
+  rotation"), after moving `EXPECTED_BASE` to the pinned version of that time.
 - The running Identity tasks keep their pinned version until step 4, so step 2 changes nothing that
   runs.
 - Publisher verification (a verified `munaxa.com` publisher in Entra) needs the Microsoft Partner
