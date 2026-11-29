@@ -844,13 +844,14 @@ run "rds_restart_stop_is_off_by_default" {
     )
     error_message = "Off: no boundary gains a restart stop statement."
   }
-  # The applied nonprod boundary (D-B2, D-B2R): exactly these statements, so the default plan is unchanged.
+  # The applied nonprod boundary (D-B2, D-B2R, and v5 of 29 Nov 2026 with the two Control delivery
+  # statements): exactly these statements, in this order, so the default plan is unchanged.
   assert {
     condition = [for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s.Sid] == [
       "EcrSignIn", "EcrPull", "Logs", "OwnSecrets", "OwnRdsMasterSecret", "OwnRdsMasterSecretByTag", "OwnKeys",
       "OwnFileBuckets", "ScheduledTasks", "PassOwnRoles", "ThisRegionOnly", "NeverFromADeployerSession",
       "NeverTheOtherEnvironment", "NeverMunaxaDocsProduction", "MunaxaDocsImagesPullOnly", "TestingBackstop",
-      "TestingSessionCleanup", "TestingSessionCleanupLookups",
+      "ControlTokenDelivery", "ControlTokenDeliveryEncrypt", "TestingSessionCleanup", "TestingSessionCleanupLookups",
     ]
     error_message = "Off: the nonprod boundary keeps exactly the applied statements, in order."
   }
@@ -920,8 +921,8 @@ run "rds_restart_stop_on_adds_exactly_these_statements" {
     error_message = "On: the nonprod boundary gains exactly StartExecution on this state machine, ListSchedules, and DescribeSecret on the nonprod master secret."
   }
   assert {
-    condition     = length(jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement) == 22
-    error_message = "On: the nonprod boundary has the 18 applied statements plus 4, nothing else changed."
+    condition     = length(jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement) == 24
+    error_message = "On: the nonprod boundary has the 20 applied statements plus 4, nothing else changed."
   }
   assert {
     condition = [for s in jsondecode(aws_iam_policy.workload_boundary["prod"].policy).Statement : s.Sid] == [
@@ -1077,8 +1078,12 @@ run "testing_image_environment_cannot_be_image_release" {
 # 2026-11-29-control-credential-delivery): with testing_control_credential_delivery, the nonprod boundary admits adding a version to a
 # -control-token secret of its own environment and the matching data-key request through Secrets
 # Manager, nothing more; prod is unchanged until its first delivery.
-run "control_token_delivery_is_off_by_default" {
+run "control_token_delivery_can_be_retired" {
   command = plan
+
+  variables {
+    testing_control_credential_delivery = false
+  }
 
   assert {
     condition = alltrue([
@@ -1086,16 +1091,13 @@ run "control_token_delivery_is_off_by_default" {
         for s in jsondecode(aws_iam_policy.workload_boundary[env].policy).Statement : s if startswith(s.Sid, "ControlTokenDelivery")
       ]) == 0
     ])
-    error_message = "Off: no boundary gains a delivery statement, so merging changes no bootstrap plan."
+    error_message = "Off: no boundary has a delivery statement."
   }
 }
 
+# On by default since it was applied (v5 of the nonprod boundary, 29 Nov 2026).
 run "control_token_delivery_is_write_only_and_nonprod_only" {
   command = plan
-
-  variables {
-    testing_control_credential_delivery = true
-  }
 
   assert {
     condition = length([

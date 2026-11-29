@@ -238,3 +238,14 @@ identity_probe_source = {
   commit = "2f6d44317b921d4cf59649285f2481c8bef9fdb0"
   sha256 = "7254a0bade48dcd3d1d3517a0597181967e4b753b6a5b455b26ff48e13a7e369"
 }
+
+# Licence credentials delivered by Control (29 Nov 2026, owner approval 11:43 UTC, report
+# 2026-11-29-control-credential-delivery). Each listed product API reads CONTROL_PLANE_TOKEN from its
+# own munaxa-nonprod/<service>-control-token secret (current version, no pin), and Control writes a
+# newly issued credential of the named Control deployment straight into it (PutSecretValue only, no
+# read). Names exactly as on Control's Deployments page. Needs the nonprod boundary's v5 (applied).
+control_credential_delivery = {
+  docs-api   = "docs-nonprod"
+  work-api   = "work-nonprod"
+  school-api = "school-nonprod"
+}
