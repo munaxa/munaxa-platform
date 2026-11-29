@@ -122,10 +122,32 @@ images = {
 # appears here. mfa_policy stays "off" in Testing (runbook 2026-11-12-phase-c-d-preparation/03
 # P-4) until the privileged accounts' enrolment and recovery procedure exists (munaxa-identity
 # docs/production-readiness.md section 6).
+#
+# The Munaxa Work roles are listed too (Work H-5; munaxa-identity ADR-0009, munaxa-work ADR-0081):
+# Work refuses pay, payroll, identifiers, documents and member administration to a session without
+# a second factor, so Identity must ask the holders of the roles that reach them at sign-in. Setting
+# this list replaces Identity's own default, so it names every role that default names
+# (WORK_PRIVILEGED_ROLES in munaxa-identity packages/config/src/work-roles.ts), Testing personas
+# included. On the next apply, Testing's persona accounts must set up two-step verification at
+# their next sign-in.
 identity_security_config = {
-  mfa_primary_kid      = "mfa-nonprod-2026-11"
-  mfa_policy           = "privileged"
-  mfa_privileged_roles = ["control-operator-admin", "control-operator-viewer"]
+  mfa_primary_kid = "mfa-nonprod-2026-11"
+  mfa_policy      = "privileged"
+  mfa_privileged_roles = [
+    "control-operator-admin",
+    "control-operator-viewer",
+    "work-org-admin",
+    "work-hr-admin",
+    "work-hr-officer",
+    "work-payroll-admin",
+    "work-payroll-approver",
+    "work-testing-org-admin",
+    "work-testing-hr-officer",
+    "work-testing-time-leave-officer",
+    "work-testing-payroll-preparer",
+    "work-testing-payroll-approver",
+    "work-testing-recruiter",
+  ]
 }
 
 # Company sign-in (munaxa-identity#32, ADR-0007; munaxa-identity docs/runbooks/sso.md; report

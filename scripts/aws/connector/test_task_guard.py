@@ -271,6 +271,8 @@ class Manifest(unittest.TestCase):
         self.assertEqual(probe["PROBE_PUBLIC_KEYS"], json.loads('"' + value("identity_public_keys") + '"'))
         self.assertEqual(identity["MFA_ENCRYPTION_PRIMARY_KID"], value("mfa_primary_kid"))
         self.assertEqual(identity["MFA_POLICY"], value("mfa_policy"))
+        roles = re.search(r"mfa_privileged_roles\s*=\s*\[(.*?)\]", tfvars, re.S).group(1)
+        self.assertEqual(identity["MFA_PRIVILEGED_ROLES"], ",".join(re.findall(r'"([^"]+)"', roles)))
         self.assertEqual(identity["IDENTITY_BASE_URL"], "https://" + hosts["identity"])
         self.assertEqual(identity["CSRF_TRUSTED_ORIGINS"], ",".join("https://" + hosts[k] for k in ("identity", "work", "operator")))
         self.assertEqual(probe["PROBE_HOST"], hosts["identity"])
