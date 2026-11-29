@@ -57,7 +57,7 @@
               "form": "full",
               "secret": "munaxa-nonprod/school-api",
               "key": "DATABASE_URL",
-              "version": "2dccc556-8aa7-4254-9113-1e6e3bb3ebf8"
+              "version": "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
             },
             "IDENTITY_OWNER_URL": {
               "form": "full",
@@ -860,7 +860,7 @@
               "form": "full",
               "secret": "munaxa-nonprod/school-api",
               "key": "DATABASE_URL",
-              "version": "2dccc556-8aa7-4254-9113-1e6e3bb3ebf8"
+              "version": "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
             },
             "ADMIN_EMAIL": {
               "form": "partial",

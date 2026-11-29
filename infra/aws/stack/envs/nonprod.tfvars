@@ -217,7 +217,7 @@ secret_version_ids = {
   # generated in AWS and never returned. school-api's CONTROL_PLANE_TOKEN is the marked placeholder
   # until the owner issues the School credential in the Control portal; RESEND_API_KEY is empty
   # (School skips mail). identity-oidc-clients: created by the connector in the same step.
-  school-api            = "2dccc556-8aa7-4254-9113-1e6e3bb3ebf8"
+  school-api            = "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
   school-migrate        = "00600322-99b1-49a4-a860-c8f716c6a453"
   identity-oidc-clients = "3e83e65c-8d47-461f-830f-b70110e5e711"
 }
