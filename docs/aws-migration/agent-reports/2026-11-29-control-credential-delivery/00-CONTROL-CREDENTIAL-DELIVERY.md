@@ -14,8 +14,8 @@ per product deployment, Control may only write it, the product reads its token f
 
 | Repository     | PR | What                                                                 |
 | -------------- | -- | -------------------------------------------------------------------- |
-| munaxa-control | see PR list at the end | Control writes the issued credential into the deployment's secret and never shows it |
-| munaxa-platform | see PR list at the end | Token secrets, Control's write-only IAM, Docs/Work/School task definitions, workload boundary, this report |
+| munaxa-control | [#20](https://github.com/munaxa/munaxa-control/pull/20) | Control writes the issued credential into the deployment's secret and never shows it |
+| munaxa-platform | [#216](https://github.com/munaxa/munaxa-platform/pull/216) | Token secrets, Control's write-only IAM, Docs/Work/School task definitions, workload boundary, this report |
 
 No product repository changes: Docs, Work and School still read the environment variable
 `CONTROL_PLANE_TOKEN`; only where ECS takes it from changes.
