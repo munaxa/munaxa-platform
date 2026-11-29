@@ -98,6 +98,14 @@ export function Autocomplete({
     };
   }, [query, onSearch, searchDebounce]);
 
+  // A blur timer still pending at unmount would set state on a gone component.
+  useEffect(
+    () => () => {
+      if (blurTimer.current) clearTimeout(blurTimer.current);
+    },
+    [],
+  );
+
   function choose(optionValue: string) {
     onChange(optionValue);
     setQuery('');
