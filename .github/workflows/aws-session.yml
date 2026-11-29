@@ -11,6 +11,9 @@
 # GitHub starts scheduled runs late (3 to 6 hours observed on '0 20 * * *'), so there are two, off
 # the hour. AWS has its own backstop that does not depend on GitHub: EventBridge Scheduler stops
 # the database and scales every service to 0 at 21:00 UTC (infra/aws/stack/backstop.tf).
+# A scheduled run that starts while a session's own armed hard stop (P and S) is still ahead leaves
+# that session to P and S (job `live`, scripts/aws/session-live-check.sh); anything unproven still
+# takes Testing down.
 #
 # On `down` the database is stopped by its own job, outside the Terraform concurrency group: a
 # nonprod plan or apply that waits for its approval holds that group (and GitHub keeps only one
@@ -56,10 +59,58 @@ env:
   DB_INSTANCE: munaxa-nonprod-pg
 
 jobs:
+  # Schedule only: GitHub starts the evening runs hours late (29 Nov 2026: the '47 1 * * *' run
+  # started at 09:29 UTC and took down a session in use). When a session's own P and S are armed and
+  # P is still ahead, they take it down, so the scheduled run leaves it alone. Read-only, and it never
+  # blocks a shutdown: any error, or a failure of this job, means the scheduled `down` runs.
+  live:
+    name: Is a session armed and live
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.AWS_CI_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: aws-nonprod-session
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      live: ${{ steps.check.outputs.live }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+          role-session-name: gha-run-${{ github.run_id }}-live
+          role-duration-seconds: 900
+          role-skip-session-tagging: true
+          audience: sts.amazonaws.com
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
+
+      - name: Check for a live armed session
+        id: check
+        env:
+          DEPLOYER_ROLE_ARN: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          creds=$(aws sts assume-role --role-arn "$DEPLOYER_ROLE_ARN" --role-session-name "gha-run-$GITHUB_RUN_ID-live" --source-identity github-actions --query Credentials --output json)
+          echo "::add-mask::$(jq -r .SecretAccessKey <<<"$creds")"
+          echo "::add-mask::$(jq -r .SessionToken <<<"$creds")"
+          AWS_ACCESS_KEY_ID=$(jq -r .AccessKeyId <<<"$creds")
+          AWS_SECRET_ACCESS_KEY=$(jq -r .SecretAccessKey <<<"$creds")
+          AWS_SESSION_TOKEN=$(jq -r .SessionToken <<<"$creds")
+          export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+          "$GITHUB_WORKSPACE/scripts/aws/session-live-check.sh"
+
   # `down` only: stop the database first, whatever happens to the switches below.
   database:
     name: Stop the database
-    if: github.ref == 'refs/heads/main' && vars.AWS_CI_ROLE_ARN != '' && (inputs.session || 'down') == 'down'
+    needs: live
+    if: >-
+      !cancelled() && needs.live.outputs.live != 'true'
+      && github.ref == 'refs/heads/main' && vars.AWS_CI_ROLE_ARN != '' && (inputs.session || 'down') == 'down'
     runs-on: ubuntu-latest
     timeout-minutes: 45 # inside the one-hour role session
     environment: aws-nonprod-session
@@ -100,7 +151,10 @@ jobs:
 
   session:
     name: Testing ${{ inputs.session || 'down' }}
-    if: github.ref == 'refs/heads/main' && vars.AWS_CI_ROLE_ARN != ''
+    needs: live
+    if: >-
+      !cancelled() && needs.live.outputs.live != 'true'
+      && github.ref == 'refs/heads/main' && vars.AWS_CI_ROLE_ARN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 50 # inside the one-hour role session, so a hung step fails while it can still clean up
     concurrency:
