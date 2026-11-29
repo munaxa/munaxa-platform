@@ -1,0 +1,105 @@
+    PROBE_RESULTS {
+     "reports/academic": {
+      "status": 200,
+      "seen": {
+       "includesClassBStudent": true
+      }
+     },
+     "reports/financial": {
+      "status": 200,
+      "seen": {
+       "includesClassBStudent": true
+      }
+     },
+     "reports/behavior": {
+      "status": 200,
+      "seen": {
+       "includesClassBStudent": true
+      }
+     },
+     "reports/attendance": {
+      "status": 200,
+      "seen": {
+       "includesClassBStudent": true
+      }
+     },
+     "dashboard/overview": {
+      "status": 200
+     },
+     "POST behavior for class-B student": {
+      "status": 201
+     },
+     "GET behavior of class-B student": {
+      "status": 200,
+      "seen": {
+       "rows": 1
+      }
+     },
+     "DELETE behavior log (class B)": {
+      "status": 204
+     },
+     "GET students/:classB/timeline": {
+      "status": 200
+     },
+     "GET presence/events": {
+      "status": 200
+     },
+     "GET transport/events": {
+      "status": 200
+     },
+     "GET cards?studentId=classB": {
+      "status": 200
+     },
+     "POST attendance/teachers (mark teacher B)": {
+      "status": 200
+     },
+     "POST achievements award (class B)": {
+      "status": 403
+     },
+     "PATCH admin-set homework (own class, other subject)": {
+      "status": 200,
+      "seen": "changed by teacher A"
+     },
+     "POST shared homework own class subject not taught": {
+      "status": 201
+     },
+     "DELETE admin-set homework via shared endpoint": {
+      "status": 204
+     },
+     "GET grade-records own student (all subjects?)": {
+      "status": 200,
+      "seen": [
+       "Art"
+      ]
+     },
+     "GET grade report own student": {
+      "status": 200,
+      "seen": true
+     },
+     "parent GET grade-records other child": {
+      "status": 200,
+      "seen": 1
+     },
+     "parent GET attendance history other child": {
+      "status": 200
+     },
+     "parent GET behavior other child": {
+      "status": 200
+     },
+     "parent GET timeline other child": {
+      "status": 200
+     },
+     "parent GET homework class B": {
+      "status": 200
+     },
+     "parent (class A) GET announcements sees class B message": {
+      "status": 200,
+      "seen": true
+     },
+     "teacher A GET announcements sees class B message": {
+      "status": 200,
+      "seen": true
+     }
+    }
+
+      at Object.<anonymous> (zz-review-probes.e2e-spec.ts:243:13)
