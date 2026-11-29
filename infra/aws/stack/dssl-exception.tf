@@ -40,6 +40,7 @@ locals {
     # pinned by the School pin (report 2026-11-26-school-testing); the 7641300 Identity pair above is
     # no longer pinned.
     "sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073" = "munaxa-identity/api testing-101ef90: D-SSL Testing-only"
+    "sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30" = "munaxa-identity/api testing-ab390ae: D-SSL Testing-only"
     "sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196" = "munaxa-identity/migrate testing-101ef90: D-SSL Testing-only"
     "sha256:6c79f98ede5159aabae316ad2f29c5e85b99e6bc011265a16da4d75fb44f88f0" = "munaxa-control/api 744765d (run 45167349640): D-SSL Testing-only"
     "sha256:0ae0db81a6c1eb07068f8bb330379664f15ec3d4cbcadc519cf968082da723a9" = "munaxa-control/migrate 744765d (run 45167349640): D-SSL Testing-only"
@@ -71,6 +72,7 @@ locals {
     # (work#61 Work exception, owner decision 26 Nov 12:35 UTC), pinned by the Work pin
     # (report 2026-11-26-work-testing-like-docs). First Work images on Testing.
     "sha256:2ea322011ab46b4d041ac3c4f35803835f39d1dfa7be282639f81f1485cb6be7" = "munaxa-work/api testing-ad96f98: D-SSL Testing-only"
+    "sha256:3462ef5486a7e158b0c5188d8b483214e54c32b68a792b35b53bbf3770bf4f3d" = "munaxa-work/api testing-60065ed: D-SSL Testing-only"
     "sha256:6aee624db2573255b92f487d1e923dd2f3befa1c8266aaab8fac878c10f99517" = "munaxa-work/admin testing-ad96f98: D-SSL Testing-only"
     "sha256:ac693b0280c0a82a6923eea417817c70392e204daed3f7669ee13ee47fc1041a" = "munaxa-work/migrate testing-ad96f98: D-SSL Testing-only"
 
