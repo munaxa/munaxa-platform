@@ -154,6 +154,7 @@ resource "aws_db_instance" "main" {
 # |                          | + MFA_ENCRYPTION_KEYS (only with identity_security_config, AW-01)   |
 # |                          | + IDENTITY_SSO_MICROSOFT_CLIENT_SECRET, IDENTITY_SSO_GOOGLE_CLIENT_  |
 # |                          |   SECRET (each only for a provider in identity_sso_config)          |
+# |                          | + IDENTITY_EMAIL_RESEND_API_KEY (only with identity_email_config)   |
 # | <env>/identity-oidc-     | IDENTITY_OIDC_CLIENT_SECRETS (only with identity_oidc_clients): its  |
 # |   clients                | own secret, so adding a relying party never rewrites the identity   |
 # |                          | bundle (whose values nobody may read back to copy them)             |
@@ -180,6 +181,8 @@ locals {
     # Company sign-in client secrets (identity_sso_config): one key per configured provider only.
     try(var.identity_sso_config.microsoft_client_id, "") == "" ? [] : ["IDENTITY_SSO_MICROSOFT_CLIENT_SECRET"],
     try(var.identity_sso_config.google_client_id, "") == "" ? [] : ["IDENTITY_SSO_GOOGLE_CLIENT_SECRET"],
+    # Password-reset email through Resend (identity_email_config, identity-email.tf).
+    local.identity_email_secret_keys,
   )
 
   secret_keys = merge(local.docs_enabled ? {
