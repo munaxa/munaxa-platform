@@ -117,17 +117,18 @@ jobs:
           # D-SSL P-1: production pins no image while the temporary exception exists.
           python3 -I -m unittest discover -s infra/aws/stack/tests -p 'test_dssl_exception.py' -v
 
-      # The owner's Docs, Control, Work and School Testing secret custody scripts (report
+      # The owner's Docs, Control, Work, School and Identity company sign-in custody scripts (report
       # 2026-11-19-docs-first-testing-deployment-program; Work: gap W-3): the unchanged script, through
       # a fake AWS CLI, with every value checked out of the output, the CLI's arguments and its environment.
       - name: Docs, Control and Work Testing secret custody script tests
         run: |
           set -euo pipefail
-          shellcheck scripts/aws/owner/docs-testing-secrets.sh scripts/aws/owner/control-testing-secrets.sh scripts/aws/owner/work-testing-secrets.sh scripts/aws/owner/school-testing-secrets.sh
+          shellcheck scripts/aws/owner/docs-testing-secrets.sh scripts/aws/owner/control-testing-secrets.sh scripts/aws/owner/work-testing-secrets.sh scripts/aws/owner/school-testing-secrets.sh scripts/aws/owner/identity-sso-secrets.sh
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_docs_testing_secrets.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_control_testing_secrets.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_work_testing_secrets.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_school_testing_secrets.py
+          python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_identity_sso_secrets.py
           python3 -W ignore::ResourceWarning scripts/aws/owner/test/test_caller_identity.py
 
       # The owner's Docs bootstrap plan script (root, CloudShell, plan only; report

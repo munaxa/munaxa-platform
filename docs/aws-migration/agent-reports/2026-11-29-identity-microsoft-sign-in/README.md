@@ -1,0 +1,65 @@
+# Microsoft sign-in on Testing (29 Nov 2026)
+
+**State: PREPARED, nothing written or applied.** Company sign-in (munaxa-identity#32, runbook
+`munaxa-identity docs/runbooks/sso.md`) is in the Identity image Testing runs (101ef90). It stays off
+until `identity_sso_config` is set. This folder holds the custody step that puts the Microsoft client
+secret into `munaxa-nonprod/identity` without it passing through Claude, plus the owner steps.
+
+## Owner decisions (29 Nov, UTC)
+
+| Time  | Decision |
+| ----- | -------- |
+| 09:46 | Asked whether Microsoft and Google sign-in exist; answered: built, not switched on |
+| 09:47 | "Yes": send the registration steps |
+| 10:01 | No card for Google Cloud billing is needed; Microsoft first needs an Azure account |
+| 10:08 | Owner added a card to a free Azure account: "continue with azure" |
+
+Google is not part of this step; the script and the configuration accept it later the same way.
+
+## What is in the repository
+
+| File | What |
+| ---- | ---- |
+| `scripts/aws/owner/identity-sso-secrets.sh` | Owner CloudShell custody script. `add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET` (or `..._GOOGLE_...`), `replace-key` for rotation, `status`. One new `munaxa-nonprod/identity` version, every other key carried over byte for byte and checked before and after, the secret typed into hidden input only. Refuses the Entra **Secret ID** (a GUID) in place of the **Value**, a value that reuses another Identity secret, an unexpected bundle, any caller other than root or MunaxaEngineering. |
+| `scripts/aws/owner/test/test_identity_sso_secrets.py` | 19 offline tests through the fake AWS CLI; also added to `test_caller_identity.py` and the AWS Terraform workflow. |
+
+Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity` has two versions,
+`80914756-68cd-420d-8094-0fd49afe3492` AWSCURRENT (the stage C version Testing pins) and
+`ad02f18e-…` AWSPREVIOUS; KMS key `45eda044-…`; no rotation. No value was read.
+
+## Steps
+
+1. **[O] Entra app registration** (done or in progress by the owner): multitenant, Web redirect URI
+   `https://id.test.munaxa.com/api/auth/sso/callback`, client secret with 12-month expiry. The owner
+   sends the **Application (client) ID** in chat (public); the secret **Value** never goes to chat.
+2. **[O] Custody step**, AWS CloudShell in eu-central-1, signed in as root:
+
+   ```bash
+   curl -fsSLo identity-sso-secrets.sh https://raw.githubusercontent.com/munaxa/munaxa-platform/main/scripts/aws/owner/identity-sso-secrets.sh
+   echo "<sha256 from the merged PR>  identity-sso-secrets.sh" | sha256sum -c -
+   /bin/bash -p ./identity-sso-secrets.sh add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET
+   ```
+
+   Type `ADD`, paste the Value into the hidden prompt, press Enter. Send Claude only the
+   `version_id` and `changed_key` lines.
+3. **Claude: Testing PR** (`nonprod.tfvars`): `identity_sso_config = { microsoft_client_id = "<id>",
+   google_client_id = "" }` and `secret_version_ids.identity` = the new version. Expected plan: the
+   Identity task definitions replaced (new environment variables and one more secret reference),
+   nothing else. Independent review, then merge under the standing rule.
+4. **[O] yes** for the plan and apply (`aws-nonprod`). Apply only while Testing is down (the
+   29 Nov lesson: an apply while a session is up plans the services down).
+5. **Claude: connect one organisation** in the next Testing session (runbook "Connecting one
+   organisation"): the customer's Directory (tenant) ID and domains, `sso-connection-add`,
+   `sso-account-create` or `-convert`, `sso-connection-enable`. Keep one password administrator with
+   MFA per organisation as break-glass.
+6. **[O] Test**: sign in at `https://id.test.munaxa.com` with "Sign in with Microsoft or Google" and
+   a work Microsoft account of that organisation.
+
+## Notes
+
+- The secret expires after 12 months: rotate with `replace-key` before then (runbook "Secret
+  rotation").
+- The running Identity tasks keep their pinned version until step 4, so step 2 changes nothing that
+  runs.
+- Publisher verification (a verified `munaxa.com` publisher in Entra) needs the Microsoft Partner
+  Network and is optional for Testing: customers' administrators see "unverified" on the consent page.
