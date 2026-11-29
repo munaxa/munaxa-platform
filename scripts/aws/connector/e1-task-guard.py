@@ -243,7 +243,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "identity-migrate": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:301bda7a790683b157017af165f66de516cddb0446cd0afa6ce74b6dec34e951",
                     "secrets": {
                         "DATABASE_MIGRATION_URL": {
                             "form": "full",
@@ -300,7 +300,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "identity-bootstrap": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -387,6 +387,18 @@ MANIFEST = {
                         "--role",
                         "work-testing-org-admin"
                     ]
+                },
+                "test-school-organisation": {
+                    "container": "identity-bootstrap",
+                    "command": [
+                        "node",
+                        "scripts/bootstrap-account.mjs",
+                        "--organisation",
+                        "munaxa-test-school",
+                        "--organisation-name",
+                        "Munaxa Test School",
+                        "--organisation-only"
+                    ]
                 }
             },
             "volumes": []
@@ -406,7 +418,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "throwaway-account": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -461,7 +473,7 @@ MANIFEST = {
                     }
                 },
                 "identity-probe": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1",
                     "secrets": {},
                     "environmentNames": [
                         "NODE_ENV",
@@ -566,7 +578,7 @@ MANIFEST = {
             "service": True,
             "containers": {
                 "identity": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",
@@ -637,7 +649,9 @@ MANIFEST = {
                         "IDENTITY_EMAIL_FROM",
                         "IDENTITY_EMAIL_FROM_NAME",
                         "IDENTITY_EMAIL_TRANSPORT",
+                        "IDENTITY_OIDC_ACCOUNT_INVITES",
                         "IDENTITY_OIDC_CLIENTS",
+                        "IDENTITY_OIDC_INVITE_CLIENTS",
                         "IDENTITY_OIDC_PROVIDER",
                         "IDENTITY_PASSWORD_RESET",
                         "IDENTITY_PASSWORD_RESET_URL",
@@ -700,7 +714,9 @@ MANIFEST = {
                         "IDENTITY_EMAIL_FROM": "no-reply@mail.munaxa.com",
                         "IDENTITY_EMAIL_FROM_NAME": "Munaxa",
                         "IDENTITY_EMAIL_TRANSPORT": "resend",
-                        "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-group|https://school.test.munaxa.com/api/v1/auth/identity/callback",
+                        "IDENTITY_OIDC_ACCOUNT_INVITES": "enabled",
+                        "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-test-school|https://school.test.munaxa.com/api/v1/auth/identity/callback",
+                        "IDENTITY_OIDC_INVITE_CLIENTS": "school-munaxa-demo",
                         "IDENTITY_OIDC_PROVIDER": "enabled",
                         "IDENTITY_PASSWORD_RESET": "enabled",
                         "IDENTITY_PASSWORD_RESET_URL": "https://id.test.munaxa.com/api/auth/password/reset",
@@ -981,7 +997,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "school-migrate": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:7aa8a73e581dccefacef01875bf4b85aafd3acb21738c3a59e7ba601d1c2e14a",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:bdb7958a920a30c5e4b84879988a3ccfd1dabef819585f077fa8c08d24014597",
                     "secrets": {
                         "DATABASE_MIGRATION_URL": {
                             "form": "full",
@@ -1038,7 +1054,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "school-provision": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:a6541698a5f58777c8f91464a1bca47be22669e0d2591845d6b3175693c94d03",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:39caff7ef9215d827c55b336df368f1736b9727fd18bc38e651e638de94ec597",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",
@@ -1050,10 +1066,22 @@ MANIFEST = {
                             "form": "partial",
                             "secret": "munaxa-nonprod/school-provision/munaxa-demo",
                             "key": "ADMIN_EMAIL"
+                        },
+                        "IDENTITY_SIGN_IN_CLIENT_SECRETS": {
+                            "form": "full",
+                            "secret": "munaxa-nonprod/school-api",
+                            "key": "IDENTITY_SIGN_IN_CLIENT_SECRETS",
+                            "version": "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
                         }
                     },
                     "environmentNames": [
+                        "ADMIN_RECONNECT",
                         "APPLY",
+                        "IDENTITY_ISSUER",
+                        "IDENTITY_PUBLIC_KEYS",
+                        "IDENTITY_SIGN_IN",
+                        "IDENTITY_SIGN_IN_CLIENTS",
+                        "INVITE_ADMIN",
                         "NODE_ENV",
                         "SCHOOL_NAME",
                         "SCHOOL_SLUG"
@@ -1083,7 +1111,13 @@ MANIFEST = {
                         "dist/ops/provision-school.js"
                     ],
                     "environment": {
+                        "ADMIN_RECONNECT": "yes",
                         "APPLY": "yes",
+                        "IDENTITY_ISSUER": "https://id.test.munaxa.com",
+                        "IDENTITY_PUBLIC_KEYS": "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]",
+                        "IDENTITY_SIGN_IN": "enabled",
+                        "IDENTITY_SIGN_IN_CLIENTS": "munaxa-demo|school-munaxa-demo|munaxa-test-school",
+                        "INVITE_ADMIN": "yes",
                         "NODE_ENV": "production",
                         "SCHOOL_NAME": "Munaxa Demo School",
                         "SCHOOL_SLUG": "munaxa-demo"

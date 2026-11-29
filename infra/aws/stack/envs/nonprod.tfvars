@@ -96,9 +96,14 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 # Control re-pin 29 Nov 2026 (report 2026-11-29-control-credential-delivery): Control api and portal
 # at 5c88e86 (testing-5c88e86, publish-images-testing.yml; control#20 credential delivery), under
 # D-SSL-2026-11 and listed in dssl-exception.tf. Control migrate stays at 659c8b8 (no schema change).
+# Test-school switch 29 Nov 2026 (report 2026-11-29-school-walkthrough-fixes): Identity api and
+# migrate at 4ba5568 (testing-4ba5568: invitations #38-#40, organisations as data #42,
+# organisation-only bootstrap, two-step step-up and QR code #41) and School api, admin (-nonprod)
+# and migrate at 5f90e49 (testing-5f90e49: app access and invitations #36-#38, one-step onboarding
+# #41, walkthrough fixes #40), under D-SSL-2026-11 and listed in dssl-exception.tf.
 images = {
-  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f"
-  identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196"
+  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1"
+  identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:301bda7a790683b157017af165f66de516cddb0446cd0afa6ce74b6dec34e951"
   control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:77607fbfc950e9c7ca1d1e6ca55b8f1652ed6f766eca09820e94a1c5d60feac1"
   control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:b871492f32224fabd144f5aeb38aab4c099b88415dd5319c0ddf4d3440a065f9"
   control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:21f116527971e18fecc048fe329f7ac82b18fed7eb03f6362091503ffc7d9392"
@@ -109,9 +114,9 @@ images = {
   work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:3462ef5486a7e158b0c5188d8b483214e54c32b68a792b35b53bbf3770bf4f3d"
   work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:6aee624db2573255b92f487d1e923dd2f3befa1c8266aaab8fac878c10f99517"
   work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:ac693b0280c0a82a6923eea417817c70392e204daed3f7669ee13ee47fc1041a"
-  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:a6541698a5f58777c8f91464a1bca47be22669e0d2591845d6b3175693c94d03"
-  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:b0ed1eff0fd914c04f1d2d5532599d0d9641305d39cab85f4fb49e0f9ef3dbe3"
-  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:7aa8a73e581dccefacef01875bf4b85aafd3acb21738c3a59e7ba601d1c2e14a"
+  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:39caff7ef9215d827c55b336df368f1736b9727fd18bc38e651e638de94ec597"
+  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:3d6705e0333d9d66afa18ca60bb6e4c63c6da9f270c9bfceced4cc6ee18e856d"
+  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:bdb7958a920a30c5e4b84879988a3ccfd1dabef819585f077fa8c08d24014597"
 }
 
 # Hardened Identity (AW-01; report 2026-11-11-identity-aw01-remediation). Required by the 2db6ed9
@@ -155,19 +160,27 @@ identity_email_config = {
 # identity-provider record, and a Docs web image containing docs#192.
 
 # School signs in through Identity (munaxa-school#32, #33; report 2026-11-26-school-testing). One
-# Testing school, munaxa-demo, paired with the operator organisation. The client secret is in
-# munaxa-nonprod/identity-oidc-clients (operator-created, data.tf) and in the school-api bundle as
-# IDENTITY_SIGN_IN_CLIENT_SECRETS, written together inside AWS on 26 Nov 2026 (values never shown).
+# Testing school, munaxa-demo. The client secret is in munaxa-nonprod/identity-oidc-clients
+# (operator-created, data.tf) and in the school-api bundle as IDENTITY_SIGN_IN_CLIENT_SECRETS,
+# written together inside AWS on 26 Nov 2026 (values never shown).
+#
+# One Identity organisation per customer (owner, 29 Nov 2026: Munaxa Group is the company that sells
+# the products): the Testing school plays a customer, so it has its own organisation,
+# munaxa-test-school (created empty, munaxa-identity#41), not munaxa-group. It may invite its staff
+# (munaxa-identity#38-#40, munaxa-school#36-#38; report 2026-11-29-school-c1-c2-fixes).
 identity_oidc_clients = [{
   client_id     = "school-munaxa-demo"
-  organisation  = "munaxa-group"
+  organisation  = "munaxa-test-school"
   redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
 }]
-school_identity_sign_in = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
+identity_oidc_invite_clients = ["school-munaxa-demo"]
+school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-test-school" }]
 
 # The Testing school and its first SchoolAdmin (ops.tf school-provision, munaxa-school#34). The
 # administrator's address is only in the one-run secret munaxa-nonprod/school-provision/munaxa-demo.
-school_provision = { slug = "munaxa-demo", name = "Munaxa Demo School" }
+# After the move to munaxa-test-school (29 Nov 2026): forget the administrator's munaxa-group
+# account and invite them into the school's organisation (munaxa-school#38).
+school_provision = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }
 
 # Work demo starter data (work-demo.tf): the run-only work-demo-account and work-demo-loader tasks.
 # Testing only; prod.tfvars never sets it.

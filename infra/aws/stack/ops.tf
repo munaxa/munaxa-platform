@@ -320,6 +320,11 @@ variable "school_provision" {
   type = object({
     slug = string
     name = string
+    # Munaxa sign-in (munaxa-school#38): invite the administrator through Identity with the
+    # school's own client, and forget the administrator's previous Munaxa account after the school
+    # moved to its own Identity organisation. Both need the school in school_identity_sign_in.
+    invite_admin    = optional(bool, false)
+    reconnect_admin = optional(bool, false)
   })
   default = null
 
@@ -337,6 +342,11 @@ variable "school_provision" {
 locals {
   school_provision_defined = var.school_provision != null && local.defined.school_api
   school_provision_secret  = var.school_provision == null ? "" : "${local.prefix}/school-provision/${var.school_provision.slug}"
+  # Invite or reconnect through Identity only for a school that signs in with Munaxa here.
+  school_provision_munaxa = var.school_provision == null ? false : (
+    (var.school_provision.invite_admin || var.school_provision.reconnect_admin) &&
+    contains([for s in var.school_identity_sign_in : s.school], var.school_provision.slug)
+  )
 }
 
 resource "aws_iam_role" "school_provision_execution" {
@@ -413,16 +423,23 @@ resource "aws_ecs_task_definition" "school_provision" {
     linuxParameters        = { capabilities = { add = [], drop = ["ALL"] } }
     # The runtime image's working directory is /app; Prisma reads DATABASE_URL.
     command = ["node", "dist/ops/provision-school.js"]
-    environment = [
+    environment = concat([
       { name = "NODE_ENV", value = "production" },
       { name = "SCHOOL_SLUG", value = var.school_provision.slug },
       { name = "SCHOOL_NAME", value = var.school_provision.name },
       { name = "APPLY", value = "yes" },
-    ]
-    secrets = [
+      ], local.school_provision_munaxa ? concat(
+      [for k in ["IDENTITY_SIGN_IN", "IDENTITY_ISSUER", "IDENTITY_SIGN_IN_CLIENTS", "IDENTITY_PUBLIC_KEYS"] : { name = k, value = local.school_identity_environment[k] }],
+      var.school_provision.invite_admin ? [{ name = "INVITE_ADMIN", value = "yes" }] : [],
+      var.school_provision.reconnect_admin ? [{ name = "ADMIN_RECONNECT", value = "yes" }] : [],
+    ) : [])
+    secrets = concat([
       { name = "DATABASE_URL", valueFrom = "${aws_secretsmanager_secret.service["school-api"].arn}:DATABASE_URL::${lookup(var.secret_version_ids, "school-api", "")}" },
       { name = "ADMIN_EMAIL", valueFrom = "arn:aws:secretsmanager:${var.region}:${var.account_id}:secret:${local.school_provision_secret}:ADMIN_EMAIL::" },
-    ]
+      ], local.school_provision_munaxa && var.school_provision.invite_admin ? [
+      # The school's sign-in client secret, from the same school-api version the API runs.
+      { name = "IDENTITY_SIGN_IN_CLIENT_SECRETS", valueFrom = "${aws_secretsmanager_secret.service["school-api"].arn}:IDENTITY_SIGN_IN_CLIENT_SECRETS::${lookup(var.secret_version_ids, "school-api", "")}" },
+    ] : [])
     logConfiguration = {
       logDriver = "awslogs"
       options = {

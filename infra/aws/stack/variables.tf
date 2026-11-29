@@ -513,6 +513,34 @@ variable "identity_oidc_clients" {
   }
 }
 
+variable "identity_oidc_invite_clients" {
+  description = "Clients of identity_oidc_clients that may invite people into their own organisation (POST /api/auth/oidc/accounts, munaxa-identity#38-#40): IDENTITY_OIDC_ACCOUNT_INVITES=enabled and IDENTITY_OIDC_INVITE_CLIENTS. One Identity organisation per customer: an inviting client must be the only client of its organisation (Identity refuses to start otherwise). The invitation is an email, so it needs identity_email_config. Empty leaves invitations off."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(distinct(var.identity_oidc_invite_clients)) == length(var.identity_oidc_invite_clients)
+    error_message = "identity_oidc_invite_clients lists a client twice."
+  }
+
+  # Identity refuses each of these at boot; refusing them here keeps a plan from shipping them.
+  validation {
+    condition     = alltrue([for id in var.identity_oidc_invite_clients : contains([for c in var.identity_oidc_clients : c.client_id], id)])
+    error_message = "identity_oidc_invite_clients names a client that is not in identity_oidc_clients."
+  }
+
+  validation {
+    condition = alltrue([for c in var.identity_oidc_clients : !contains(var.identity_oidc_invite_clients, c.client_id) ||
+    length([for o in var.identity_oidc_clients : o if lower(o.organisation) == lower(c.organisation)]) == 1])
+    error_message = "An inviting client must be the only client of its Identity organisation: give that customer its own organisation."
+  }
+
+  validation {
+    condition     = length(var.identity_oidc_invite_clients) == 0 || var.identity_email_config != null
+    error_message = "identity_oidc_invite_clients needs identity_email_config: an invitation is an email."
+  }
+}
+
 variable "password_sign_in_emergency" {
   description = "Munaxa sign-in only (owner decision 26 Nov 2026): once Docs or School signs in through Munaxa Identity, staff passwords are off. True lets school and Docs organisation administrators use their password again, audited, for an Identity outage; switch it back off afterwards."
   type        = bool
