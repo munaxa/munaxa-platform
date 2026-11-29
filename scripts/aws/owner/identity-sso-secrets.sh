@@ -238,6 +238,8 @@ def sso_value_problem(key, v):
     if key == "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET":
         if GUID.fullmatch(v):
             return "LOOKS_LIKE_SECRET_ID (copy the Value column, not Secret ID)"
+        if v.startswith("GOCSPX-"):
+            return "LOOKS_LIKE_GOOGLE_SECRET (this prompt is for the Microsoft Value)"
         if not re.fullmatch(r"[A-Za-z0-9~._-]{30,64}", v):
             return "MICROSOFT_SECRET_FORMAT"
         return None

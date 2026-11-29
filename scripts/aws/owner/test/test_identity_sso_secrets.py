@@ -186,6 +186,7 @@ class IdentitySsoSecretsTest(unittest.TestCase):
         for key, bad, reason in (("IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "", "MICROSOFT_SECRET_FORMAT"),
                                  ("IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "FAKEVALUE short", "MICROSOFT_SECRET_FORMAT"),
                                  ("IDENTITY_SSO_GOOGLE_CLIENT_SECRET", MS, "GOOGLE_SECRET_FORMAT"),
+                                 ("IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", GOOGLE, "LOOKS_LIKE_GOOGLE_SECRET"),
                                  ("IDENTITY_SSO_GOOGLE_CLIENT_SECRET", "GOCSPX-x", "GOOGLE_SECRET_FORMAT")):
             rc, out = self.add(key, bad)
             self.assertEqual(rc, 1, (key, bad))

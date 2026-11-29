@@ -37,7 +37,7 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 
    ```bash
    curl -fsSLo identity-sso-secrets.sh https://raw.githubusercontent.com/munaxa/munaxa-platform/main/scripts/aws/owner/identity-sso-secrets.sh
-   echo "ba07b681a9825a5bb35f1ce2974fbaf9cb04e9fa6f10ef16b96b483a77d58cba  identity-sso-secrets.sh" | sha256sum -c -
+   echo "e2bf41e896660208bd33120dfc861e7fd334687567bb242feee06dd467e08bb4  identity-sso-secrets.sh" | sha256sum -c -
    /bin/bash -p ./identity-sso-secrets.sh add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET IDENTITY_SSO_GOOGLE_CLIENT_SECRET
    ```
 
@@ -61,7 +61,8 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 Independent security review (folder `2026-11-29-identity-sso-secret-script-review`), head `cd1553b`: no
 Critical, High or Medium. L-1 (base not compared with the pin) fixed: `EXPECTED_BASE`; L-2 (`status`
 wording) fixed; L-3 (CloudShell container token in `env` argv for milliseconds, inherited by every
-owner script) accepted for now, to be fixed in all owner scripts together.
+owner script) accepted for now, to be fixed in all owner scripts together. Re-review of the two-key mode: no
+Critical/High/Medium; L-4 (a Google secret pasted into the Microsoft prompt) fixed: refused.
 
 ## Notes
 
