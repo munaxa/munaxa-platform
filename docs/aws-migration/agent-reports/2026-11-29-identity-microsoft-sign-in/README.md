@@ -1,9 +1,9 @@
-# Microsoft sign-in on Testing (29 Nov 2026)
+# Microsoft and Google sign-in on Testing (29 Nov 2026)
 
 **State: PREPARED, nothing written or applied.** Company sign-in (munaxa-identity#32, runbook
 `munaxa-identity docs/runbooks/sso.md`) is in the Identity image Testing runs (101ef90). It stays off
-until `identity_sso_config` is set. This folder holds the custody step that puts the Microsoft client
-secret into `munaxa-nonprod/identity` without it passing through Claude, plus the owner steps.
+until `identity_sso_config` is set. This folder holds the custody step that puts the Microsoft and Google client
+secrets into `munaxa-nonprod/identity` without it passing through Claude, plus the owner steps.
 
 ## Owner decisions (29 Nov, UTC)
 
@@ -13,15 +13,16 @@ secret into `munaxa-nonprod/identity` without it passing through Claude, plus th
 | 09:47 | "Yes": send the registration steps |
 | 10:01 | No card for Google Cloud billing is needed; Microsoft first needs an Azure account |
 | 10:08 | Owner added a card to a free Azure account: "continue with azure" |
+| 10:22 | "Now setup google if we finish azure": Google registration too; both secrets go in one custody run |
 
-Google is not part of this step; the script and the configuration accept it later the same way.
+Microsoft client id `2754d556-7349-42b7-8f91-73ba417f1993` (public, from the owner 10:15).
 
 ## What is in the repository
 
 | File | What |
 | ---- | ---- |
-| `scripts/aws/owner/identity-sso-secrets.sh` | Owner CloudShell custody script. `add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET` (or `..._GOOGLE_...`), `replace-key` for rotation, `status`. One new `munaxa-nonprod/identity` version, every other key carried over byte for byte and checked before and after, the secret typed into hidden input only. Refuses the Entra **Secret ID** (a GUID) in place of the **Value**, a value that reuses another Identity secret, an unexpected bundle, an AWSCURRENT other than the version Testing pins (`EXPECTED_BASE`, review L-1), any caller other than root or MunaxaEngineering. |
-| `scripts/aws/owner/test/test_identity_sso_secrets.py` | 21 offline tests through the fake AWS CLI; also added to `test_caller_identity.py` and the AWS Terraform workflow. |
+| `scripts/aws/owner/identity-sso-secrets.sh` | Owner CloudShell custody script. `add-key` with one or both of `IDENTITY_SSO_MICROSOFT_CLIENT_SECRET` and `IDENTITY_SSO_GOOGLE_CLIENT_SECRET` (one version for both), `replace-key` for rotation, `status`. One new `munaxa-nonprod/identity` version, every other key carried over byte for byte and checked before and after, the secret typed into hidden input only. Refuses the Entra **Secret ID** (a GUID) in place of the **Value**, a value that reuses another Identity secret, an unexpected bundle, an AWSCURRENT other than the version Testing pins (`EXPECTED_BASE`, review L-1), any caller other than root or MunaxaEngineering. |
+| `scripts/aws/owner/test/test_identity_sso_secrets.py` | 23 offline tests through the fake AWS CLI; also added to `test_caller_identity.py` and the AWS Terraform workflow. |
 
 Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity` has two versions,
 `80914756-68cd-420d-8094-0fd49afe3492` AWSCURRENT (the stage C version Testing pins) and
@@ -36,14 +37,14 @@ Read-only AWS check (connector, 29 Nov ~10:20 UTC) [V]: `munaxa-nonprod/identity
 
    ```bash
    curl -fsSLo identity-sso-secrets.sh https://raw.githubusercontent.com/munaxa/munaxa-platform/main/scripts/aws/owner/identity-sso-secrets.sh
-   echo "48d4a22202079605b15d7719aeb0aa745d604bfbbae454419e626cf862900c9a  identity-sso-secrets.sh" | sha256sum -c -
-   /bin/bash -p ./identity-sso-secrets.sh add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET
+   echo "ba07b681a9825a5bb35f1ce2974fbaf9cb04e9fa6f10ef16b96b483a77d58cba  identity-sso-secrets.sh" | sha256sum -c -
+   /bin/bash -p ./identity-sso-secrets.sh add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET IDENTITY_SSO_GOOGLE_CLIENT_SECRET
    ```
 
-   Type `ADD`, paste the Value into the hidden prompt, press Enter. Send Claude only the
+   Type `ADD`, paste the Microsoft Value into the first hidden prompt and the Google client secret into the second. Send Claude only the
    `version_id` and `changed_key` lines.
-3. **Claude: Testing PR** (`nonprod.tfvars`): `identity_sso_config = { microsoft_client_id = "<id>",
-   google_client_id = "" }` and `secret_version_ids.identity` = the new version. Expected plan: the
+3. **Claude: Testing PR** (`nonprod.tfvars`): `identity_sso_config = { microsoft_client_id = "2754d556-…",
+   google_client_id = "<…apps.googleusercontent.com>" }` and `secret_version_ids.identity` = the new version. Expected plan: the
    Identity task definitions replaced (new environment variables and one more secret reference),
    nothing else. Independent review, then merge under the standing rule.
 4. **[O] yes** for the plan and apply (`aws-nonprod`). Apply only while Testing is down (the

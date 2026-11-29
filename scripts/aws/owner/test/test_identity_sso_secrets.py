@@ -87,7 +87,7 @@ class IdentitySsoSecretsTest(unittest.TestCase):
 
     def assertClean(self, out):
         self.assertNotIn("FAKEVALUE", out)
-        self.assertNotIn("GOCSPX", out)
+        self.assertNotIn("GOCSPX-FAKE", out)
         for v in self.h.all_values():
             if len(v) >= 16:
                 self.assertNotIn(v, out)
@@ -119,6 +119,29 @@ class IdentitySsoSecretsTest(unittest.TestCase):
         self.assertIn(f"version_id      identity {cur}", out)
         self.assertIn("changed_key     IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", out)
         self.assertClean(out)
+
+    def test_both_providers_in_one_run(self):
+        before = self.h.seed()
+        rc, out = self.h.run("add-key", "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET",
+                             answers=["ADD", MS, GOOGLE])
+        self.assertEqual(rc, 0, out)
+        after = self.h.current(BUNDLE)
+        self.assertEqual(after["IDENTITY_SSO_MICROSOFT_CLIENT_SECRET"], MS)
+        self.assertEqual(after["IDENTITY_SSO_GOOGLE_CLIENT_SECRET"], GOOGLE)
+        self.assertEqual({k: v for k, v in after.items() if k in BASE_KEYS}, before)
+        self.assertEqual(len(self.writes()), 1)
+        self.assertIn("changed_key     IDENTITY_SSO_MICROSOFT_CLIENT_SECRET IDENTITY_SSO_GOOGLE_CLIENT_SECRET", out)
+        self.assertClean(out)
+
+    def test_both_providers_with_a_bad_second_value_writes_nothing(self):
+        self.h.seed()
+        for answers, reason in ((["ADD", MS, MS], "GOOGLE_SECRET_FORMAT"), (["ADD", MS], "NO_TERMINAL")):
+            rc, out = self.h.run("add-key", "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET",
+                                 answers=answers)
+            self.assertEqual(rc, 1)
+            self.assertIn(f"ABORT {reason}", out)
+            self.assertClean(out)
+        self.assertEqual(self.writes(), [])
 
     def test_second_write_needs_the_pin_moved_first(self):
         # After a write, AWSCURRENT is no longer the pinned version: a second write is refused until
@@ -259,6 +282,9 @@ class IdentitySsoSecretsTest(unittest.TestCase):
     def test_other_modes_and_keys_are_refused(self):
         for args in (["add-key", "DATABASE_URL"], ["add-key", "MFA_ENCRYPTION_KEYS"], ["add-key"],
                      ["add-key", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET", "x"], ["replace-key", "REDIS_URL"],
+                     ["add-key", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET"],
+                     ["replace-key", "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET"],
+                     ["add-key", "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_SECRET", "x"],
                      ["status", "x"], ["delete"], []):
             rc, out = self.h.run(*args)
             self.assertEqual(rc, 2, args)

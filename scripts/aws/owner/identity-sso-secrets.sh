@@ -10,10 +10,11 @@
 # Never `source` it, never paste its body, never run it in a Claude session or a CI runner.
 #
 # Modes:
-#   add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET | IDENTITY_SSO_GOOGLE_CLIENT_SECRET
-#                       One new identity version that adds that one key. Hidden input; the
-#                       operator types ADD first. Refused when the key is already there.
-#   replace-key <same keys>
+#   add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET [IDENTITY_SSO_GOOGLE_CLIENT_SECRET]
+#                       One new identity version that adds the named key(s), one or both providers
+#                       in one run. Hidden input, one prompt per key; the operator types ADD first.
+#                       Refused when a named key is already there.
+#   replace-key <one of the same keys>
 #                       Rotation (runbook "Secret rotation"): one new version where only that key
 #                       changes. The operator types REPLACE first.
 #   status              Reads the current version inside this process (one GetSecretValue); prints
@@ -39,10 +40,18 @@ umask 077
 ulimit -c 0 # no core file can ever hold a value
 MODE=${1:-}
 KEY_ARG=${2:-}
+KEY_ARG2=${3:-}
 KEYS_RE='^(IDENTITY_SSO_MICROSOFT_CLIENT_SECRET|IDENTITY_SSO_GOOGLE_CLIENT_SECRET)$'
 case "$MODE" in
   status) [[ $# -eq 1 ]] || { echo "ABORT USAGE"; exit 2; } ;;
-  add-key | replace-key) [[ $# -eq 2 && $KEY_ARG =~ $KEYS_RE ]] || { echo "ABORT USAGE $MODE IDENTITY_SSO_MICROSOFT_CLIENT_SECRET|IDENTITY_SSO_GOOGLE_CLIENT_SECRET"; exit 2; } ;;
+  replace-key) [[ $# -eq 2 && $KEY_ARG =~ $KEYS_RE ]] || { echo "ABORT USAGE replace-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET|IDENTITY_SSO_GOOGLE_CLIENT_SECRET"; exit 2; } ;;
+  add-key)
+    [[ ($# -eq 2 || $# -eq 3) && $KEY_ARG =~ $KEYS_RE ]] || { echo "ABORT USAGE add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET [IDENTITY_SSO_GOOGLE_CLIENT_SECRET]"; exit 2; }
+    if [[ $# -eq 3 ]]; then
+      [[ $KEY_ARG2 =~ $KEYS_RE && $KEY_ARG2 != "$KEY_ARG" ]] || { echo "ABORT USAGE add-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET [IDENTITY_SSO_GOOGLE_CLIENT_SECRET]"; exit 2; }
+      KEY_ARG="$KEY_ARG $KEY_ARG2"
+    fi
+    ;;
   *) echo "ABORT USAGE add-key|replace-key IDENTITY_SSO_MICROSOFT_CLIENT_SECRET|IDENTITY_SSO_GOOGLE_CLIENT_SECRET, or status"; exit 2 ;;
 esac
 unset TMPDIR PYTHONPATH PYTHONHOME PYTHONSTARTUP PYTHONINSPECT PYTHONWARNINGS AWS_PROFILE AWS_ENDPOINT_URL \
@@ -72,6 +81,7 @@ except Exception:
 
 MODE = os.environ.get("MODE", "")
 KEY_ARG = os.environ.get("KEY_ARG", "")
+TARGETS = KEY_ARG.split()  # one or two company sign-in keys (bash checked the names)
 ACCOUNT = "229251310592"
 REGION = "eu-central-1"
 PREFIX = "munaxa-nonprod"
@@ -437,29 +447,33 @@ WORD = "ADD" if MODE == "add-key" else "REPLACE"
 if current != EXPECTED_BASE:
     stop("BASE_NOT_PINNED_VERSION (AWSCURRENT is not the version Testing pins)")
 say("PREFLIGHT OK    nothing written yet")
-confirm(WORD, f"{'add' if WORD == 'ADD' else 'replace'} {KEY_ARG} in {BUNDLE}")
+confirm(WORD, f"{'add' if WORD == 'ADD' else 'replace'} {' and '.join(TARGETS)} in {BUNDLE}")
 PHASE = "read"
 _t, bundle = read(BUNDLE, current, None)
 del _t
 problem = bundle_problem(bundle)
 if problem:
     stop(f"CURRENT_BUNDLE_NOT_AS_EXPECTED {problem}")
-if MODE == "add-key" and KEY_ARG in bundle:
-    stop("KEY_ALREADY_PRESENT (use replace-key to rotate it)")
-if MODE == "replace-key" and KEY_ARG not in bundle:
-    stop("KEY_NOT_PRESENT (use add-key)")
-new = hidden(f"{KEY_ARG} (hidden, paste and press Enter): ").strip()
-bad = sso_value_problem(KEY_ARG, new)
-if bad:
-    stop(bad)
-if MODE == "replace-key" and new == bundle[KEY_ARG]:
-    stop("SAME_VALUE")
-if reuses(new, bundle, KEY_ARG):
-    stop("VALUE_REUSES_ANOTHER_SECRET")
-before = {k: v for k, v in bundle.items() if k != KEY_ARG}
-bundle[KEY_ARG] = new
-del new
-if bundle_problem(bundle) or {k: v for k, v in bundle.items() if k != KEY_ARG} != before:
+if len(set(TARGETS)) != len(TARGETS) or not all(k in SSO_KEYS for k in TARGETS) or (MODE == "replace-key" and len(TARGETS) != 1):
+    stop("KEYS_ARGUMENT")
+for key in TARGETS:
+    if MODE == "add-key" and key in bundle:
+        stop(f"KEY_ALREADY_PRESENT {key} (use replace-key to rotate it)")
+    if MODE == "replace-key" and key not in bundle:
+        stop("KEY_NOT_PRESENT (use add-key)")
+before = {k: v for k, v in bundle.items() if k not in TARGETS}
+for key in TARGETS:
+    new = hidden(f"{key} (hidden, paste and press Enter): ").strip()
+    bad = sso_value_problem(key, new)
+    if bad:
+        stop(f"{bad} [{key}]")
+    if MODE == "replace-key" and new == bundle[key]:
+        stop("SAME_VALUE")
+    if reuses(new, bundle, key):
+        stop(f"VALUE_REUSES_ANOTHER_SECRET [{key}]")
+    bundle[key] = new
+    del new
+if bundle_problem(bundle) or {k: v for k, v in bundle.items() if k not in TARGETS} != before:
     stop("MERGE_SELF_CHECK_FAILED")
 vid = write(BUNDLE, bundle, current)
 keys_now = sorted(k for k in SSO_KEYS if k in bundle)
@@ -467,7 +481,7 @@ del bundle, before
 cleanup()
 say(("ADDED" if WORD == "ADD" else "REPLACED") + " VERIFIED")
 say(f"version_id      identity {vid}   (AWSCURRENT; {current} is AWSPREVIOUS)")
-say(f"changed_key     {KEY_ARG}")
+say(f"changed_key     {' '.join(TARGETS)}")
 say(f"sso_keys        {' '.join(keys_now)}")
 say("SEND CLAUDE     the version_id and changed_key lines above, nothing else")
 sys.exit(0)
