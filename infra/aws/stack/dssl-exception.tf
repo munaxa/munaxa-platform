@@ -41,6 +41,10 @@ locals {
     # no longer pinned.
     "sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073" = "munaxa-identity/api testing-101ef90: D-SSL Testing-only"
     "sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30" = "munaxa-identity/api testing-ab390ae: D-SSL Testing-only"
+    # Published 29 Nov 2026 by publish-images-testing.yml (identity#37 merge, after #36: self-service
+    # password reset through Resend), pinned by the password reset pin (report
+    # 2026-11-29-identity-self-service-password-reset); the ab390ae api above is no longer pinned.
+    "sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f" = "munaxa-identity/api testing-c75c3f3: D-SSL Testing-only"
     "sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196" = "munaxa-identity/migrate testing-101ef90: D-SSL Testing-only"
     "sha256:6c79f98ede5159aabae316ad2f29c5e85b99e6bc011265a16da4d75fb44f88f0" = "munaxa-control/api 744765d (run 45167349640): D-SSL Testing-only"
     "sha256:0ae0db81a6c1eb07068f8bb330379664f15ec3d4cbcadc519cf968082da723a9" = "munaxa-control/migrate 744765d (run 45167349640): D-SSL Testing-only"

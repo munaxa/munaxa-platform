@@ -3,7 +3,7 @@
 
 Same harness as test_identity_sso_secrets.py (the fake CLI fake_aws.py, the two test-only
 substitutions `AWS = find_cli()` and the body of `ask()`). The identity bundle is seeded the way
-identity-sso-secrets.sh left it on 29 Nov (version 3a9814de: the base keys, MFA_ENCRYPTION_KEYS and
+identity-sso-secrets.sh left it on 29 Nov (version 3a9814de, now pinned as 6619f4e2: the base keys, MFA_ENCRYPTION_KEYS and
 both company sign-in client secrets); docs-api holds MAIL_RESEND_API_KEY at its pinned version.
 
     python3 scripts/aws/owner/test/test_identity_resend_secret.py
@@ -18,7 +18,7 @@ import test_identity_sso_secrets as sso  # noqa: E402
 SCRIPT = os.path.join(HERE, "..", "identity-resend-secret.sh")
 BUNDLE = "munaxa-nonprod/identity"
 DOCS = "munaxa-nonprod/docs-api"
-BASE = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"            # identity version after the company sign-in write
+BASE = "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"            # identity version Testing pins (SSO keys + the Resend key)
 DOCS_PINNED = "43690bf5-5c66-4e83-8b21-9263f523816c"     # nonprod.tfvars secret_version_ids.docs-api
 DOCS_NEWER = "11111111-2222-4333-8444-555555555555"
 RESEND = "re_FAKEVALUE_docs_Abcdefghijklmnop1234"

@@ -95,11 +95,11 @@ OPTIONAL_KEYS = SSO_KEYS + [RESEND_KEY]
 DOCS_BUNDLE = f"{PREFIX}/docs-api"
 DOCS_PINNED = "43690bf5-5c66-4e83-8b21-9263f523816c"
 DOCS_KEY = "MAIL_RESEND_API_KEY"
-# The identity version a write builds on: 3a9814de holds the company sign-in client secrets
-# (identity-sso-secrets.sh, 29 Nov; pinned by munaxa-platform#223). A write builds on it only;
+# The identity version a write builds on (the Testing pin): 6619f4e2 = 3a9814de (company sign-in client secrets
+# identity-sso-secrets.sh) plus the Resend key (add-key, 29 Nov 12:33 UTC). A write builds on it only;
 # if AWSCURRENT is anything else, values nobody reviewed would be carried forward. Update this
 # constant together with the pin before the next run.
-EXPECTED_BASE = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
+EXPECTED_BASE = "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
 ENDPOINTS = {"sts": f"https://sts.{REGION}.amazonaws.com",

@@ -97,7 +97,7 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 # at 5c88e86 (testing-5c88e86, publish-images-testing.yml; control#20 credential delivery), under
 # D-SSL-2026-11 and listed in dssl-exception.tf. Control migrate stays at 659c8b8 (no schema change).
 images = {
-  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30"
+  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f"
   identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196"
   control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:77607fbfc950e9c7ca1d1e6ca55b8f1652ed6f766eca09820e94a1c5d60feac1"
   control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:b871492f32224fabd144f5aeb38aab4c099b88415dd5319c0ddf4d3440a065f9"
@@ -137,6 +137,14 @@ identity_security_config = {
 identity_sso_config = {
   microsoft_client_id = "2754d556-7349-42b7-8f91-73ba417f1993"
   google_client_id    = "601355653687-v1bo4m6n03lcn51gc9lujrnivo7tn89g.apps.googleusercontent.com"
+}
+
+# Self-service password reset (munaxa-identity#36, #37; report 2026-11-29-identity-self-service-
+# password-reset; owner 29 Nov 2026: Resend, verified domain mail.munaxa.com). The key is
+# IDENTITY_EMAIL_RESEND_API_KEY in munaxa-nonprod/identity (6619f4e2, below); the Identity image
+# (testing-c75c3f3) contains #37.
+identity_email_config = {
+  from_address = "no-reply@mail.munaxa.com"
 }
 
 # Identity as the sign-in provider for Docs (munaxa-identity ADR-0008, docs#192): add a
@@ -190,6 +198,8 @@ identity_signing_kid = "identity-nonprod-2026-11"
 identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]"
 
 # Bundle version pins (metadata, not secrets). identity-migrate: supplied by the owner on 10 Nov 2026.
+# identity: 29 Nov 2026, 6619f4e2 = 3a9814de plus IDENTITY_EMAIL_RESEND_API_KEY (a sending-only Resend
+# key for mail.munaxa.com, identity-resend-secret.sh add-key, owner, CloudShell 12:33 UTC).
 # identity: 29 Nov 2026, 3a9814de = the stage C version plus IDENTITY_SSO_MICROSOFT_CLIENT_SECRET and
 # IDENTITY_SSO_GOOGLE_CLIENT_SECRET (identity-sso-secrets.sh add-key, owner, CloudShell).
 # identity: the stage C version (report 2026-11-13-identity-stage-c-cli), which adds MFA_ENCRYPTION_KEYS
@@ -210,7 +220,7 @@ identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-
 # CONTROL_PLANE_TOKEN is still the marked placeholder pending-control-credential-<hex>: the owner
 # issues the Work credential in the Control portal during a session, and a re-pin to that version follows.
 secret_version_ids = {
-  identity         = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
+  identity         = "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
   identity-migrate = "a3cc6622-df66-4787-bae7-83ccfec56ff4"
   control-api      = "655501d8-19f2-4190-9460-960b6464a1a2"
   control-migrate  = "ee66de8e-9ab8-4f72-8db8-11c631c1e0e0"
