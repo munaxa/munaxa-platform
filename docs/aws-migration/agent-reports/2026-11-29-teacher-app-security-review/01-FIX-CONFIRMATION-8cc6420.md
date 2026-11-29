@@ -42,3 +42,14 @@
 
 - `GET /dashboard/overview` (School web thread).
 - `POST /achievements/:id/award` (unrated in report 00).
+
+## Update: head `1b92dff`
+
+L-4 and L-5 are fixed [V].
+
+- **L-4:** family reach now comes only from the Parent or Student role. A linked profile without the role no longer restricts staff.
+- **L-5:** `assertStudents` has a `write` mode that ignores `familyStudents`. It is used by behaviour create and delete, typed-in presence and bus events, and grade writes. The other write paths already required a class the caller teaches, through `assertSection` (write) or a `sectionId`.
+
+The same 26 probes give identical results to `8cc6420`. Across the regression, teacher-portal, presence-transport, academics, communication and parent-portal suites, **57/57 tests passed** on local PostgreSQL with RLS.
+
+**No findings remain at Critical, High, Medium or Low.**
