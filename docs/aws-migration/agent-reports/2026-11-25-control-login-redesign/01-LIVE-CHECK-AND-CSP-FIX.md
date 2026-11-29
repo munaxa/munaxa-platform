@@ -32,3 +32,11 @@ Reproduced in Chromium with the edge header: body unstyled, logo width 0, 2 CSP 
 `nonprod.tfvars`, `dssl-exception.tf`, `nonprod.stage-e-tasks.json`, `e1-task-guard.py` move the Identity pair from c721a8e to 7641300; declaration = 4 replacements (`identity_bootstrap`, `identity_probe`, `module.identity`, `module.migrate["identity"]` task definitions). Checks: `test_dssl_exception` 4/4, connector tests 114/114 OK.
 
 Held unmerged until the Docs thread confirms today's `down` (F-3: a pin merged while a session is up makes `down` refuse). Then: merge, owner plan/apply (one click), and the next session shows the page; owner confirms by eye.
+
+## 6. Go-live result: DONE (29 Nov 2026)
+
+- The re-pin was combined with the Docs library-tree pin in platform#196, which merged as `378cd45` after the 26 Nov `down`. The owner approved the apply, run 45834578283 at 14:03 UTC on 26 Nov. The plan matched the 8 declared task-definition replacements exactly, and nothing else changed [V].
+- The School Testing pin (applied 27 Nov 08:54 UTC, run 45908148896) then moved Identity to `testing-101ef90`. That commit contains `7641300`, checked with `git merge-base --is-ancestor` [V].
+- The shared Testing session ran on 29 Nov (run 46240345690, owned by the School thread). Read-only ECS showed `identity` running task definition revision 7 and `control-portal` running [V]. docs-migrate (approver keys) exited 0 in the same session.
+- **The owner confirmed at 09:06 UTC on 29 Nov that the operator-test sign-in and MFA pages are styled ("Yes it works") [owner, by eye].**
+- The School thread shuts Testing down.
