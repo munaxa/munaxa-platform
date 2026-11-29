@@ -115,6 +115,15 @@ variable "testing_session_cleanup" {
   default = true
 }
 
+variable "testing_control_credential_delivery" {
+  description = "Licence credentials delivered by Control (stack/control-credential-delivery.tf): widens the nonprod workload boundary so Control's task role can add a version to a munaxa-nonprod/*-control-token secret (PutSecretValue) and have Secrets Manager encrypt it (kms:GenerateDataKey). Write only; no read. Nonprod only. Applied by root, before the stack apply that sets control_credential_delivery."
+  type        = bool
+  # Off: merging this changes no bootstrap plan. The owner's reviewed root plan passes
+  # -var testing_control_credential_delivery=true (1 in-place update: the nonprod boundary), then a
+  # follow-up PR makes it the default once applied, as R-8 did for testing_session_cleanup.
+  default = false
+}
+
 variable "testing_rds_restart_stop" {
   description = "Testing's RDS restart stop (stack/rds-restart-stop.tf): widens the nonprod workload boundary for its two roles, lets the nonprod deployer manage its EventBridge rule and pass its two roles, and lets the session deployer refresh the rule. Nonprod only; needs testing_session_cleanup. Applied by root, before the stack apply that sets rds_restart_stop_enabled = true."
   type        = bool

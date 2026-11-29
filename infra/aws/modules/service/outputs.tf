@@ -82,3 +82,8 @@ output "task_definition_size" {
     operating_system_family = "LINUX"
   }
 }
+
+output "task_role_policy_json" {
+  description = "The task role's policy as given (for plan tests); null without a task role."
+  value       = var.task_role_policy_json
+}

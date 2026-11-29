@@ -1072,3 +1072,52 @@ run "testing_image_environment_cannot_be_image_release" {
 
   expect_failures = [var.testing_image_environment]
 }
+
+# Licence credentials delivered by Control (stack/control-credential-delivery.tf, report
+# 2026-11-29-control-credential-delivery): with testing_control_credential_delivery, the nonprod boundary admits adding a version to a
+# -control-token secret of its own environment and the matching data-key request through Secrets
+# Manager, nothing more; prod is unchanged until its first delivery.
+run "control_token_delivery_is_off_by_default" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for env in ["nonprod", "prod"] : length([
+        for s in jsondecode(aws_iam_policy.workload_boundary[env].policy).Statement : s if startswith(s.Sid, "ControlTokenDelivery")
+      ]) == 0
+    ])
+    error_message = "Off: no boundary gains a delivery statement, so merging changes no bootstrap plan."
+  }
+}
+
+run "control_token_delivery_is_write_only_and_nonprod_only" {
+  command = plan
+
+  variables {
+    testing_control_credential_delivery = true
+  }
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s
+      if s.Sid == "ControlTokenDelivery" && s.Effect == "Allow" && s.Action == "secretsmanager:PutSecretValue"
+      && s.Resource == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/*-control-token-??????"
+      ]) == 1 && length([
+      for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s
+      if s.Sid == "ControlTokenDeliveryEncrypt" && s.Effect == "Allow" && s.Action == "kms:GenerateDataKey"
+      && s.Condition.StringEquals == { "aws:ResourceTag/Project" = "munaxa", "aws:ResourceTag/Environment" = "nonprod", "kms:ViaService" = "secretsmanager.eu-central-1.amazonaws.com" }
+    ]) == 1
+    error_message = "The nonprod boundary admits PutSecretValue on its own -control-token secrets and GenerateDataKey through Secrets Manager on its own keys only."
+  }
+
+  assert {
+    condition = length([
+      for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s
+      if s.Effect == "Allow" && strcontains(jsonencode(s.Action), "PutSecretValue") && s.Sid != "ControlTokenDelivery"
+      ]) == 0 && length([
+      for s in jsondecode(aws_iam_policy.workload_boundary["prod"].policy).Statement : s
+      if startswith(s.Sid, "ControlTokenDelivery")
+    ]) == 0
+    error_message = "No other boundary statement writes a secret, and prod has no delivery statement yet."
+  }
+}
