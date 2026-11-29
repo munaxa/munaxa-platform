@@ -177,7 +177,7 @@ jobs:
       # with the connector gate and the workflow's structure are tested in scripts/aws/connector
       # (test_session_cleanup_gate_workflow.py, in the step above); here it must also pass shellcheck.
       - name: The session cleanup gate script is clean
-        run: shellcheck scripts/aws/session-cleanup-gate.sh
+        run: shellcheck scripts/aws/session-cleanup-gate.sh scripts/aws/session-live-check.sh
 
   plan:
     name: Plan ${{ inputs.environment }} (${{ inputs.action }})
