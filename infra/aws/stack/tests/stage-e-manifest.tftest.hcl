@@ -190,7 +190,7 @@ run "stage_e_task_definitions_match_the_manifest" {
     # Every product db-admin creates (envs/nonprod.tfvars, School pin 26 Nov 2026).
     db_bootstrap_products = ["identity", "control", "work", "school"]
     secret_version_ids = {
-      identity              = "80914756-68cd-420d-8094-0fd49afe3492"
+      identity              = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.secrets.DATABASE_URL.version
       identity-migrate      = "a3cc6622-df66-4787-bae7-83ccfec56ff4"
       work-migrate          = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-work-migrate"].containers["work-migrate"].secrets.DATABASE_MIGRATION_URL.version
       control-api           = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-db-admin"].containers["db-admin"].secrets.CONTROL_APP_URL.version
@@ -206,6 +206,11 @@ run "stage_e_task_definitions_match_the_manifest" {
       redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
     }]
     school_provision = { slug = "munaxa-demo", name = "Munaxa Demo School" }
+    # Company sign-in (envs/nonprod.tfvars, 29 Nov 2026): the public client ids, from the manifest.
+    identity_sso_config = {
+      microsoft_client_id = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_SSO_MICROSOFT_CLIENT_ID
+      google_client_id    = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_SSO_GOOGLE_CLIENT_ID
+    }
     identity_security_config = {
       mfa_primary_kid      = "mfa-nonprod-2026-11"
       mfa_policy           = "privileged"

@@ -95,7 +95,7 @@ SSO_KEYS = ["IDENTITY_SSO_MICROSOFT_CLIENT_SECRET", "IDENTITY_SSO_GOOGLE_CLIENT_
 # The version Testing pins (nonprod.tfvars secret_version_ids.identity). A write builds on it only;
 # if AWSCURRENT is anything else, values nobody reviewed would be carried forward. Update this
 # constant together with the pin before the next run.
-EXPECTED_BASE = "80914756-68cd-420d-8094-0fd49afe3492"
+EXPECTED_BASE = "3a9814de-69be-4d37-a3a8-e6de90c2bc08"
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
 ENDPOINTS = {"sts": f"https://sts.{REGION}.amazonaws.com",
