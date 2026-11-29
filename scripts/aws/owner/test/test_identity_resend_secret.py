@@ -190,7 +190,7 @@ class IdentityResendSecretTest(unittest.TestCase):
         self.assertEqual(self.writes(), [])
 
     def test_base_other_than_the_sso_version_is_refused(self):
-        self.h.seed(version=sso.PINNED)
+        self.h.seed(version="80914756-68cd-420d-8094-0fd49afe3492")  # the pre-SSO stage C version
         rc, out = self.copy()
         self.assertEqual(rc, 1)
         self.assertIn("ABORT BASE_NOT_PINNED_VERSION", out)
