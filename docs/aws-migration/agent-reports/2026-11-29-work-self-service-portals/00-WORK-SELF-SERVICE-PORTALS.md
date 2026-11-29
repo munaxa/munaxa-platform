@@ -63,6 +63,8 @@ The verdict was **no Critical and no High findings**.
 | L6 | The calendar could stand in for an Attendance outage; the grant label was wrong | **Fixed.** An outage still refuses with `no_working_pattern`. The grant is now labelled `leave.count-working-days`. |
 | L7 | The tenant cookie is not `__Host-` | Open. The API still checks membership. |
 
+After Work #65 merged, both portals were rebased onto it and given the admin's response headers (Content-Security-Policy, frame denial, HSTS in production) on every path. Their Next config is now `next.config.mjs`, because the production image has no TypeScript compiler to load `next.config.ts`. Checked locally with `next start`: `/me` answers 200 with the headers.
+
 ## Testing stack (munaxa-platform #235, code only)
 
 - **Two services, `work-employee-portal` and `work-manager-portal`.**
