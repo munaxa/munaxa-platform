@@ -1,6 +1,6 @@
 {
   "root": "stack-nonprod",
-  "intent": "WORK TESTING RE-PIN (29 Nov 2026, report 2026-11-26-work-testing-like-docs; owner approval 26 Nov 12:40 UTC 'Yes, all Work Testing steps'). Work api at 60065ed (testing-60065ed: loader --admit-member, work#63) and Identity api at ab390ae (testing-ab390ae: operator role-assign, identity#35), both under the Testing-only OpenSSL exception D-SSL-2026-11 and listed in dssl-exception.tf; work-api secret version 54859853 (CONTROL_PLANE_TOKEN = the Work credential the owner issued in Control and stored with work-testing-secrets.sh replace-key). = 7 task definitions replaced (new revisions): identity, identity-bootstrap, identity-probe, work-demo-account (Identity image); work-api, work-demo-loader (Work image, work-api version); db-admin (WORK_APP_URL at the new work-api version). No create, no destroy, no IAM, no ECS service or ALB change; running services roll to the new revisions.",
+  "intent": "WORK TESTING RE-PIN (29 Nov 2026, report 2026-11-26-work-testing-like-docs; owner approval 26 Nov 12:40 UTC 'Yes, all Work Testing steps'). Work api at 60065ed (testing-60065ed: loader --admit-member, work#63) and Identity api at ab390ae (testing-ab390ae: operator role-assign, identity#35), both under the Testing-only OpenSSL exception D-SSL-2026-11 and listed in dssl-exception.tf; work-api secret version 54859853 (CONTROL_PLANE_TOKEN = the Work credential the owner issued in Control and stored with work-testing-secrets.sh replace-key). = 7 task definitions replaced (new revisions): identity, identity-bootstrap, identity-probe, work-demo-account (Identity image); work-api, work-demo-loader (Work image, work-api version); db-admin (WORK_APP_URL at the new work-api version). No create, no destroy, no IAM, no ECS service or ALB change; running services roll to the new revisions. PLUS the School licence credential (29 Nov 2026, School thread): school-api secret version 98f608eb-3f50-4ed8-b01c-73bc96b0247a (CONTROL_PLANE_TOKEN replaced by the owner in CloudShell with school-testing-secrets.sh), which also replaces module.school_api[0] and school_provision[0] (db_admin[0], already listed, reads SCHOOL_APP_URL from the same version). Combined total: 9 task definitions replaced, nothing else.",
   "changes": [
     {
       "address": "aws_ecs_task_definition.db_admin[0]",
@@ -15,6 +15,10 @@
       "actions": ["delete", "create"]
     },
     {
+      "address": "aws_ecs_task_definition.school_provision[0]",
+      "actions": ["delete", "create"]
+    },
+    {
       "address": "aws_ecs_task_definition.work_demo_account[0]",
       "actions": ["delete", "create"]
     },
@@ -24,6 +28,10 @@
     },
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.school_api[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
