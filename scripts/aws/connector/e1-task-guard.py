@@ -805,6 +805,39 @@ MANIFEST = {
                         "school-testing-admin",
                         "--apply"
                     ]
+                },
+                "role-assign-work-plan": {
+                    "container": "identity",
+                    "command": [
+                        "node",
+                        "dist/ops/operator-cli.js",
+                        "role-assign",
+                        "--organisation",
+                        "munaxa-group",
+                        "--account-id",
+                        "{ACCOUNT_ID}",
+                        "--role",
+                        "work-testing-org-admin",
+                        "--reference",
+                        "work-testing-operator"
+                    ]
+                },
+                "role-assign-work": {
+                    "container": "identity",
+                    "command": [
+                        "node",
+                        "dist/ops/operator-cli.js",
+                        "role-assign",
+                        "--organisation",
+                        "munaxa-group",
+                        "--account-id",
+                        "{ACCOUNT_ID}",
+                        "--role",
+                        "work-testing-org-admin",
+                        "--reference",
+                        "work-testing-operator",
+                        "--apply"
+                    ]
                 }
             },
             "volumes": []
