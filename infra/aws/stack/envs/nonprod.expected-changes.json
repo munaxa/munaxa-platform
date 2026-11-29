@@ -4,52 +4,31 @@
   "changes": [
     {
       "address": "aws_ecs_task_definition.db_admin[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.identity_probe[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.work_demo_account[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.work_demo_loader[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.work_api[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     }
   ]
 }
