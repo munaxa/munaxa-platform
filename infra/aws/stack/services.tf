@@ -176,7 +176,7 @@ module "identity" {
     # The ALB is the one proxy in front of Identity; without it every client shares the ALB's
     # address and so one per-IP login limiter (identity#2).
     TRUST_PROXY_HOPS = "1"
-  }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment, local.identity_work_grant_environment)
+  }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment, local.identity_work_grant_environment, local.identity_native_environment)
   secret_arn = aws_secretsmanager_secret.service["identity"].arn
   # local.identity_secret_keys (data.tf): MFA_ENCRYPTION_KEYS joins only with identity_security_config.
   secret_keys       = local.secret_keys["identity"]
