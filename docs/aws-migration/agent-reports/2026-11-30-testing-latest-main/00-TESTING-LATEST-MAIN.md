@@ -76,6 +76,12 @@ digests, statuses and exit codes only, never a secret value.
   from signing in to Control (Munaxa Group organisation). The check itself is correct (no cross-
   organisation sign-in), but the person gets no way out. Expected: Identity offers "You are signed in
   to another organisation, sign out and continue". Workaround: a private window. Not fixed here.
+- **B-3 (Identity, medium):** in a private window at 11:08, School sent Tamer to sign in with the
+  school's organisation hidden. One wrong password, and the retry page dropped the organisation and
+  showed an empty box; he typed `munaxa-group` (his other organisation), signed in, and School refused
+  it again (11:09:39 `organisation_mismatch`). Fixed in repo: identity#47 keeps a product-named
+  organisation hidden on the retry page. Reaches Testing with the next Identity image. Workaround
+  today: type `munaxa-test-school` if the box appears.
 
 ### Lessons for the next session
 
