@@ -2348,3 +2348,41 @@ run "identity_email_refuses_a_header_breaking_display_name" {
 
   expect_failures = [var.identity_email_config]
 }
+
+# Native app sign-in (identity-native-sign-in.tf): off by default, and refused when it could not
+# start or would have no client.
+run "native_sign_in_without_the_hardened_image_is_refused" {
+  command = plan
+  variables {
+    identity_native_sign_in = "enabled"
+    identity_native_clients = [{ id = "work-mobile", redirect_uris = ["https://work.example.com/app/signed-in"] }]
+  }
+  expect_failures = [var.identity_native_sign_in]
+}
+
+run "native_sign_in_without_a_client_is_refused" {
+  command = plan
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_native_sign_in  = "enabled"
+  }
+  expect_failures = [var.identity_native_sign_in]
+}
+
+run "native_client_with_a_plain_http_redirect_is_refused" {
+  command = plan
+  variables {
+    identity_native_clients = [{ id = "work-mobile", redirect_uris = ["http://work.example.com/cb"] }]
+  }
+  expect_failures = [var.identity_native_clients]
+}
+
+# Work security review 02, S2-9: any app on a device can register a private-use scheme, so a
+# production Identity takes claimed https links only, and the stack refuses a scheme up front.
+run "native_client_with_a_private_use_scheme_is_refused" {
+  command = plan
+  variables {
+    identity_native_clients = [{ id = "work-mobile", redirect_uris = ["com.munaxa.work:/signed-in"] }]
+  }
+  expect_failures = [var.identity_native_clients]
+}
