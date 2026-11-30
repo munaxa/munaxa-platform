@@ -1,6 +1,6 @@
 # Work admin screens: the new-customer walkthrough findings, fixed (29-30 Nov 2026)
 
-**Status: fixed in the repository. munaxa-work#70 (see the index line for its merge commit). Nothing is deployed. AWS, Testing, DNS and secrets are untouched.**
+**Status: fixed in the repository. munaxa-work#70 merged as `fe536bb`, all five CI checks green. Nothing is deployed. AWS, Testing, DNS and secrets are untouched.**
 
 Source: the walkthrough report in [`2026-11-29-work-new-customer-walkthrough/`](../2026-11-29-work-new-customer-walkthrough/) (munaxa-platform#230). This thread covered the admin part:
 
@@ -75,7 +75,7 @@ Screenshots: [`screenshots/`](screenshots/).
 | `pnpm standards` (engineering, architecture, localization in 22 catalogues, dependencies, platform parity, migration safety) | **[V]** Clean. Two files that crossed the 150-line budget were split. |
 | OpenAPI document | **[V]** Regenerated and current |
 | `next build` for the admin | **[V]** Passes |
-| CI on munaxa-work#70 | See the index line |
+| CI on munaxa-work#70 | **[V]** All five checks green (lint/typecheck/test/build, images, standards, isolation, mobile); merged `fe536bb` |
 
 ## 4. Open items
 
