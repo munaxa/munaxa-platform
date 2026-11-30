@@ -1,6 +1,6 @@
 {
   "root": "stack-nonprod",
-  "intent": "TEST-SCHOOL SWITCH (29 Nov 2026, report 2026-11-29-school-walkthrough-fixes; owner approval 29 Nov 20:47 UTC 'Then yes for that', repo preparation; the apply needs the owner's approval click). The Testing school munaxa-demo moves from munaxa-group to its own Identity organisation munaxa-test-school (one organisation per customer): identity_oidc_clients and school_identity_sign_in name munaxa-test-school, identity_oidc_invite_clients = [school-munaxa-demo] turns on staff invitations (IDENTITY_OIDC_ACCOUNT_INVITES, IDENTITY_OIDC_INVITE_CLIENTS) for that client only, school_provision gains invite_admin and reconnect_admin, and the identity-bootstrap manifest gains the test-school-organisation command (bootstrap-account.mjs --organisation-only). Identity api and migrate at 4ba5568 and School api, admin (-nonprod) and migrate at 5f90e49, all under D-SSL-2026-11 and listed in dssl-exception.tf. No secret version changes. = 9 task definitions replaced (new revisions): identity, identity-bootstrap, identity-probe, work-demo-account (Identity image; identity also its OIDC environment), identity-migrate and school-migrate (new images), school-api (image, IDENTITY_SIGN_IN_CLIENTS organisation), school-admin (image), school-provision (image, Identity sign-in environment, INVITE_ADMIN, ADMIN_RECONNECT and the IDENTITY_SIGN_IN_CLIENT_SECRETS reference to the same school-api version). No create, no destroy, no IAM, no ECS service or ALB change.",
+  "intent": "TEST-SCHOOL SWITCH (29 Nov 2026, report 2026-11-29-school-walkthrough-fixes; owner approval 29 Nov 20:47 UTC 'Then yes for that', repo preparation; the apply needs the owner's approval click). The Testing school munaxa-demo moves from munaxa-group to its own Identity organisation munaxa-test-school (one organisation per customer): identity_oidc_clients and school_identity_sign_in name munaxa-test-school, identity_oidc_invite_clients = [school-munaxa-demo] turns on staff invitations (IDENTITY_OIDC_ACCOUNT_INVITES, IDENTITY_OIDC_INVITE_CLIENTS) for that client only, school_provision gains invite_admin and reconnect_admin, and the identity-bootstrap manifest gains the test-school-organisation command (bootstrap-account.mjs --organisation-only). Identity api and migrate at 4ba5568 and School api, admin (-nonprod) and migrate at 5f90e49, all under D-SSL-2026-11 and listed in dssl-exception.tf. No secret version changes. Also carries main's #234 (Work H-5): Identity MFA_PRIVILEGED_ROLES names the Work roles and Identity/Work state the grant transport (IDENTITY_TOKEN_PRODUCT_GRANTS=embed, PLATFORM_AUTH_TOKEN_GRANTS=accept until 2027-01-31). = 10 task definitions replaced (new revisions): identity, identity-bootstrap, identity-probe, work-demo-account (Identity image; identity also its OIDC environment), identity-migrate and school-migrate (new images), school-api (image, IDENTITY_SIGN_IN_CLIENTS organisation), school-admin (image), school-provision (image, Identity sign-in environment, INVITE_ADMIN, ADMIN_RECONNECT and the IDENTITY_SIGN_IN_CLIENT_SECRETS reference to the same school-api version), work-api (PLATFORM_AUTH_TOKEN_GRANTS, from #234). No create, no destroy, no IAM, no ECS service or ALB change.",
   "changes": [
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
@@ -36,6 +36,10 @@
     },
     {
       "address": "module.school_api[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.work_api[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     }
   ]
