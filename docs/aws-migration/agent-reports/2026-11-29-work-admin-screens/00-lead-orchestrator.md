@@ -1,6 +1,6 @@
 # Work admin screens: the new-customer walkthrough findings, fixed (29-30 Nov 2026)
 
-**Status: fixed in the repository. munaxa-work#70 merged as `fe536bb`, and the Roles screen (munaxa-work#72) merged as `85164a0`, each with all five CI checks green. Nothing is deployed. AWS, Testing, DNS and secrets are untouched.**
+**Status: fixed in the repository. munaxa-work#70 merged as `fe536bb`, the Roles screen (munaxa-work#72) as `85164a0`, Add employee login (munaxa-work#75) as `666a758` and the Jordan payroll profile form (munaxa-work#77) as `b68309e`, each with all five CI checks green. Nothing is deployed. AWS, Testing, DNS and secrets are untouched.**
 
 Source: the walkthrough report in [`2026-11-29-work-new-customer-walkthrough/`](../2026-11-29-work-new-customer-walkthrough/) (munaxa-platform#230). This thread covered the admin part:
 
@@ -80,8 +80,8 @@ Screenshots: [`screenshots/`](screenshots/).
 ## 4. Open items
 
 - **[O] Platform fix:** add `'use client'` to `Checkbox` and `Switch` in `@munaxa/platform`, then remove the admin's wrapper.
-- **Follow-up PR:** "add employee login" (C-1), once the lead thread sends its API contract. The Roles screen is done (section 5).
-- **[O] Jordan payroll statutory profile:** HR has no way to record each employee's residency, exemption certificate or SSC category, so payroll applies the default profile to everyone. Nothing stores the profile today. The payroll thread has proposed `GET`/`PUT /payroll/employments/{id}/statutory-profile/jo`. Building it needs a table and a migration, so it waits for the owner's yes. The admin form follows once the route exists.
+- **Follow-up PRs:** done. The Roles screen is section 5, Add employee login section 6.
+- **Jordan payroll statutory profile:** done. The API is munaxa-work#74 and the admin form is section 7.
 - **Day length:** the admin shows leave in 8-hour days. Leave counts a day as the contracted weekly hours divided by the working days. These agree at the 40-hour default over five days. A job contracted at 45 hours shows "1 day 1 hour" per day. Fix: have the admin show the day count Leave returns.
 - **Request page:**
   - It still shows the requester as `user:<id>`.
@@ -102,3 +102,41 @@ Screenshots: [`screenshots/`](screenshots/).
   - **[V]** Admin tests passed 851 of 851, including 13 new route tests. Typecheck, lint and `pnpm standards` were clean.
   - **[U]** Not tried against a live Identity organisation API. Testing needs `IDENTITY_PRODUCT_CREDENTIAL` and Identity's organisation API turned on, which are owner steps from #67.
 
+## 6. Addendum, 30 Nov: Add employee login (munaxa-work#75)
+
+**[V]** munaxa-work#75 merged as `666a758`, on top of the API from munaxa-work#73 (`87011c0`). All five CI checks were green. It changes only the admin app.
+
+- **Job record:** an **Employee login** card for `identity.membership.manage`. It first asks `GET /identity/employments/{id}/login`.
+  - **When the job has a login**, the card shows "Signs in as `address`", whether the invitation has been used, and a link to that member's sign-in and roles.
+  - **When it has none, and the job hasn't ended**, the card asks for the work email, the name for the greeting (filled in from the person's name) and the email language.
+  - Identity emails the person a link to choose their own password. On success the admin lands on the member's page with what happened: invited, reinvited, already invited, exists, or company sign-in.
+- **Member page:** the sign-in address and its state. For an unused invitation it offers **Send the invitation again** and **Withdraw invitation**. Withdrawing also ends the membership and the job link.
+- **Roles and access list:** each member's sign-in address, read from `GET /identity/member-sign-ins`, with unused invitations flagged.
+- **Refusals:** every refusal in the #73 contract has its own sentence in English and Arabic, including:
+  - `login_unavailable`, with deliberately neutral wording;
+  - `login_in_use_elsewhere`;
+  - `login_daily_limit`;
+  - `invited_recently`.
+- **Checks:**
+  - **[V]** Admin tests passed 872 of 872, with 30 new ones. Typecheck, lint and `pnpm standards` were clean.
+  - **[U]** Not tried against a live Identity.
+
+## 7. Addendum, 30 Nov: Jordan payroll profile form (munaxa-work#77)
+
+**[V]** munaxa-work#77 merged as `b68309e`, on top of the statutory profile API from munaxa-work#74 (`2d1c5a5`). All five CI checks were green. This closes the open item where payroll applied the default profile to everyone.
+
+- **The page:** `/employment/{id}/payroll-profile`, linked from the job record for `payroll.read-result` or `payroll.manage`.
+  - **Nothing recorded:** the page says the default applies (resident Jordanian, private sector, personal exemption only), which can only over-withhold.
+  - **A recorded profile:** the page shows its version and when it was saved.
+- **The form, for `payroll.manage`:**
+  - **Income tax:** residency, nationality, family-status certificate, dependants claim and share, dependants living in Jordan.
+  - **Documented costs and disability:** employee, spouse and up to three children, plus the disability exemption.
+  - **Social Security:** category, hazardous occupation, reported contribution wage and the 2009 ceiling.
+- **Amounts and versions:**
+  - Amounts are typed in dinars, Arabic digits included, and sent as exact fils strings.
+  - Each save sends the version it read, so a save over somebody else's is refused (409) rather than replacing it.
+  - Runs already calculated keep the version they used.
+- **Access:** readers see the status with a read-only note. A session without two-step verification is asked to sign in again.
+- **Checks:**
+  - **[V]** Admin tests passed 890 of 890, with 18 new ones. Typecheck, lint and `pnpm standards` were clean.
+  - **[U]** Not tried against a live API. Nothing is deployed.
