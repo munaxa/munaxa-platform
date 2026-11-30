@@ -58,6 +58,10 @@ encoded the one-organisation rule were updated, 12 added). CI green on all three
 2. **Acceptance on Testing:** in munaxa-test-school, invite admin.tamer@munaxa.com as staff; open
    the email and click **Join**; sign in at Docs, Work, School and Control with the same password,
    choosing the organisation when asked.
-3. **Owner decision (30 Nov, 12:33 UTC):** each school keeps its own Munaxa organisation, separate
-   from the customer's Docs/Work organisation. Staff use one email in both and pick the organisation
-   at sign-in. Identity keeps refusing the School app an organisation another app serves.
+3. **School's organisation, open question.** At 12:33 UTC the owner chose to keep each school in its
+   own Munaxa organisation (what happens today). Asked why School differs from Work, the honest
+   answer is that the difference is small: School's shared server invites with its own key, while
+   Work's invitations come from the customer's own administrator, but roles are per organisation
+   and the one real gap (Docs creating accounts for every member, R-4) applies to Work too. The
+   recommendation is now one organisation per customer for School as well (Control approval,
+   Identity check, Docs role check, School change, review); the owner's answer is pending.
