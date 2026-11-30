@@ -62,8 +62,8 @@ digests, statuses and exit codes only, never a secret value.
 | 10:05-10:16 | School-provision re-run twice (one-run secret created and deleted each time) | Exit 0, "reinvited"; Resend marked the next send **Suppressed** because of the earlier bounce. Tamer removed the address from the Resend suppression list. [V][O] |
 | 10:17 | Final re-send | Delivered (Tamer opened it later, see 10:59). [O] |
 | 11:00 | Owner screenshot after the password page said done | **Bug B-1** (below): the "sign in" link lands on `https://id.test.munaxa.com/`, which answers 404 "Cannot GET /". Workaround given: sign in from school.test.munaxa.com with school code `munaxa-demo` and "Sign in with Munaxa". [O] |
-| 10:59-11:00 | Identity log: invitation link POST `/password/reset` 400 (old link or the two boxes differed); "Forgot password" then reset the owner's **Munaxa Group** account (11:00:17), not the school one | The school account still had no password; this explains the later refusals. [V] |
-| 11:08-11:22 | Sign-in attempts from School: wrong organisation (B-2, B-3), then `munaxa-test-school` refused (no password yet) | [V] |
+| 10:59-11:00 | Identity log: invitation link POST `/password/reset` 400 (B-4: address in use in Munaxa Group); "Forgot password" then reset the owner's **Munaxa Group** account (11:00:17), not the school one | The school account still had no password; this explains the later refusals. [V] |
+| 11:08-11:22 | Sign-in attempts from School: wrong organisation (B-2, B-3), then `munaxa-test-school` refused (no password, see B-4) | [V] |
 | 11:21 | identity#47 (B-3 fix) merged `2fb1bf4` on owner's card choice | Not in Testing until the next Identity image. [V] |
 | 11:27 | One-run secret created, school-provision run (task df7d3cc6), secret deleted | Exit 0, "reinvited". Owner asked to use only the newest email. [V] |
 
