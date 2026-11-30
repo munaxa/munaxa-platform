@@ -6,8 +6,9 @@
 |---|---|---|
 | munaxa-work | [#66](https://github.com/munaxa/munaxa-work/pull/66) | **Merged** as `2ac0fb4`. Portals, own and my-team leave routes, the M-1 working calendar, fixes from the security review, portal Dockerfiles |
 | munaxa-platform | [#235](https://github.com/munaxa/munaxa-platform/pull/235) | **Merged** as `f82624e`. Portal services on the Work host, behind their image digests, plus this report |
-| munaxa-work | follow-up PR (see below) | L5 and L7 closed, and the portal home page now gets the session refresh |
-| munaxa-platform | follow-up PR (see below) | `WORK_PUBLIC_ORIGIN` for the portals, and this update |
+| munaxa-work | [#69](https://github.com/munaxa/munaxa-work/pull/69), **merged** `5f7057d` | L5 and L7 closed, and the portal home page now gets the session refresh |
+| munaxa-platform | [#238](https://github.com/munaxa/munaxa-platform/pull/238) | `WORK_PUBLIC_ORIGIN` for the portals, and this update |
+| munaxa-work | [#71](https://github.com/munaxa/munaxa-work/pull/71) | My payslips in the employee portal, with the Jordan Social Security and income tax explanation |
 | munaxa-work | [#64](https://github.com/munaxa/munaxa-work/pull/64) (lead thread, merged `f390bfa`) | Declares `leave.read-team` and `leave.approve-team` and gives them to the manager persona |
 
 Source: the walkthrough report, [2026-11-29-work-new-customer-walkthrough](../2026-11-29-work-new-customer-walkthrough/).
@@ -83,6 +84,23 @@ The L5 check also found a bug: under a base path the middleware's catch-all matc
   1. Add the ECR repositories `munaxa-work/employee-portal` and `munaxa-work/manager-portal` to the bootstrap `image_repositories`. This is a bootstrap change and an owner-approved apply.
   2. Add the portals to the Work CI image job and to the publish workflow. Their scan would need the Testing-only D-SSL exception widened, which I did not do. This can follow once OpenSSL 3.5.10 is published, or after a separate owner decision.
   3. Set the two digests in a Testing pin PR and get approval for that apply.
+
+## My payslips (munaxa-work #71)
+
+This was asked for after the Jordan payroll engine landed (munaxa-work #68).
+
+- **What the employee sees.** Their own finalized payslips appear at `/me`. Each payslip page shows the totals and every line.
+- **How statutory lines are explained.** Each one shows the Jordan pack's explanation in the reader's language, the wage subject to Social Security, and both rates.
+- **The employer's share** is labelled as paid by the employer, outside net pay.
+- **Access.** The routes are `GET /api/v1/me/payroll/payslips` and `.../payslips/:id`, behind `payroll.read-own`, which the Testing employee persona already holds.
+  - "Me" is resolved on the server.
+  - Someone else's payslip, or one not yet finalized, answers 404.
+- **An independent security review found no Critical, High or Medium issues.** Four Low points were fixed before merging:
+  - ownership is now checked before the payslip is assembled;
+  - the list re-checks ownership instead of trusting the store filter;
+  - the list no longer reads every line of every payslip;
+  - the employee view is narrower: no internal ids, digest or raw warning codes.
+  - The fifth point, rate rounding, needed no change: rates are whole basis points.
 
 ## Owner steps before the portals run in Testing
 
