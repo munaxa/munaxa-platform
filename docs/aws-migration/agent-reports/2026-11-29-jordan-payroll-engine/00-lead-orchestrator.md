@@ -1,6 +1,6 @@
 # Jordan payroll tax and Social Security: research and Work engine
 
-Date: 29 November 2026 · Requested by Tamer · Code: [munaxa-work PR #68](https://github.com/munaxa/munaxa-work/pull/68) · Pack `jo` version `2026.11.29-1`
+Date: 29 November 2026 · Requested by Tamer · Code: [munaxa-work PR #68](https://github.com/munaxa/munaxa-work/pull/68), merged as `f48e7c6` on 30 Nov 2026 (CI green) · Pack `jo` version `2026.11.29-1`
 
 **Status.** The Jordan statutory pack is built and wired into Work payroll, **in the repository only**. Nothing was deployed, and no AWS, Testing, DNS or secret change was made.
 - Work now calculates Social Security, income tax withholding and the national contribution for Jordanian entities, with an English and Arabic explanation on every line.
@@ -61,7 +61,7 @@ Date: 29 November 2026 · Requested by Tamer · Code: [munaxa-work PR #68](https
 **Code checks (local):**
 - 94 pack tests, 34 payroll domain tests (including 2 new) and 3 API tests pass.
 - Type check, lint, check-standards, check-architecture and check-dependencies are clean.
-- CI on PR #68 is the full gate.
+- CI on PR #68 passed in full (Lint, Typecheck, Test, Build; Standards; Images; Mobile; Product isolation). Merged as `f48e7c6`. Merging publishes a `testing-f48e7c6` image only; nothing is deployed until a Testing pin change the owner approves.
 
 **Limits that remain** (implementation plan, file 04 section H):
 - Employee statutory profiles are not captured yet. Everyone gets the conservative default, the personal exemption only, so tax can be over-withheld but never under-withheld.
