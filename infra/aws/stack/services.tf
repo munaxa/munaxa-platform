@@ -127,12 +127,15 @@ locals {
 # public client list in Identity's `id|organisation|uri uri;...` form. The secrets are their own
 # secret, <env>/identity-oidc-clients (data.tf). Empty adds nothing, so the environment is unchanged.
 locals {
-  identity_oidc_environment = length(var.identity_oidc_clients) == 0 ? {} : {
+  identity_oidc_environment = length(var.identity_oidc_clients) == 0 ? {} : merge({
     IDENTITY_OIDC_PROVIDER = "enabled"
     IDENTITY_OIDC_CLIENTS = join(";", [
       for c in var.identity_oidc_clients : "${c.client_id}|${c.organisation}|${join(" ", c.redirect_uris)}"
     ])
-  }
+    }, length(var.identity_oidc_invite_clients) == 0 ? {} : {
+    IDENTITY_OIDC_ACCOUNT_INVITES = "enabled"
+    IDENTITY_OIDC_INVITE_CLIENTS  = join(",", var.identity_oidc_invite_clients)
+  })
 }
 
 module "identity" {
