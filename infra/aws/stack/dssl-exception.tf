@@ -120,6 +120,16 @@ locals {
     "sha256:49d06d959b29b1719113635279b1c9b7ca7511198b8a51615f9291f9ba53af58" = "munaxa-school/api testing-d581fd2 (run 46374255220): D-SSL Testing-only"
     "sha256:97802a3b5c85001649ee6b63d60ebf01a6590df6e46c0dfd228e85fac2e4aa52" = "munaxa-school/admin testing-d581fd2-nonprod (run 46374255220): D-SSL Testing-only"
     "sha256:f5ba23089fdb2f280cd5b786e5ec36212741c41584fc17f65b2f2936c29daca1" = "munaxa-school/migrate testing-d581fd2 (run 46374255220): D-SSL Testing-only"
+    # Published from main after one account across organisations (identity#48, control#22/#23, work#79),
+    # pinned by the one-account roll of 30 Nov 2026 (report 2026-11-30-testing-latest-main).
+    "sha256:b00b7372d6e705f17faa5929b8e0d19d6471b659883fcd1fafccd7b6f38e6b52" = "munaxa-identity/api testing-b770a4e (run 46420043434): D-SSL Testing-only"
+    "sha256:47a71abbebc1b7dfef95d9d12f4d316173b20b66c91404bf57fd20d85f381f16" = "munaxa-identity/migrate testing-b770a4e (run 46420043434): D-SSL Testing-only"
+    "sha256:5691aa7a9fee50d33c514059652ba1ab3208cdcf6cb0e533f40b8ab2ed8ad691" = "munaxa-control/api testing-3fe205f (run 46421561584): D-SSL Testing-only"
+    "sha256:4160291176fe5bc70d8d6a6a5bc063251e0e710310fd0da36818e145c4f77244" = "munaxa-control/migrate testing-3fe205f (run 46421561584): D-SSL Testing-only"
+    "sha256:c7edbc9a3e51f8554d7b93502b299d6ee626a2faf864d56ba7d579c9f8b2b985" = "munaxa-control/portal testing-3fe205f (run 46421561584): D-SSL Testing-only"
+    "sha256:ff8722364227afc8446f04dc96591cc02da652336d6db7b42d9ee94efccb59d3" = "munaxa-work/api testing-346ca8b (run 46421407027): D-SSL Testing-only"
+    "sha256:c80ca3d422461ae97f7e53132c61ac858ecc75303a2fbc229183022c10182af0" = "munaxa-work/admin testing-346ca8b (run 46421407027): D-SSL Testing-only"
+    "sha256:45480160eea07234c925056c1056e561fdb0cf210252775dc108e9f6665ac832" = "munaxa-work/migrate testing-346ca8b (run 46421407027): D-SSL Testing-only"
   }
 }
 
