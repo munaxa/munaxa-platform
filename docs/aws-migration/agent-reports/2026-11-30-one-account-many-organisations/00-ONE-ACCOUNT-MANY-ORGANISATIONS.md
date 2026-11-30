@@ -58,10 +58,7 @@ encoded the one-organisation rule were updated, 12 added). CI green on all three
 2. **Acceptance on Testing:** in munaxa-test-school, invite admin.tamer@munaxa.com as staff; open
    the email and click **Join**; sign in at Docs, Work, School and Control with the same password,
    choosing the organisation when asked.
-3. **School's organisation, open question.** At 12:33 UTC the owner chose to keep each school in its
-   own Munaxa organisation (what happens today). Asked why School differs from Work, the honest
-   answer is that the difference is small: School's shared server invites with its own key, while
-   Work's invitations come from the customer's own administrator, but roles are per organisation
-   and the one real gap (Docs creating accounts for every member, R-4) applies to Work too. The
-   recommendation is now one organisation per customer for School as well (Control approval,
-   Identity check, Docs role check, School change, review); the owner's answer is pending.
+3. **School joins the customer's one organisation.** The owner decided at 12:37 UTC: "Yes, one
+   organisation per customer". The work is done and merged. See
+   [02-ONE-ORGANISATION-PER-CUSTOMER.md](02-ONE-ORGANISATION-PER-CUSTOMER.md), covering identity#49,
+   control#24, school#42 and docs#194, with its security review.
