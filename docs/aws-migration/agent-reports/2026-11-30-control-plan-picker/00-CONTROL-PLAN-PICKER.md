@@ -2,7 +2,7 @@
 
 **Date** 30 Nov 2026 · **Requested by** Tamer (12:09 UTC: "In plan make feature select from with description, not me to type, and limits also")
 **Scope** Repo only. Nothing deployed, AWS untouched. Testing deploy needs owner yes.
-**PR** [munaxa/munaxa-control#23](https://github.com/munaxa/munaxa-control/pull/23), head `187c7f6`, CI green (Format, Lint, Typecheck, Test, Build; Build the images).
+**PR** [munaxa/munaxa-control#23](https://github.com/munaxa/munaxa-control/pull/23), **squash-merged `3fe205f`** (owner card "Merge and update Testing", 12:33 UTC), CI green on head `3863c4c` (after merging main `860bba4`).
 
 ## Problem [V]
 
@@ -50,5 +50,5 @@ Independent review (separate agent, code only): keys and units match all three p
 
 ## Owner actions [O]
 
-1. Merge munaxa-control#23 (auto mode refused the merge without your explicit yes).
-2. Testing: a Control re-pin to the merged commit, when you say yes.
+1. Done: munaxa-control#23 merged `3fe205f`.
+2. Testing: Control `3fe205f` goes into today's combined Testing roll (Identity/Control/Work) prepared by the "Bring Testing up for owner testing" thread; its apply needs your clicks there.
