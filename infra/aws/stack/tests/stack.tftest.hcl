@@ -1488,8 +1488,16 @@ run "aw01_hardened_identity_reads_the_mfa_key_ring_and_disables_reset" {
     error_message = "The hardened image gets its primary kid, an explicit MFA_POLICY=off, password reset disabled, and no MFA_PRIVILEGED_ROLES with policy off."
   }
   assert {
-    condition     = length(jsondecode(module.identity[0].task_definition_container_definitions)[0].environment) == 13
-    error_message = "The hardened environment is the ten 5277d71 names plus exactly three."
+    condition     = length(jsondecode(module.identity[0].task_definition_container_definitions)[0].environment) == 14
+    error_message = "The hardened environment is the ten 5277d71 names plus exactly four."
+  }
+  # The organisation role API is stated, off, because the hardened image refuses to start in
+  # production with it on and no product credential (Work security review M-4).
+  assert {
+    condition = {
+      for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value
+    }["IDENTITY_ORGANISATION_API"] == "disabled"
+    error_message = "The hardened image gets IDENTITY_ORGANISATION_API=disabled by default."
   }
 
   # 6: no secret in the plain environment, and no name is both.
