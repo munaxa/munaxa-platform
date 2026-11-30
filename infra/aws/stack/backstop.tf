@@ -40,10 +40,12 @@ locals {
   backstop_enabled = var.environment == "nonprod" && var.session_backstop_schedule != ""
   # Every long-running service the stack can create (modules/service var.name, create_service);
   # a test keeps it covering every service named in envs/nonprod.tfvars desired_counts.
-  backstop_services = local.backstop_enabled ? toset([
+  backstop_services = local.backstop_enabled ? setunion([
     "identity", "control-api", "control-portal", "work-api", "work-admin", "school-api", "school-admin",
     "docs-api", "docs-web", "docs-scanner",
-  ]) : toset([])
+    # The Work portals only once their images are set (work-portals.tf), so a stack without them
+    # plans exactly as before.
+  ], keys(local.work_portals_defined)) : toset([])
 }
 
 resource "aws_iam_role" "session_backstop" {

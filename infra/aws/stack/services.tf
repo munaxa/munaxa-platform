@@ -52,6 +52,7 @@ locals {
     local.defined.school_admin ? { school-admin = { port = 3000, security_group_id = module.school_admin[0].security_group_id } } : {},
     local.docs_defined ? { docs-api = { port = 3001, security_group_id = module.docs_api[0].security_group_id } } : {},
     local.docs_defined ? { docs-web = { port = 3000, security_group_id = module.docs_web[0].security_group_id } } : {},
+    { for name, portal in local.work_portals_defined : name => { port = portal.port, security_group_id = module.work_portal[name].security_group_id } },
   )
 
   node_health = { for name, url in {
@@ -643,9 +644,13 @@ module "work_api" {
     { priority = 51, hosts = [var.hosts.work], paths = ["/api/v1/*"] },
   ]
 
-  discovery_namespace_id     = aws_service_discovery_private_dns_namespace.main.id
-  register_discovery         = true
-  ingress_security_group_ids = local.defined.work_admin ? { work-admin = module.work_admin[0].security_group_id } : {}
+  discovery_namespace_id = aws_service_discovery_private_dns_namespace.main.id
+  register_discovery     = true
+  # The admin and the self-service portals (work-portals.tf) call the API over the private name.
+  ingress_security_group_ids = merge(
+    local.defined.work_admin ? { work-admin = module.work_admin[0].security_group_id } : {},
+    { for name, _ in local.work_portals_defined : name => module.work_portal[name].security_group_id },
+  )
 }
 
 module "work_admin" {
