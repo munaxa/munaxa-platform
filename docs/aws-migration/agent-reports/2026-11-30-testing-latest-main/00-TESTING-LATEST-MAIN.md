@@ -41,4 +41,54 @@ the guard refuses a Testing `up` with these images, so this session ends before 
 
 ## 2. Session log
 
-(Filled in as the session runs.)
+All times UTC, 30 Nov 2026. AWS steps ran through the root connector; every check returns names,
+digests, statuses and exit codes only, never a secret value.
+
+| Time | Step | Result |
+| --- | --- | --- |
+| 09:21 | platform#247 merged `a709d20`; apply dispatched (run 46389661181) | [V] |
+| 09:22-09:24 | Owner approved plan and apply (two clicks) | Plan matched the declaration exactly: 0 add, 0 change, 20 replace, 0 destroy. Apply succeeded. [V] |
+| 09:25 | H-20 gate and arm (connector) | All 8 gate checks true; P `...-p-20261130t1520`, S `...-s-20261130t1550` armed. [V] |
+| 09:25-09:34 | `aws-session.yml` up (run 46390352982, hard stop 15:20) | Success. ALB active, 10 services running, 9 target groups healthy. [V] |
+| 09:35 | Migrations: identity-migrate rev 8, control-migrate rev 4, docs-migrate rev 4, work-migrate rev 2, school-migrate rev 2 (image digests checked before each RunTask) | All exit 0. [V] |
+| 09:37-09:40 | C-8G read window opened (20 min), identity-bootstrap rev 10 `test-school-organisation`, window closed | Exit 0; stack back to `closed`, expiry 2000-01-01. [V] |
+| 09:40 | One-run secret `munaxa-nonprod/school-provision/munaxa-demo` created, school-provision rev 3 run, secret deleted | Exit 0. Admin's old Munaxa account forgotten. Invitation "unavailable": Identity's public host still pointed at the old load balancer. |
+| 09:53 | Owner updated the 6 Cloudflare CNAMEs (id.test, docs.test, work.test, school.test, control-api.test, operator-test) | [O] |
+| 09:54 | One-run secret recreated, school-provision run again, secret deleted | Exit 0; "Munaxa invitation for the administrator: invited". [V] |
+| 09:57 | Owner issued licence credentials in Control for docs-nonprod, work-nonprod, school-nonprod | New AWSCURRENT versions in all three `-control-token` secrets (09:57:12 to 09:57:42), the 29 Nov placeholders now AWSPREVIOUS. [V] |
+| 09:58-10:06 | Force new deployment of docs-api, work-api, school-api (the token is read unpinned at start) | All three rollouts COMPLETED, target groups healthy. [V] |
+| 10:00-11:04 | Control licence checks | Docs entitlement calls return 200 every minute since the restart (54 of 54 in the last 40 minutes, no 401). Work and School check their licence on use, so no call was seen before Tamer opened them. [V] |
+| 10:02 | Owner: "No email arrived" | Resend showed the 09:54 invitation **Bounced**: the mailbox did not exist yet. Tamer had created it after the first attempt. [O] |
+| 10:05-10:16 | School-provision re-run twice (one-run secret created and deleted each time) | Exit 0, "reinvited"; Resend marked the next send **Suppressed** because of the earlier bounce. Tamer removed the address from the Resend suppression list. [V][O] |
+| 10:16-10:30 | Final re-send | Delivered. Tamer opened the link and set his password. [O] |
+| 10:31 | Owner screenshot after setting the password | **Bug B-1** (below): the "sign in" link lands on `https://id.test.munaxa.com/`, which answers 404 "Cannot GET /". Workaround given: sign in from school.test.munaxa.com with school code `munaxa-demo` and "Sign in with Munaxa". [O] |
+
+### Bug found
+
+- **B-1 (Identity, low):** after an invited user sets a password, the page sends them to the bare
+  Identity host. Identity has no page at `/`, so the user sees "Cannot GET /". Expected: back to the
+  product that sent the invitation (here School), or a plain "Password set, return to your app" page.
+  No data or security effect; it stops a new customer at the last step. Fix belongs in munaxa-identity
+  (invitation completion redirect, or a root page). Not fixed in this session.
+
+### Lessons for the next session
+
+- Update the Cloudflare records **before** provisioning, otherwise the invitation is "unavailable".
+- Create the admin mailbox before the first invitation. A bounce puts the address on Resend's
+  suppression list, and every later send is dropped until it is removed there.
+- Identity allows one invitation per address per organisation every 10 minutes.
+
+## 3. Still off (each needs Tamer's yes)
+
+- Work: Identity organisation role API and the Work product credential for it; Work SES email and S3
+  file storage.
+- School: the `school-nonprod` wildcard client and `SCHOOL_ONBOARDING` (one-step "New school" from
+  Control).
+- Work self-service portal images (`/me`, `/team`) are merged but not in Testing.
+
+## 4. Session end
+
+Safety stop H-20 is armed: the environment scales down at **15:20 UTC (18:20 Amman)**, with a second
+stop at 15:50 UTC. It can be extended to about 20:30 UTC on request (backstop 21:00 UTC); the D-SSL
+exception ends 1 Dec 00:00 UTC in any case. At the end: `aws-session.yml` down, check nothing runs,
+then disarm H-20.
