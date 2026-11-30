@@ -102,6 +102,14 @@ digests, statuses and exit codes only, never a secret value.
   Control).
 - Work self-service portal images (`/me`, `/team`) are merged but not in Testing.
 
+### Operator secret now out of date
+
+At 11:00:17 the owner reset the password of his Munaxa Group Identity account through "Forgot
+password". `munaxa-nonprod/identity-operator` (last changed 09:39 UTC, value never read) still holds
+the bootstrap-time password, so `IDENTITY_OWNER_PASSWORD` no longer matches Identity. Nothing signs in
+with it automatically; only the identity-bootstrap task reads it, and only when run. Refresh it, or
+leave it, by owner choice.
+
 ## 4. Session end
 
 Safety stop H-20 is armed: the environment scales down at **15:20 UTC (18:20 Amman)**, with a second
