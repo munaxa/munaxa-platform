@@ -76,7 +76,7 @@ The earlier fixes stay as they were: C-1 and C-2 (report 2026-11-29-school-c1-c2
 - **Platform (this PR):**
   - `terraform test` 143/143.
   - Python 168 (task guard, D-SSL guard, connector scripts).
-  - `check-plan-intent.sh --validate`: 9 declared changes.
+  - `check-plan-intent.sh --validate`: 10 declared changes (the tenth is work-api, from main's #234 Work H-5).
 
 ## The Testing switch (this PR) [V]
 
@@ -98,7 +98,7 @@ The earlier fixes stay as they were: C-1 and C-2 (report 2026-11-29-school-c1-c2
   - School api `sha256:39caff7e…`, admin `sha256:3d6705e0…` (`-nonprod`) and migrate
     `sha256:bdb7958a…` (`testing-5f90e49`, run 46322203782).
 - The D-SSL exception expires on 2026-12-01 at 00:00 UTC, so these steps must run on 30 Nov.
-- Expected changes: 9 task definitions replaced. Nothing is created or destroyed, and there is no
+- Expected changes: 10 task definitions replaced (work-api from #234 included). Nothing is created or destroyed, and there is no
   IAM, secret, service or ALB change.
 
 The H-1 thread will later add, on top of this PR, the deployment client `school-nonprod|*`,
