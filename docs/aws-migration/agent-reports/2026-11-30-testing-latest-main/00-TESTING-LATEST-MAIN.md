@@ -87,6 +87,15 @@ digests, statuses and exit codes only, never a secret value.
   organisation hidden on the retry page. Reaches Testing with the next Identity image. Workaround
   today: type `munaxa-test-school` if the box appears.
 
+- **B-4 (Identity, root cause of the School sign-in failures):** the invitation for the School admin
+  can never be accepted, because its address already signs in to Munaxa Group (the operator account).
+  Identity refuses an invitation's first use when the address is in use in another organisation
+  (`#claimedElsewhere`, Work security review 02 S2-1), which is intended. But the person only sees
+  "This reset link is invalid, already used or expired" (10:59:32 and 11:29:24/11:30:11, POST
+  `/password/reset` 400), and asking for a new link cannot help. Expected: a plain message that the
+  address already belongs to another organisation. Resolution for Testing: a separate address for the
+  School admin (owner to choose). Message not fixed here.
+
 ### Lessons for the next session
 
 - Update the Cloudflare records **before** provisioning, otherwise the invitation is "unavailable".
