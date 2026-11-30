@@ -66,6 +66,7 @@ digests, statuses and exit codes only, never a secret value.
 | 11:08-11:22 | Sign-in attempts from School: wrong organisation (B-2, B-3), then `munaxa-test-school` refused (no password, see B-4) | [V] |
 | 11:21 | identity#47 (B-3 fix) merged `2fb1bf4` on owner's card choice | Not in Testing until the next Identity image. [V] |
 | 11:27 | One-run secret created, school-provision run (task df7d3cc6), secret deleted | Exit 0, "reinvited". Owner asked to use only the newest email. [V] |
+| 11:31 | Owner changed `munaxa-nonprod/identity-operator` in the console as root (CloudTrail) | Value never read here. [V] |
 
 ### Bugs found
 
@@ -121,7 +122,29 @@ leave it, by owner choice.
 
 ## 4. Session end
 
-Safety stop H-20 is armed: the environment scales down at **15:20 UTC (18:20 Amman)**, with a second
-stop at 15:50 UTC. It can be extended to about 20:30 UTC on request (backstop 21:00 UTC); the D-SSL
-exception ends 1 Dec 00:00 UTC in any case. At the end: `aws-session.yml` down, check nothing runs,
-then disarm H-20.
+Testing went **down early**, at about 13:05 UTC (run 46423436499, success), to roll in the
+one-account-for-all-apps update (section 5). Owner instruction, 13:13 UTC: "After approval dont start
+the test". After the apply, Testing stays down until Tamer asks. H-20 P and S (15:20 and 15:50 UTC)
+fire on an already idle stack and delete themselves.
+
+The D-SSL exception ends 1 Dec 00:00 UTC (03:00 Amman). The next start needs that exception renewed,
+or the images rebuilt on a fixed OpenSSL, before `aws-session.yml` up.
+
+## 5. Afternoon: Work, Control and one account for all apps
+
+| Time | Step | Result |
+| --- | --- | --- |
+| 11:32-11:36 | Owner chose the Microsoft, Google and Slack model: one account per person, member of several organisations with a role in each, and an organisation switcher | Built in a separate thread: identity#48, control#22, work#79 (ADR-0010). [O] |
+| 11:44-11:57 | Work sign-in refused (401): the owner's Munaxa Group account had no Work role and no Work membership. `role-assign` refuses privileged roles, so the C-8G window was opened, identity-bootstrap ran `bootstrap-account.mjs --organisation munaxa-group --role work-testing-org-admin`, and the window was closed. Then work-migrate ran `bootstrap-tenant.mjs --tenant-id <work demo tenant>` (dry run, then real) | Both exit 0; window back to `closed`. Owner signed in to Work. [V] |
+| 12:03 | Work pages answered 402 `CONTROL_PLANE_NO_SUBSCRIPTION`: Control had no Work subscription for that tenant | Owner steps in Control: Customers, Link a product tenant, a Work plan (features `payroll compensation recruitment performance learning career relations assets`, limit `employees=unlimited`), Start subscription. [O] |
+| 12:18 | Owner had typed wrong plan features | Plan versions are frozen: draft a new version, publish it, retire the old one, move the subscription with Change plan. Owner asked for a feature picker; built as control#23 in another thread. [O] |
+| 12:33 | Owner card: "Yes, roll it in today" | Re-pin of Identity (b770a4e), Control (3fe205f, includes #22 and #23) and Work (346ca8b) prepared as platform#251. [O] |
+| ~13:05 | `aws-session.yml` down (run 46423436499) | Success. [V] |
+| 13:41 | platform#251 merged `33a2fa2` (one Lint/Test re-run: an unrelated timing test, `performance.test.ts`, missed its 0.1 s bound by 3 ms) | [V] |
+| 13:42-14:02 | Apply dispatched on main (run 46431133774); owner approved plan and apply | Plan matched the declaration exactly: 0 add, 0 change, 12 replace, 0 destroy. Apply succeeded 14:02. [V] |
+| 14:03 | Check after apply (connector) | Cluster `munaxa-nonprod`: 0 services, 0 running tasks. Testing stays down. [V] |
+
+After the next start, before testing: run identity-migrate, control-migrate and work-migrate (new
+Identity migration `20261202090000`), invite the owner as staff in `munaxa-test-school` (the join now
+works for an address that is already in Munaxa Group), then sign in to Control, Docs, Work and School
+with the one account.
