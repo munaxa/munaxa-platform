@@ -60,6 +60,8 @@ module "work_portal" {
     PORT                 = tostring(each.value.port)
     WORK_API_URL         = "http://work-api.${aws_service_discovery_private_dns_namespace.main.name}:3000"
     PLATFORM_SIGN_IN_URL = "${local.https.work}/api/auth/login"
+    # Every redirect the portal builds starts here, not from Host or the protocol (review L5).
+    WORK_PUBLIC_ORIGIN = local.https.work
   }
 
   create_service    = local.running

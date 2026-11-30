@@ -189,6 +189,18 @@ variable "images" {
     error_message = "Every image is <account>.dkr.ecr.eu-central-1.amazonaws.com/munaxa-<product>/<name>@sha256:<64 hex>."
   }
 
+  # Work refuses its sensitive permissions (pay, payroll, documents, personal details, member
+  # administration, ...) to a session without a second factor whenever NODE_ENV=production, which
+  # every Work task here runs. Only a hardened Identity with an MFA policy ever issues mfa: true, so
+  # a Work API without one would refuse those features to everybody (Work security review M-6).
+  # Enforced for prod, the environment that must never ship that way; nonprod sets it in its tfvars.
+  validation {
+    condition = var.environment != "prod" || var.images.work_api == "" || (
+      var.identity_security_config != null && try(var.identity_security_config.mfa_policy, "off") != "off"
+    )
+    error_message = "A production Work API needs Identity MFA: identity_security_config.mfa_policy = privileged (listing the Work roles) or all."
+  }
+
   # The migration task runs the migration image, never the API's (which has no OpenSSL 3 schema
   # engine and would fail every run). DC-01.
   validation {
@@ -513,6 +525,34 @@ variable "identity_oidc_clients" {
   validation {
     condition     = length(var.identity_oidc_clients) == 0 || var.identity_security_config != null
     error_message = "identity_oidc_clients needs identity_security_config: only a hardened Identity image is an OIDC provider."
+  }
+}
+
+variable "identity_oidc_invite_clients" {
+  description = "Clients of identity_oidc_clients that may invite people into their own organisation (POST /api/auth/oidc/accounts, munaxa-identity#38-#40): IDENTITY_OIDC_ACCOUNT_INVITES=enabled and IDENTITY_OIDC_INVITE_CLIENTS. One Identity organisation per customer: an inviting client must be the only client of its organisation (Identity refuses to start otherwise). The invitation is an email, so it needs identity_email_config. Empty leaves invitations off."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(distinct(var.identity_oidc_invite_clients)) == length(var.identity_oidc_invite_clients)
+    error_message = "identity_oidc_invite_clients lists a client twice."
+  }
+
+  # Identity refuses each of these at boot; refusing them here keeps a plan from shipping them.
+  validation {
+    condition     = alltrue([for id in var.identity_oidc_invite_clients : contains([for c in var.identity_oidc_clients : c.client_id], id)])
+    error_message = "identity_oidc_invite_clients names a client that is not in identity_oidc_clients."
+  }
+
+  validation {
+    condition = alltrue([for c in var.identity_oidc_clients : !contains(var.identity_oidc_invite_clients, c.client_id) ||
+    length([for o in var.identity_oidc_clients : o if lower(o.organisation) == lower(c.organisation)]) == 1])
+    error_message = "An inviting client must be the only client of its Identity organisation: give that customer its own organisation."
+  }
+
+  validation {
+    condition     = length(var.identity_oidc_invite_clients) == 0 || var.identity_email_config != null
+    error_message = "identity_oidc_invite_clients needs identity_email_config: an invitation is an email."
   }
 }
 

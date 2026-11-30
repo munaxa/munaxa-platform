@@ -127,12 +127,15 @@ locals {
 # public client list in Identity's `id|organisation|uri uri;...` form. The secrets are their own
 # secret, <env>/identity-oidc-clients (data.tf). Empty adds nothing, so the environment is unchanged.
 locals {
-  identity_oidc_environment = length(var.identity_oidc_clients) == 0 ? {} : {
+  identity_oidc_environment = length(var.identity_oidc_clients) == 0 ? {} : merge({
     IDENTITY_OIDC_PROVIDER = "enabled"
     IDENTITY_OIDC_CLIENTS = join(";", [
       for c in var.identity_oidc_clients : "${c.client_id}|${c.organisation}|${join(" ", c.redirect_uris)}"
     ])
-  }
+    }, length(var.identity_oidc_invite_clients) == 0 ? {} : {
+    IDENTITY_OIDC_ACCOUNT_INVITES = "enabled"
+    IDENTITY_OIDC_INVITE_CLIENTS  = join(",", var.identity_oidc_invite_clients)
+  })
 }
 
 module "identity" {
@@ -173,7 +176,7 @@ module "identity" {
     # The ALB is the one proxy in front of Identity; without it every client shares the ALB's
     # address and so one per-IP login limiter (identity#2).
     TRUST_PROXY_HOPS = "1"
-  }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment)
+  }, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment, local.identity_work_grant_environment)
   secret_arn = aws_secretsmanager_secret.service["identity"].arn
   # local.identity_secret_keys (data.tf): MFA_ENCRYPTION_KEYS joins only with identity_security_config.
   secret_keys       = local.secret_keys["identity"]
@@ -604,7 +607,8 @@ module "work_api" {
   memory = 512
   port   = 3000
 
-  environment = {
+  # The grant rollout flags (work-grant-transport.tf) only when work_grant_transport is set.
+  environment = merge({
     NODE_ENV = "production"
     # Must equal Identity's IDENTITY_BASE_URL character for character; nothing checks it at boot.
     PLATFORM_AUTH_ISSUER      = local.https.identity
@@ -616,7 +620,7 @@ module "work_api" {
     CONTROL_PLANE_URL = local.https.control_api
     # Work serves its OpenAPI document unless told not to (packages/config defaults it on).
     OPENAPI_ENABLED = "false"
-  }
+  }, local.work_grant_environment)
   secret_arn = aws_secretsmanager_secret.service["work-api"].arn
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["work-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "work-api"))]

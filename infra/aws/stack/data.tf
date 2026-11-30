@@ -155,11 +155,13 @@ resource "aws_db_instance" "main" {
 # |                          | + IDENTITY_SSO_MICROSOFT_CLIENT_SECRET, IDENTITY_SSO_GOOGLE_CLIENT_  |
 # |                          |   SECRET (each only for a provider in identity_sso_config)          |
 # |                          | + IDENTITY_EMAIL_RESEND_API_KEY (only with identity_email_config)   |
+# |                          | + IDENTITY_PRODUCT_CREDENTIAL_WORK (identity_organisation_api)      |
 # | <env>/identity-oidc-     | IDENTITY_OIDC_CLIENT_SECRETS (only with identity_oidc_clients): its  |
 # |   clients                | own secret, so adding a relying party never rewrites the identity   |
 # |                          | bundle (whose values nobody may read back to copy them)             |
 # | <env>/control-api        | DATABASE_URL                                                        |
 # | <env>/work-api           | DATABASE_URL, PII_MATCH_SECRET, CONTROL_PLANE_TOKEN                 |
+# |                          | + IDENTITY_PRODUCT_CREDENTIAL (identity_organisation_api = enabled) |
 # | <env>/school-api         | DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET,                |
 # |                          | CONTROL_PLANE_TOKEN, RESEND_API_KEY                                 |
 # |                          | + IDENTITY_SIGN_IN_CLIENT_SECRETS (only with school_identity_sign_in)|
@@ -183,6 +185,8 @@ locals {
     try(var.identity_sso_config.google_client_id, "") == "" ? [] : ["IDENTITY_SSO_GOOGLE_CLIENT_SECRET"],
     # Password-reset email through Resend (identity_email_config, identity-email.tf).
     local.identity_email_secret_keys,
+    # Work's product credential for the organisation role API (work-grant-transport.tf).
+    local.identity_product_credential_keys,
   )
 
   secret_keys = merge(local.docs_enabled ? {
@@ -200,7 +204,7 @@ locals {
     control-migrate  = ["DATABASE_MIGRATION_URL"]
     work-migrate     = ["DATABASE_MIGRATION_URL"]
     school-migrate   = ["DATABASE_MIGRATION_URL"]
-    work-api         = ["DATABASE_URL", "PII_MATCH_SECRET", "CONTROL_PLANE_TOKEN"]
+    work-api         = concat(["DATABASE_URL", "PII_MATCH_SECRET", "CONTROL_PLANE_TOKEN"], local.work_product_credential_keys)
     school-api = concat(
       ["DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "CONTROL_PLANE_TOKEN", "RESEND_API_KEY"],
       # Sign in with Munaxa Identity (school_identity_sign_in): `client-id=<secret>,...`.

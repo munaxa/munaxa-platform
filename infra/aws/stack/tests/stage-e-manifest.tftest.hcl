@@ -202,10 +202,12 @@ run "stage_e_task_definitions_match_the_manifest" {
     }
     identity_oidc_clients = [{
       client_id     = "school-munaxa-demo"
-      organisation  = "munaxa-group"
+      organisation  = "munaxa-test-school"
       redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
     }]
-    school_provision = { slug = "munaxa-demo", name = "Munaxa Demo School" }
+    identity_oidc_invite_clients = ["school-munaxa-demo"]
+    school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-test-school" }]
+    school_provision             = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }
     # Company sign-in (envs/nonprod.tfvars, 29 Nov 2026): the public client ids, from the manifest.
     identity_sso_config = {
       microsoft_client_id = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_SSO_MICROSOFT_CLIENT_ID
@@ -218,8 +220,15 @@ run "stage_e_task_definitions_match_the_manifest" {
     identity_security_config = {
       mfa_primary_kid      = "mfa-nonprod-2026-11"
       mfa_policy           = "privileged"
-      mfa_privileged_roles = ["control-operator-admin", "control-operator-viewer"]
+      mfa_privileged_roles = split(",", jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.MFA_PRIVILEGED_ROLES)
     }
+    # Work grants by introspection (envs/nonprod.tfvars, work-grant-transport.tf): from the manifest.
+    work_grant_transport = {
+      identity_token_product_grants = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_TOKEN_PRODUCT_GRANTS
+      work_token_grants             = "accept"
+      work_token_grants_until       = "2027-01-31"
+    }
+    identity_organisation_api = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_ORGANISATION_API
     identity_probe_source = {
       commit = "0123456789abcdef0123456789abcdef01234567"
       sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
