@@ -41,7 +41,12 @@ locals {
   session_cleanup_sm_arn  = "arn:aws:states:${var.region}:${var.account_id}:stateMachine:${local.session_cleanup_name}"
 
   # Exactly the services backstop.tf scales in (and the ten modules/service names).
-  session_cleanup_services = ["identity", "control-api", "control-portal", "work-api", "work-admin", "school-api", "school-admin", "docs-api", "docs-web", "docs-scanner"]
+  # The Work portals are added only once their images are set (work-portals.tf), so a stack without
+  # them keeps the same state machine definition.
+  session_cleanup_services = concat(
+    ["identity", "control-api", "control-portal", "work-api", "work-admin", "school-api", "school-admin", "docs-api", "docs-web", "docs-scanner"],
+    sort(keys(local.work_portals_defined)),
+  )
 
   session_cleanup_definition = templatefile("${path.module}/session-cleanup/definition.asl.json", {
     cluster          = local.prefix
