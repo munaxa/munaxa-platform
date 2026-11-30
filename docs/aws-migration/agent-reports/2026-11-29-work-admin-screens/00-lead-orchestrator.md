@@ -1,6 +1,6 @@
 # Work admin screens: the new-customer walkthrough findings, fixed (29-30 Nov 2026)
 
-**Status: fixed in the repository. munaxa-work#70 merged as `fe536bb`, all five CI checks green. Nothing is deployed. AWS, Testing, DNS and secrets are untouched.**
+**Status: fixed in the repository. munaxa-work#70 merged as `fe536bb`, and the Roles screen (munaxa-work#72) merged as `85164a0`, each with all five CI checks green. Nothing is deployed. AWS, Testing, DNS and secrets are untouched.**
 
 Source: the walkthrough report in [`2026-11-29-work-new-customer-walkthrough/`](../2026-11-29-work-new-customer-walkthrough/) (munaxa-platform#230). This thread covered the admin part:
 
@@ -80,7 +80,7 @@ Screenshots: [`screenshots/`](screenshots/).
 ## 4. Open items
 
 - **[O] Platform fix:** add `'use client'` to `Checkbox` and `Switch` in `@munaxa/platform`, then remove the admin's wrapper.
-- **Follow-up PR:** the Roles screen and "add employee login" (C-1), once munaxa-work#67 from the lead thread merges.
+- **Follow-up PR:** "add employee login" (C-1), once the lead thread sends its API contract. The Roles screen is done (section 5).
 - **[O] Jordan payroll statutory profile:** HR has no way to record each employee's residency, exemption certificate or SSC category, so payroll applies the default profile to everyone. Nothing stores the profile today. The payroll thread has proposed `GET`/`PUT /payroll/employments/{id}/statutory-profile/jo`. Building it needs a table and a migration, so it waits for the owner's yes. The admin form follows once the route exists.
 - **Day length:** the admin shows leave in 8-hour days. Leave counts a day as the contracted weekly hours divided by the working days. These agree at the 40-hour default over five days. A job contracted at 45 hours shows "1 day 1 hour" per day. Fix: have the admin show the day count Leave returns.
 - **Request page:**
@@ -89,3 +89,16 @@ Screenshots: [`screenshots/`](screenshots/).
   - In the walk, the Audit "By" column showed `user:<id>` because the test user had no business profile or job. A real admin with a linked job shows their name.
 - **Session cookie size:** a token carrying all 285 Work permissions is about 12 KB, over the browser's 4 KB cookie limit. The walk used an 81-permission HR set. Identity should keep role tokens small, for example by sending roles rather than permissions.
 - **[U] Not checked on Testing:** nothing was deployed. These screens reach Testing only through the normal image publish once #70 is on main.
+
+## 5. Addendum, 30 Nov: Roles and access screen (munaxa-work#72)
+
+**[V]** munaxa-work#72 merged as `85164a0`, built on main after munaxa-work#67 (`deb517b`). All five CI checks were green. It changes only the admin app: no API, database or auth files.
+
+- **Roles and access** (`/access`) lists the company's members. Each row shows the name and job title from the member's business profile, their status and their join date, 25 to a page. The menu item appears only for `identity.membership.manage`.
+- **One member** (`/access/{membershipId}`) shows the Munaxa Work roles Identity offers, each with **Give role** or **Take away**. Identity judges each change on its own. A role that needs two-step verification says so, and a held role shows the date it was given.
+- **Not set up yet:** when the API answers `503 work.role_administration_unavailable`, the page says "Role changes are not available yet" and that nothing is wrong with the person's account. It does not show an error.
+- **Refusals in plain words, in English and Arabic:** self-assignment, segregation of duties, last administrator, member not active, account disabled, too many roles and role administration forbidden. A recent sign-in required (`work.reauthentication_required`) shows a link to sign in again, as `work.mfa_required` does.
+- **Checks:**
+  - **[V]** Admin tests passed 851 of 851, including 13 new route tests. Typecheck, lint and `pnpm standards` were clean.
+  - **[U]** Not tried against a live Identity organisation API. Testing needs `IDENTITY_PRODUCT_CREDENTIAL` and Identity's organisation API turned on, which are owner steps from #67.
+
