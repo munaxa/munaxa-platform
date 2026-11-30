@@ -356,9 +356,12 @@ operator host included (DNS only, so the ALB sees the operator's address; OPERAT
    password first and deletes it after Identity's steps 1 to 3, which override only the command;
    before deleting it, run the task once more per Work organisation with the command
    `node scripts/seed-work-roles.mjs --organisation <slug>` (the task injects that secret on every
-   run), or Work members get 403; give each Work user a `work:*` role with
+   run), or Work members get 403 (the `work-staging-*` roles are seeded only with
+   `--staging-roles --environment staging`, never in a customer organisation); give each Work user a `work:*` role with
    `node scripts/bootstrap-account.mjs --role <role>` (seeding defines roles, it assigns none);
-   then restart `identity`, which caches role definitions); Work's first tenant through E-1 as
+   then restart `identity`, which caches role definitions; Work's role administration screen
+   answers `work.role_administration_unavailable` until the owner creates Work's product
+   credential, see the steps at the top of `stack/work-grant-transport.tf`); Work's first tenant through E-1 as
    above, and the tenant id it prints linked in Control as the customer's `tenantRef` with a
    subscription;
    then Docs: `docs-db-admin` (db-admin's network; its cluster
