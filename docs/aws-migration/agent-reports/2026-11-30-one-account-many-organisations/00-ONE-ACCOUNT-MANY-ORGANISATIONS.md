@@ -58,6 +58,6 @@ encoded the one-organisation rule were updated, 12 added). CI green on all three
 2. **Acceptance on Testing:** in munaxa-test-school, invite admin.tamer@munaxa.com as staff; open
    the email and click **Join**; sign in at Docs, Work, School and Control with the same password,
    choosing the organisation when asked.
-3. **Owner decision pending:** whether a customer's school should share the Munaxa organisation of
-   its Docs/Work, or keep its own (recommended, and what happens today; one email still works in
-   both).
+3. **Owner decision (30 Nov, 12:33 UTC):** each school keeps its own Munaxa organisation, separate
+   from the customer's Docs/Work organisation. Staff use one email in both and pick the organisation
+   at sign-in. Identity keeps refusing the School app an organisation another app serves.
