@@ -46,6 +46,12 @@ locals {
     # 2026-11-29-identity-self-service-password-reset); the ab390ae api above is no longer pinned.
     "sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f" = "munaxa-identity/api testing-c75c3f3: D-SSL Testing-only"
     "sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196" = "munaxa-identity/migrate testing-101ef90: D-SSL Testing-only"
+    # Published 29 Nov 2026 by publish-images-testing.yml (run 46313846095, identity#41 merge, after
+    # #38-#40 and #42: invitations, organisation-only bootstrap, two-step step-up, organisations as
+    # data), pinned by the test-school switch (report 2026-11-29-school-walkthrough-fixes); the
+    # c75c3f3 api and 101ef90 migrate above are no longer pinned.
+    "sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1" = "munaxa-identity/api testing-4ba5568: D-SSL Testing-only"
+    "sha256:301bda7a790683b157017af165f66de516cddb0446cd0afa6ce74b6dec34e951" = "munaxa-identity/migrate testing-4ba5568: D-SSL Testing-only"
     "sha256:6c79f98ede5159aabae316ad2f29c5e85b99e6bc011265a16da4d75fb44f88f0" = "munaxa-control/api 744765d (run 45167349640): D-SSL Testing-only"
     "sha256:0ae0db81a6c1eb07068f8bb330379664f15ec3d4cbcadc519cf968082da723a9" = "munaxa-control/migrate 744765d (run 45167349640): D-SSL Testing-only"
     "sha256:752fea31c1f0ac6dbcdffc0d5d1bfcd0348eb84e5f7008aad77f645275f64ca6" = "munaxa-control/portal 744765d (run 45167349640): D-SSL Testing-only"
@@ -90,6 +96,13 @@ locals {
     "sha256:a6541698a5f58777c8f91464a1bca47be22669e0d2591845d6b3175693c94d03" = "munaxa-school/api testing-c51dd62: D-SSL Testing-only"
     "sha256:b0ed1eff0fd914c04f1d2d5532599d0d9641305d39cab85f4fb49e0f9ef3dbe3" = "munaxa-school/admin testing-c51dd62-nonprod: D-SSL Testing-only"
     "sha256:7aa8a73e581dccefacef01875bf4b85aafd3acb21738c3a59e7ba601d1c2e14a" = "munaxa-school/migrate testing-c51dd62: D-SSL Testing-only"
+    # Published 29 Nov 2026 by munaxa-school publish-images-testing.yml (run 46322203782, school#40 merge,
+    # after #36-#38 and #41: app access, staff invitations, provisioning invite and reconnect, one-step
+    # onboarding, walkthrough fixes), pinned by the test-school switch (report
+    # 2026-11-29-school-walkthrough-fixes); the c51dd62 School trio above is no longer pinned.
+    "sha256:39caff7ef9215d827c55b336df368f1736b9727fd18bc38e651e638de94ec597" = "munaxa-school/api testing-5f90e49: D-SSL Testing-only"
+    "sha256:3d6705e0333d9d66afa18ca60bb6e4c63c6da9f270c9bfceced4cc6ee18e856d" = "munaxa-school/admin testing-5f90e49-nonprod: D-SSL Testing-only"
+    "sha256:bdb7958a920a30c5e4b84879988a3ccfd1dabef819585f077fa8c08d24014597" = "munaxa-school/migrate testing-5f90e49: D-SSL Testing-only"
   }
 }
 

@@ -1870,6 +1870,69 @@ run "oidc_provider_refuses_a_duplicate_or_malformed_client" {
   expect_failures = [var.identity_oidc_clients]
 }
 
+# --- Invitations into a customer's own organisation (identity_oidc_invite_clients; identity#38-#40)
+
+run "identity_oidc_invites_off_by_default" {
+  command = plan
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients    = [{ client_id = "school-acme", organisation = "acme", redirect_uris = ["https://school.test.munaxa.com/cb"] }]
+  }
+  assert {
+    condition     = !contains(keys(local.identity_oidc_environment), "IDENTITY_OIDC_ACCOUNT_INVITES") && !contains(keys(local.identity_oidc_environment), "IDENTITY_OIDC_INVITE_CLIENTS")
+    error_message = "Without identity_oidc_invite_clients, invitations stay off."
+  }
+}
+
+run "identity_oidc_invites_on_for_a_customer_organisation" {
+  command = plan
+  variables {
+    identity_security_config     = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_email_config        = { from_address = "no-reply@mail.munaxa.com" }
+    identity_oidc_clients        = [{ client_id = "school-acme", organisation = "acme", redirect_uris = ["https://school.test.munaxa.com/cb"] }]
+    identity_oidc_invite_clients = ["school-acme"]
+  }
+  assert {
+    condition     = local.identity_oidc_environment["IDENTITY_OIDC_ACCOUNT_INVITES"] == "enabled" && local.identity_oidc_environment["IDENTITY_OIDC_INVITE_CLIENTS"] == "school-acme"
+    error_message = "A named client may invite: the switch and the list reach Identity."
+  }
+}
+
+run "identity_oidc_invites_refuse_a_shared_organisation" {
+  command = plan
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_email_config    = { from_address = "no-reply@mail.munaxa.com" }
+    identity_oidc_clients = [
+      { client_id = "school-acme", organisation = "Acme", redirect_uris = ["https://school.test.munaxa.com/cb"] },
+      { client_id = "docs-acme", organisation = "acme", redirect_uris = ["https://docs.test.munaxa.com/cb"] },
+    ]
+    identity_oidc_invite_clients = ["school-acme"]
+  }
+  expect_failures = [var.identity_oidc_invite_clients]
+}
+
+run "identity_oidc_invites_refuse_an_unknown_client" {
+  command = plan
+  variables {
+    identity_security_config     = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_email_config        = { from_address = "no-reply@mail.munaxa.com" }
+    identity_oidc_clients        = [{ client_id = "school-acme", organisation = "acme", redirect_uris = ["https://school.test.munaxa.com/cb"] }]
+    identity_oidc_invite_clients = ["school-other"]
+  }
+  expect_failures = [var.identity_oidc_invite_clients]
+}
+
+run "identity_oidc_invites_need_email" {
+  command = plan
+  variables {
+    identity_security_config     = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients        = [{ client_id = "school-acme", organisation = "acme", redirect_uris = ["https://school.test.munaxa.com/cb"] }]
+    identity_oidc_invite_clients = ["school-acme"]
+  }
+  expect_failures = [var.identity_oidc_invite_clients]
+}
+
 # --- School signs in through Identity (school_identity_sign_in; munaxa-school#32) ----------------
 
 run "school_identity_sign_in_off_by_default" {
@@ -2011,6 +2074,85 @@ run "school_provision_task" {
       "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-provision/munaxa-demo-??????",
     ]
     error_message = "Its execution role reads only those two secrets."
+  }
+}
+
+run "school_provision_invites_and_reconnects_through_identity" {
+  command = plan
+
+  override_resource {
+    target          = aws_secretsmanager_secret.service["school-api"]
+    override_during = plan
+    values          = { arn = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-api-AbCdEf" }
+  }
+  override_resource {
+    target          = aws_kms_key.data
+    override_during = plan
+    values          = { arn = "arn:aws:kms:eu-central-1:229251310592:key/00000000-0000-4000-8000-00000000000d" }
+  }
+  override_resource {
+    target          = aws_cloudwatch_log_group.ops
+    override_during = plan
+    values          = { arn = "arn:aws:logs:eu-central-1:229251310592:log-group:/munaxa/nonprod/ops" }
+  }
+
+  variables {
+    secret_version_ids       = { school-api = "00000000-0000-4000-8000-000000000005" }
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients = [
+      { client_id = "school-munaxa-demo", organisation = "munaxa-test-school", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
+    ]
+    school_identity_sign_in = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-test-school" }]
+    school_provision        = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+
+  assert {
+    condition = {
+      for e in jsondecode(aws_ecs_task_definition.school_provision[0].container_definitions)[0].environment : e.name => e.value
+      } == {
+      NODE_ENV                 = "production"
+      SCHOOL_SLUG              = "munaxa-demo"
+      SCHOOL_NAME              = "Munaxa Demo School"
+      APPLY                    = "yes"
+      IDENTITY_SIGN_IN         = "enabled"
+      IDENTITY_ISSUER          = "https://${var.hosts.identity}"
+      IDENTITY_SIGN_IN_CLIENTS = "munaxa-demo|school-munaxa-demo|munaxa-test-school"
+      IDENTITY_PUBLIC_KEYS     = var.identity_public_keys
+      INVITE_ADMIN             = "yes"
+      ADMIN_RECONNECT          = "yes"
+    }
+    error_message = "It gets School's own Identity settings (the API's values) and the two switches."
+  }
+  assert {
+    condition = {
+      for s in jsondecode(aws_ecs_task_definition.school_provision[0].container_definitions)[0].secrets : s.name => s.valueFrom
+      } == {
+      DATABASE_URL                    = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-api-AbCdEf:DATABASE_URL::00000000-0000-4000-8000-000000000005"
+      ADMIN_EMAIL                     = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-provision/munaxa-demo:ADMIN_EMAIL::"
+      IDENTITY_SIGN_IN_CLIENT_SECRETS = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-api-AbCdEf:IDENTITY_SIGN_IN_CLIENT_SECRETS::00000000-0000-4000-8000-000000000005"
+    }
+    error_message = "The school's client secret comes from the same pinned school-api version the API runs."
+  }
+  assert {
+    condition = [for s in jsondecode(aws_iam_role_policy.school_provision_execution[0].policy).Statement : s.Resource if s.Sid == "ReadAppUrlAndOneRunSecret"][0] == [
+      "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-api-AbCdEf",
+      "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/school-provision/munaxa-demo-??????",
+    ]
+    error_message = "Its execution role still reads only those two secrets."
+  }
+}
+
+run "school_provision_switches_need_munaxa_sign_in" {
+  command = plan
+  variables {
+    school_provision = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }
+  }
+  assert {
+    condition     = local.school_provision_munaxa == false
+    error_message = "A school that does not sign in with Munaxa here is neither invited nor reconnected."
   }
 }
 
