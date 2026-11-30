@@ -7,7 +7,7 @@ Built in two munaxa-work pull requests:
 | PR | Steps | State |
 | --- | --- | --- |
 | munaxa-work#81 | 1 shell (burgundy menu, new groups, company card with organisation switch), 2 admin home (today figures, decisions waiting, quick actions) | merged 5b97f56 |
-| munaxa-work#82 | 3 Attendance, 4 employee profile, 5 every admin screen, 6 employee and team portals | see the PR |
+| munaxa-work#82 | 3 Attendance, 4 employee profile, 5 every admin screen, 6 employee and team portals | merged be528e1 |
 
 Nothing was deployed. Testing images publish on merge as usual (owner-approved 25 Nov); moving Testing to them needs the owner's yes.
 
