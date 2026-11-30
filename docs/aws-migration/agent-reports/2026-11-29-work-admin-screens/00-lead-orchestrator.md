@@ -81,6 +81,7 @@ Screenshots: [`screenshots/`](screenshots/).
 
 - **[O] Platform fix:** add `'use client'` to `Checkbox` and `Switch` in `@munaxa/platform`, then remove the admin's wrapper.
 - **Follow-up PR:** the Roles screen and "add employee login" (C-1), once munaxa-work#67 from the lead thread merges.
+- **[O] Jordan payroll statutory profile:** HR has no way to record each employee's residency, exemption certificate or SSC category, so payroll applies the default profile to everyone. Nothing stores the profile today. The payroll thread has proposed `GET`/`PUT /payroll/employments/{id}/statutory-profile/jo`. Building it needs a table and a migration, so it waits for the owner's yes. The admin form follows once the route exists.
 - **Day length:** the admin shows leave in 8-hour days. Leave counts a day as the contracted weekly hours divided by the working days. These agree at the 40-hour default over five days. A job contracted at 45 hours shows "1 day 1 hour" per day. Fix: have the admin show the day count Leave returns.
 - **Request page:**
   - It still shows the requester as `user:<id>`.
