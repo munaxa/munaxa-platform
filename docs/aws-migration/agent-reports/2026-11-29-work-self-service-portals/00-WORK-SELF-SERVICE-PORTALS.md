@@ -1,11 +1,14 @@
 # Work self-service portals, team-scoped leave and working-week leave (29 Nov 2026)
 
-**Result: built in the repository and nothing deployed.** This fixes walkthrough findings C-2 (employees and managers have nothing to use), H-4 (managers see and approve leave across the whole company) and M-1 (leave needs hidden setup steps). An independent security review found no Critical or High issues. I fixed its Medium findings and most of its Low ones. The portals can be added to the Testing stack (code only), but they only appear there once their images are set. No AWS, DNS, secret or Testing change was made.
+**Result: built in the repository and nothing deployed.** This fixes walkthrough findings C-2 (employees and managers have nothing to use), H-4 (managers see and approve leave across the whole company) and M-1 (leave needs hidden setup steps). An independent security review found no Critical or High issues. All of its findings that needed a change are now fixed, the last two (L5, L7) in a follow-up. The portals can be added to the Testing stack (code only), but they only appear there once their images are set. No AWS, DNS, secret or Testing change was made.
 
 | Repository | PR | What |
 |---|---|---|
 | munaxa-work | [#66](https://github.com/munaxa/munaxa-work/pull/66) | **Merged** as `2ac0fb4`. Portals, own and my-team leave routes, the M-1 working calendar, fixes from the security review, portal Dockerfiles |
-| munaxa-platform | [#235](https://github.com/munaxa/munaxa-platform/pull/235) | Portal services on the Work host, behind their image digests, plus this report |
+| munaxa-platform | [#235](https://github.com/munaxa/munaxa-platform/pull/235) | **Merged** as `f82624e`. Portal services on the Work host, behind their image digests, plus this report |
+| munaxa-work | [#69](https://github.com/munaxa/munaxa-work/pull/69), **merged** `5f7057d` | L5 and L7 closed, and the portal home page now gets the session refresh |
+| munaxa-platform | [#238](https://github.com/munaxa/munaxa-platform/pull/238) | `WORK_PUBLIC_ORIGIN` for the portals, and this update |
+| munaxa-work | [#71](https://github.com/munaxa/munaxa-work/pull/71) | My payslips in the employee portal, with the Jordan Social Security and income tax explanation |
 | munaxa-work | [#64](https://github.com/munaxa/munaxa-work/pull/64) (lead thread, merged `f390bfa`) | Declares `leave.read-team` and `leave.approve-team` and gives them to the manager persona |
 
 Source: the walkthrough report, [2026-11-29-work-new-customer-walkthrough](../2026-11-29-work-new-customer-walkthrough/).
@@ -59,11 +62,13 @@ The verdict was **no Critical and no High findings**.
 | L2 | An employee can submit or withdraw a request HR raised for them | Left as designed: it is their own leave. |
 | L3 | Self-approval compares users, not people (secondary employment) | Pre-existing in `decision.use-case.ts`. Not changed. |
 | L4 | Text from the address bar was shown in the failure banner | **Fixed.** Only known catalogue keys are shown. |
-| L5 | The refresh redirect uses the Host header and the request protocol | Open. The ALB terminates TLS, so this should be checked when the portals go to Testing. |
+| L5 | The refresh redirect uses the Host header and the request protocol | **Fixed (follow-up).** Every redirect is built from `WORK_PUBLIC_ORIGIN`, which `@work/config` accepts only as a bare http(s) origin, and the stack sets it to the Work host. Checked with `next start` and a forged `Host: evil.example`: the redirect went to the configured origin. Local runs without it keep the strictly checked Host. |
 | L6 | The calendar could stand in for an Attendance outage; the grant label was wrong | **Fixed.** An outage still refuses with `no_working_pattern`. The grant is now labelled `leave.count-working-days`. |
-| L7 | The tenant cookie is not `__Host-` | Open. The API still checks membership. |
+| L7 | The tenant cookie is not `__Host-` | **Fixed (follow-up).** It is now `__Host-munaxa_work_tenant`, set by the admin and read by both portals. A browser holding the old cookie chooses its organization again. The API still checks membership. |
 
 After Work #65 merged, both portals were rebased onto it and given the admin's response headers (Content-Security-Policy, frame denial, HSTS in production) on every path. Their Next config is now `next.config.mjs`, because the production image has no TypeScript compiler to load `next.config.ts`. Checked locally with `next start`: `/me` answers 200 with the headers.
+
+The L5 check also found a bug: under a base path the middleware's catch-all matcher did not match the portal home page, so a visitor whose session had lapsed saw the signed-out page there instead of being refreshed. The matcher now includes `/` as well.
 
 ## Testing stack (munaxa-platform #235, code only)
 
@@ -80,9 +85,34 @@ After Work #65 merged, both portals were rebased onto it and given the admin's r
   2. Add the portals to the Work CI image job and to the publish workflow. Their scan would need the Testing-only D-SSL exception widened, which I did not do. This can follow once OpenSSL 3.5.10 is published, or after a separate owner decision.
   3. Set the two digests in a Testing pin PR and get approval for that apply.
 
+## My payslips (munaxa-work #71)
+
+This was asked for after the Jordan payroll engine landed (munaxa-work #68).
+
+- **What the employee sees.** Their own finalized payslips appear at `/me`. Each payslip page shows the totals and every line.
+- **How statutory lines are explained.** Each one shows the Jordan pack's explanation in the reader's language, the wage subject to Social Security, and both rates.
+- **The employer's share** is labelled as paid by the employer, outside net pay.
+- **Access.** The routes are `GET /api/v1/me/payroll/payslips` and `.../payslips/:id`, behind `payroll.read-own`, which the Testing employee persona already holds.
+  - "Me" is resolved on the server.
+  - Someone else's payslip, or one not yet finalized, answers 404.
+- **An independent security review found no Critical, High or Medium issues.** Four Low points were fixed before merging:
+  - ownership is now checked before the payslip is assembled;
+  - the list re-checks ownership instead of trusting the store filter;
+  - the list no longer reads every line of every payslip;
+  - the employee view is narrower: no internal ids, digest or raw warning codes.
+  - The fifth point, rate rounding, needed no change: rates are whole basis points.
+
+## Owner steps before the portals run in Testing
+
+These need the owner, so they are not done here:
+
+1. **ECR repositories.** Add `munaxa-work/employee-portal` and `munaxa-work/manager-portal` to the bootstrap `image_repositories`, which also widens the Work publisher. This is a bootstrap change and an owner-approved apply.
+2. **D-SSL exception.** The portal images' scan would need the Testing-only D-SSL OpenSSL exception widened to them before they can join the Work CI image job and the publish workflow. I did not widen it. The alternative is to wait for OpenSSL 3.5.10.
+3. **Testing pin.** Set the two image digests in a Testing pin PR and approve that apply.
+
 ## Mobile screens
 
-**Not built.** The Flutter app needs a native sign-in through Identity (a PKCE client for a mobile app), and Identity does not have one. Screens without sign-in would be placeholders. Until then the installable employee portal works on phones.
+**Not built here.** The Flutter app needs a native sign-in through Identity (a PKCE client for a mobile app), and Identity does not have one yet. The lead thread is taking that client on as part of its Identity work. Until then the installable employee portal works on phones.
 
 ## Evidence
 
