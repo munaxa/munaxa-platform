@@ -2355,7 +2355,7 @@ run "native_sign_in_without_the_hardened_image_is_refused" {
   command = plan
   variables {
     identity_native_sign_in = "enabled"
-    identity_native_clients = [{ id = "work-mobile", redirect_uris = ["com.munaxa.work:/signed-in"] }]
+    identity_native_clients = [{ id = "work-mobile", redirect_uris = ["https://work.example.com/app/signed-in"] }]
   }
   expect_failures = [var.identity_native_sign_in]
 }
@@ -2373,6 +2373,16 @@ run "native_client_with_a_plain_http_redirect_is_refused" {
   command = plan
   variables {
     identity_native_clients = [{ id = "work-mobile", redirect_uris = ["http://work.example.com/cb"] }]
+  }
+  expect_failures = [var.identity_native_clients]
+}
+
+# Work security review 02, S2-9: any app on a device can register a private-use scheme, so a
+# production Identity takes claimed https links only, and the stack refuses a scheme up front.
+run "native_client_with_a_private_use_scheme_is_refused" {
+  command = plan
+  variables {
+    identity_native_clients = [{ id = "work-mobile", redirect_uris = ["com.munaxa.work:/signed-in"] }]
   }
   expect_failures = [var.identity_native_clients]
 }

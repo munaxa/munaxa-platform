@@ -26,7 +26,7 @@ variable "identity_native_sign_in" {
 }
 
 variable "identity_native_clients" {
-  description = "Native app clients (IDENTITY_NATIVE_CLIENTS): each a client id and its exact redirect URIs (https App Links, or a reverse-DNS private-use scheme). No secrets: a native app cannot keep one."
+  description = "Native app clients (IDENTITY_NATIVE_CLIENTS): each a client id and its exact redirect URIs: claimed https links (App Links / Universal Links) only, as Identity requires in production (security review 02, S2-9). No secrets: a native app cannot keep one."
   type = list(object({
     id            = string
     redirect_uris = list(string)
@@ -40,8 +40,8 @@ variable "identity_native_clients" {
 
   # Identity checks each URI again at start; here only what would break the variable's format.
   validation {
-    condition     = alltrue(flatten([for client in var.identity_native_clients : [for uri in client.redirect_uris : can(regex("^(https://|[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+:/)[^\\s#;|]+$", uri))]]))
-    error_message = "identity_native_clients: every redirect URI is https:// or a reverse-DNS scheme (com.munaxa.work:/path), with no spaces, '#', ';' or '|'."
+    condition     = alltrue(flatten([for client in var.identity_native_clients : [for uri in client.redirect_uris : can(regex("^https://[^\\s#;|]+$", uri))]]))
+    error_message = "identity_native_clients: every redirect URI is a claimed https:// link, with no spaces, '#', ';' or '|'. A private-use scheme (com.munaxa.work:/path) is refused: any app on the device can register one."
   }
 }
 
