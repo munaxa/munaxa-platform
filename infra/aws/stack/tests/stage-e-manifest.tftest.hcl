@@ -220,6 +220,13 @@ run "stage_e_task_definitions_match_the_manifest" {
       mfa_policy           = "privileged"
       mfa_privileged_roles = split(",", jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.MFA_PRIVILEGED_ROLES)
     }
+    # Work grants by introspection (envs/nonprod.tfvars, work-grant-transport.tf): from the manifest.
+    work_grant_transport = {
+      identity_token_product_grants = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_TOKEN_PRODUCT_GRANTS
+      work_token_grants             = "accept"
+      work_token_grants_until       = "2027-01-31"
+    }
+    identity_organisation_api = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_ORGANISATION_API
     identity_probe_source = {
       commit = "0123456789abcdef0123456789abcdef01234567"
       sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"

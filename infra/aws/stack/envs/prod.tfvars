@@ -41,3 +41,30 @@ desired_counts = {
 }
 
 images = {}
+
+# Identity MFA for production (Work security review M-6, H-1). Work refuses its sensitive
+# permissions to a session without a second factor in production, and Control requires operator
+# MFA, so production Identity asks the holders of these roles for one at sign-in. Code only: before
+# services_enabled = true the owner writes the key ring entry "mfa-prod-2026-12=<32 random bytes,
+# base64url>" as MFA_ENCRYPTION_KEYS into munaxa-prod/identity (the MFA custody procedure), and the
+# key never appears here. No staging or Testing role is listed: none is seeded in production.
+identity_security_config = {
+  mfa_primary_kid = "mfa-prod-2026-12"
+  mfa_policy      = "privileged"
+  mfa_privileged_roles = [
+    "control-operator-admin",
+    "control-operator-viewer",
+    "work-org-admin",
+    "work-hr-admin",
+    "work-hr-officer",
+    "work-payroll-admin",
+    "work-payroll-approver",
+  ]
+}
+
+# Production starts with both new images, so neither rollout flag is set (Identity omits Work grants
+# from the token, Work refuses token grants). The organisation role API stays disabled until the
+# owner has created Work's product credential in munaxa-prod/identity and munaxa-prod/work-api
+# (work-grant-transport.tf); Identity refuses to start in production with it enabled and no
+# credential.
+identity_organisation_api = "disabled"

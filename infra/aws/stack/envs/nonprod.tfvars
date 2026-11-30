@@ -119,17 +119,20 @@ images = {
 # that names an entry of it, and IDENTITY_PASSWORD_RESET=disabled (fixed by the stack). The kid is a
 # name, not key material: the operator writes the ring entry "mfa-nonprod-2026-11=<key>" into
 # munaxa-nonprod/identity (stage C, MFA custody procedure in the P-5 report), and the key never
-# appears here. mfa_policy stays "off" in Testing (runbook 2026-11-12-phase-c-d-preparation/03
-# P-4) until the privileged accounts' enrolment and recovery procedure exists (munaxa-identity
+# appears here. mfa_policy is "privileged" in Testing (it was "off" until the Work roles needed a
+# second factor; the privileged accounts' enrolment and recovery procedure is munaxa-identity
 # docs/production-readiness.md section 6).
 #
 # The Munaxa Work roles are listed too (Work H-5; munaxa-identity ADR-0009, munaxa-work ADR-0081):
-# Work refuses pay, payroll, identifiers, documents and member administration to a session without
-# a second factor, so Identity must ask the holders of the roles that reach them at sign-in. Setting
-# this list replaces Identity's own default, so it names every role that default names
-# (WORK_PRIVILEGED_ROLES in munaxa-identity packages/config/src/work-roles.ts), Testing personas
-# included. On the next apply, Testing's persona accounts must set up two-step verification at
-# their next sign-in.
+# Work refuses its sensitive permissions (pay, payroll, documents, relations, personal details,
+# leave records, offers, exports and imports, approval routing, organisation-wide performance, member
+# administration) to a session without a second factor, so Identity must ask the holders of the
+# roles that reach them at sign-in. Setting this list replaces Identity's own default, so it names
+# every role that default names (WORK_PRIVILEGED_ROLES in munaxa-identity
+# packages/config/src/work-roles.ts, which a test there derives from Work's own list), staging roles
+# and Testing personas included; scripts/aws/connector/test_task_guard.py keeps the two equal. On
+# the next apply, those Testing accounts must set up two-step verification at their next sign-in,
+# the Testing manager persona among them since the security review of 29 Nov 2026.
 identity_security_config = {
   mfa_primary_kid = "mfa-nonprod-2026-11"
   mfa_policy      = "privileged"
@@ -147,8 +150,24 @@ identity_security_config = {
     "work-testing-payroll-preparer",
     "work-testing-payroll-approver",
     "work-testing-recruiter",
+    "work-testing-manager",
+    "work-staging-operator",
+    "work-staging-recruiter",
   ]
 }
+
+# Work grants by introspection, while the images move (work-grant-transport.tf, security review
+# M-6): Identity keeps embedding Work grants and Work still accepts them when Identity answers none,
+# so either image can be deployed first. A follow-up sets identity_token_product_grants = "omit",
+# then work_token_grants = "refuse", once both new images run; Work refuses "accept" after the day
+# below. The organisation role API stays disabled until the owner has created Work's product
+# credential (owner steps at the top of work-grant-transport.tf).
+work_grant_transport = {
+  identity_token_product_grants = "embed"
+  work_token_grants             = "accept"
+  work_token_grants_until       = "2027-01-31"
+}
+identity_organisation_api = "disabled"
 
 # Company sign-in (munaxa-identity#32, ADR-0007; munaxa-identity docs/runbooks/sso.md; report
 # 2026-11-29-identity-microsoft-sign-in). On 29 Nov 2026 the owner registered Munaxa with Microsoft
