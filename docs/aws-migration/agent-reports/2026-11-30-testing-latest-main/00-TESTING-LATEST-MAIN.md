@@ -63,13 +63,19 @@ digests, statuses and exit codes only, never a secret value.
 | 10:16-10:30 | Final re-send | Delivered. Tamer opened the link and set his password. [O] |
 | 10:31 | Owner screenshot after setting the password | **Bug B-1** (below): the "sign in" link lands on `https://id.test.munaxa.com/`, which answers 404 "Cannot GET /". Workaround given: sign in from school.test.munaxa.com with school code `munaxa-demo` and "Sign in with Munaxa". [O] |
 
-### Bug found
+### Bugs found
 
 - **B-1 (Identity, low):** after an invited user sets a password, the page sends them to the bare
   Identity host. Identity has no page at `/`, so the user sees "Cannot GET /". Expected: back to the
   product that sent the invitation (here School), or a plain "Password set, return to your app" page.
   No data or security effect; it stops a new customer at the last step. Fix belongs in munaxa-identity
   (invitation completion redirect, or a root page). Not fixed in this session.
+- **B-2 (Identity, medium for usability):** at 11:03 Tamer's "Sign in with Munaxa" on School failed
+  with "Munaxa sign-in did not complete". Identity logged `oidc.authorize.organisation_mismatch` for
+  client `school-munaxa-demo` and returned `access_denied`: the browser still held his Identity session
+  from signing in to Control (Munaxa Group organisation). The check itself is correct (no cross-
+  organisation sign-in), but the person gets no way out. Expected: Identity offers "You are signed in
+  to another organisation, sign out and continue". Workaround: a private window. Not fixed here.
 
 ### Lessons for the next session
 
