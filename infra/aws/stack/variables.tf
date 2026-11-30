@@ -169,13 +169,16 @@ variable "images" {
     work_api         = optional(string, "")
     work_admin       = optional(string, "")
     work_migrate     = optional(string, "")
-    school_api       = optional(string, "")
-    school_admin     = optional(string, "")
-    school_migrate   = optional(string, "")
-    docs_api         = optional(string, "") # the existing munaxa-docs/* repositories (Docs bootstrap)
-    docs_web         = optional(string, "")
-    docs_antivirus   = optional(string, "")
-    docs_migrate     = optional(string, "") # the `migrate` target of munaxa-docs, same commit as docs_api (DC-01)
+    # The self-service portals (work-portals.tf): munaxa-work/employee-portal, munaxa-work/manager-portal.
+    work_employee_portal = optional(string, "")
+    work_manager_portal  = optional(string, "")
+    school_api           = optional(string, "")
+    school_admin         = optional(string, "")
+    school_migrate       = optional(string, "")
+    docs_api             = optional(string, "") # the existing munaxa-docs/* repositories (Docs bootstrap)
+    docs_web             = optional(string, "")
+    docs_antivirus       = optional(string, "")
+    docs_migrate         = optional(string, "") # the `migrate` target of munaxa-docs, same commit as docs_api (DC-01)
   })
   default = {}
 
