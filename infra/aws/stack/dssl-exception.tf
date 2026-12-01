@@ -131,6 +131,23 @@ locals {
     "sha256:ff8722364227afc8446f04dc96591cc02da652336d6db7b42d9ee94efccb59d3" = "munaxa-work/api testing-346ca8b (run 46421407027): D-SSL Testing-only"
     "sha256:c80ca3d422461ae97f7e53132c61ac858ecc75303a2fbc229183022c10182af0" = "munaxa-work/admin testing-346ca8b (run 46421407027): D-SSL Testing-only"
     "sha256:45480160eea07234c925056c1056e561fdb0cf210252775dc108e9f6665ac832" = "munaxa-work/migrate testing-346ca8b (run 46421407027): D-SSL Testing-only"
+    # Published from main after the D-SSL renewal to 8 Dec (report 2026-12-01-openssl-exception-renewal),
+    # pinned by the full re-pin of 1 Dec 2026. munaxa-docs/antivirus 12b6e07 passed the permanent gate
+    # and is not listed.
+    "sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b" = "munaxa-identity/api testing-5090b68 (run 46568986444): D-SSL Testing-only"
+    "sha256:427c9c7996a11e039c4acbf77ea6d273755496362eeed854740e15807dcaceb4" = "munaxa-identity/migrate testing-5090b68 (run 46568986444): D-SSL Testing-only"
+    "sha256:e1371aeba6c5a3c06fc8845a827bd699acc40af7a893daba70f31b14b0202fd0" = "munaxa-control/api testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
+    "sha256:ce0cbec22cdefc8d715bb68be3bb6b17da4c4fd7107371a00cc604c92ab1e05d" = "munaxa-control/migrate testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
+    "sha256:8f5b8d26169840773405ac02e7e45d4e9708d523b0c7e0d9b84d3b0aa3e89029" = "munaxa-control/portal testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
+    "sha256:5ca41c5687760564e2476fa2d78a88fd8b12d06859bc8e007d9bf02871661411" = "munaxa-docs/api testing-12b6e07 (run 46570276938): D-SSL Testing-only"
+    "sha256:1ef0a9ec86e53a9e01e6c0423289f32c51db3689929c4278eef77e04634f87ad" = "munaxa-docs/web testing-12b6e07 (run 46570276938): D-SSL Testing-only"
+    "sha256:0b224ce02da77fecc58639632b00ea788d72e9150a09d610f1c78ddbcfc59ba6" = "munaxa-docs/migrate testing-12b6e07 (run 46570276938): D-SSL Testing-only"
+    "sha256:88c78d11338044492b2801bf82e70747e61b41dc8ff086c02f217aa241b008b5" = "munaxa-work/api testing-ba47826 (run 46571287700): D-SSL Testing-only"
+    "sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635" = "munaxa-work/migrate testing-ba47826 (run 46571287700): D-SSL Testing-only"
+    "sha256:6f4bee3aa3b90cb8fafe78d10fe72e24e2a9f9a2dfe1c3f3806d331d61d06f09" = "munaxa-work/admin testing-ba47826 (run 46571287700): D-SSL Testing-only"
+    "sha256:529b43a168d84f26c59e25a1d29fa465e4cd898a0aefcbcda1cd2119a117d9a2" = "munaxa-school/api testing-46940f2 (run 46569731163): D-SSL Testing-only"
+    "sha256:a2e82f6e57ce7b68ee071849a8d4b67c16221fa76d117ba8b3725b8c87bfede4" = "munaxa-school/admin testing-46940f2-nonprod (run 46569731163): D-SSL Testing-only"
+    "sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3" = "munaxa-school/migrate testing-46940f2 (run 46569731163): D-SSL Testing-only"
   }
 }
 
