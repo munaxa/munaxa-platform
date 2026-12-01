@@ -161,6 +161,11 @@ locals {
     "sha256:75e858ddaaf8e12d1fea531e873d534b743e0b7626f9459e1798ed7cf2a371d8" = "munaxa-work/admin testing-e777115 (run 46648182781): D-SSL Testing-only"
     "sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921" = "munaxa-docs/api testing-4f7cb2e (run 46649624721): D-SSL Testing-only"
     "sha256:1cf57420d86e81cd81efdc6f7e2008b38bced22c35982d2960a7f3840c9221f3" = "munaxa-docs/web testing-4f7cb2e (run 46649624721): D-SSL Testing-only"
+    # Published 1 Dec 2026 by publish-images-testing.yml (run 46668576622, school#48 bus tracking), pinned
+    # by the bus tracking apply (report 2026-12-01-bus-tracking).
+    "sha256:6c36e786398970b605eaf3f2ecde152e5856f59a5a9f7b0090cf522f4468a15f" = "munaxa-school/api testing-87f4936 (run 46668576622): D-SSL Testing-only"
+    "sha256:bfd3cae55230a7d892c4c623f8d9f293a9a8f9c184e7929d8081701afffed492" = "munaxa-school/admin testing-87f4936-nonprod (run 46668576622): D-SSL Testing-only"
+    "sha256:fa6a7307b59ff0ed0d840b97fe954820b7a72f3dd554054282c624e2fad9ded1" = "munaxa-school/migrate testing-87f4936 (run 46668576622): D-SSL Testing-only"
   }
 }
 
