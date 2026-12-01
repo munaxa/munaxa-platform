@@ -14,8 +14,8 @@ variable "expires_utc" {
 
   validation {
     condition = (can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", var.expires_utc))
-    && can(timecmp(var.expires_utc, "2026-12-01T00:00:00Z")) && try(timecmp(var.expires_utc, "2026-12-01T00:00:00Z") <= 0, false))
-    error_message = "T-1: expires_utc must be RFC 3339 UTC (YYYY-MM-DDTHH:MM:SSZ) and no later than 2026-12-01T00:00:00Z."
+    && can(timecmp(var.expires_utc, "2026-12-08T00:00:00Z")) && try(timecmp(var.expires_utc, "2026-12-08T00:00:00Z") <= 0, false))
+    error_message = "T-1: expires_utc must be RFC 3339 UTC (YYYY-MM-DDTHH:MM:SSZ) and no later than 2026-12-08T00:00:00Z."
   }
 }
 

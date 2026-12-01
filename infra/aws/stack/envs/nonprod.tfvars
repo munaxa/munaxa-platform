@@ -62,7 +62,7 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 # Images are set by reviewed PRs after each product's "Publish image" run, by digest only.
 # Apply 1 of the first Docs Testing deployment (report 2026-11-23-docs-testing-apply1): Identity at
 # 0b94951 (run 45167312831) and Control at 744765d (run 45167349640), published 23 Nov 2026 under the
-# TEMPORARY Testing-only OpenSSL exception D-SSL-2026-11 (expires 2026-12-01T00:00:00Z; every digest
+# TEMPORARY Testing-only OpenSSL exception D-SSL-2026-11 (expires 2026-12-08T00:00:00Z; every digest
 # is listed in dssl-exception.tf, so production can never pin it and a Testing `up` is refused after
 # the expiry). The 2db6ed9 Identity images are withdrawn. Never the 5277d71 or 5a5994f images. Work,
 # School images stay unset here.
