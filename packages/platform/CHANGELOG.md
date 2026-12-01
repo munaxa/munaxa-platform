@@ -24,6 +24,8 @@ defined. Nothing else changed for Group, Work or Docs.
   The on-dark lockups and the (dark) share image wear `brand.color.light` `#669BA5` instead: abyssal
   teal is 1.6:1 on the dark card and the mark disappeared. `import-brand-artwork.py` does this for
   any product in its new `LIFT_ON_DARK` set (School only); the symbol and icons keep `#063F47`.
+- **School dark-scheme charts**: `--chart-1`/`--chart-2` lift to `#669ba5`/`#afc8cd` in `.dark` (new
+  `liftOnDark` theme option in the generator), so the brand-led series stays visible on the dark page.
 
 ### Added
 

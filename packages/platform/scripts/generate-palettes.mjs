@@ -49,6 +49,12 @@ const THEMES = [
     gradient: ['#063F47', '#408590'],
     semantic: { success: '#22C55E', warning: '#F59E0B', error: '#EF4444', info: '#0EA5E9' },
     description: 'Abyssal teal brand for the education platform.',
+    /*
+     * Abyssal teal is 1.6:1 on the dark page, so in the dark scheme the brand-led chart series
+     * lift to the dark fill and a light step instead of disappearing into the ground. The artwork
+     * makes the same exception (LIFT_ON_DARK in scripts/import-brand-artwork.py).
+     */
+    liftOnDark: true,
   },
   {
     id: 'work',
@@ -419,7 +425,7 @@ ${chartVars(charts)}
   --success-strong: ${strongDark.success};
   --warning-strong: ${strongDark.warning};
   --info-strong: ${strongDark.info};
-}
+${t.liftOnDark ? `  --chart-1: ${primaryDark};\n  --chart-2: ${p[200]};\n` : ''}}
 `;
   mkdirSync(`${OUT}/${t.id}`, { recursive: true });
   writeFileSync(`${OUT}/${t.id}/palette.css`, css);
