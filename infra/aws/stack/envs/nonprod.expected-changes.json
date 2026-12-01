@@ -1,6 +1,6 @@
 {
   "root": "stack-nonprod",
-  "intent": "WORK GRANTS BY INTROSPECTION, STEP 2 (1 Dec 2026; report 2026-12-01-work-demo-loader-two-step-sign-in; the apply needs the owner's approval click, while Testing is up). work_grant_transport.identity_token_product_grants embed -> omit: Identity stops putting Work grants in the access token; Work already reads them from Identity's introspection answer (work_token_grants stays accept). Also identity_default_organisation = munaxa-group (Testing only, one test company; report 2026-12-01-one-test-company). Only the Identity service environment changes. No image, secret version, IAM, service count or ALB change. = 1 task definition replaced (identity), no create, no destroy.",
+  "intent": "WORK GRANTS BY INTROSPECTION, STEP 2 (1 Dec 2026; report 2026-12-01-work-demo-loader-two-step-sign-in; the apply needs the owner's approval click, before the next Testing start). work_grant_transport.identity_token_product_grants embed -> omit: Identity stops putting Work grants in the access token; Work already reads them from Identity's introspection answer (work_token_grants stays accept). Also identity_default_organisation = munaxa-group (Testing only, one test company; report 2026-12-01-one-test-company). Only the Identity service environment changes. No image, secret version, IAM, service count or ALB change. = 1 task definition replaced (identity), no create, no destroy.",
   "changes": [
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
