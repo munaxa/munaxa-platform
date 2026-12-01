@@ -139,3 +139,66 @@ variable "testing_rds_restart_stop" {
     error_message = "testing_rds_restart_stop needs testing_session_cleanup: the restart stop's alarm uses the cleanup topic, and its boundary reads (rds:DescribeDBInstances, ecs:ListTasks) are the cleanup's."
   }
 }
+
+variable "maps_enabled" {
+  description = "Munaxa's own map (maps.tf): the private maps bucket, its CloudFront distribution, the certificate for maps_host and the refresh workflow's publisher role. Applied by root."
+  type        = bool
+  # Off: merging this changes no bootstrap plan. The owner passes -var maps_enabled=true in the
+  # reviewed root plan, then a follow-up PR makes it the default once applied.
+  default = false
+}
+
+variable "maps_host_enabled" {
+  description = "Serve the map on maps_host with its certificate. Only after the certificate is ISSUED (its validation record is in Cloudflare): CloudFront refuses a pending certificate."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.maps_host_enabled || var.maps_enabled
+    error_message = "maps_host_enabled needs maps_enabled."
+  }
+}
+
+variable "maps_host" {
+  description = "The map's public name, a CNAME in Cloudflare (DNS only) to the distribution. Shared by every environment."
+  type        = string
+  default     = "maps.munaxa.com"
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.maps_host))
+    error_message = "maps_host is a single host name."
+  }
+}
+
+variable "maps_allowed_origins" {
+  description = "The web origins whose pages may read the map (CORS). The phone apps draw natively and send no Origin."
+  type        = list(string)
+  default = [
+    "https://school.test.munaxa.com",
+    "https://school.munaxa.com",
+    "https://work.test.munaxa.com",
+    "https://work.munaxa.com",
+  ]
+
+  validation {
+    condition     = length(var.maps_allowed_origins) > 0 && alltrue([for o in var.maps_allowed_origins : can(regex("^https://[a-z0-9-]+(\\.[a-z0-9-]+)+$", o))])
+    error_message = "Each origin is https://<host>, with no wildcard, path or port."
+  }
+}
+
+variable "maps_publish_environment" {
+  description = "The munaxa-platform GitHub environment whose maps-refresh.yml job on main may assume the maps publisher."
+  type        = string
+  default     = "maps-publish"
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9._-]+$", var.maps_publish_environment))
+    error_message = "Use a single environment name, with no wildcard."
+  }
+}
+
+variable "maps_budget_limit_usd" {
+  description = "CloudFront's own monthly budget (maps.tf): alerts at 50 % actual and 100 % forecast. The map is expected to cost US$1 to 5 a month."
+  type        = number
+  default     = 10
+}
