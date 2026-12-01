@@ -220,22 +220,23 @@ identity_email_config = {
 # (operator-created, data.tf) and in the school-api bundle as IDENTITY_SIGN_IN_CLIENT_SECRETS,
 # written together inside AWS on 26 Nov 2026 (values never shown).
 #
-# One Identity organisation per customer (owner, 29 Nov 2026: Munaxa Group is the company that sells
-# the products): the Testing school plays a customer, so it has its own organisation,
-# munaxa-test-school (created empty, munaxa-identity#41), not munaxa-group. It may invite its staff
-# (munaxa-identity#38-#40, munaxa-school#36-#38; report 2026-11-29-school-c1-c2-fixes).
+# One Testing company for every app (owner, 1 Dec 2026: "make the test unified for all applications
+# like company Munaxa Test"; report 2026-12-01-one-test-company): the Testing school serves the same
+# Identity organisation as Docs and Work, munaxa-group, so one sign-in reaches Docs, Work and School
+# with no organisation switch. Before (29 Nov) it had its own organisation, munaxa-test-school, which
+# stays in Identity unused. It may invite its staff (munaxa-identity#38-#40, munaxa-school#36-#38).
 identity_oidc_clients = [{
   client_id     = "school-munaxa-demo"
-  organisation  = "munaxa-test-school"
+  organisation  = "munaxa-group"
   redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
 }]
 identity_oidc_invite_clients = ["school-munaxa-demo"]
-school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-test-school" }]
+school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
 
 # The Testing school and its first SchoolAdmin (ops.tf school-provision, munaxa-school#34). The
 # administrator's address is only in the one-run secret munaxa-nonprod/school-provision/munaxa-demo.
-# After the move to munaxa-test-school (29 Nov 2026): forget the administrator's munaxa-group
-# account and invite them into the school's organisation (munaxa-school#38).
+# After the move to munaxa-group (1 Dec 2026): forget the administrator's munaxa-test-school
+# account and invite them into munaxa-group (munaxa-school#38), so their next sign-in connects there.
 school_provision = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }
 
 # Work demo starter data (work-demo.tf): the run-only work-demo-account and work-demo-loader tasks.
