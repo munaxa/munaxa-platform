@@ -647,6 +647,11 @@ variable "school_app_sign_in" {
     condition     = length(var.school_app_sign_in.returns) == 0 || length(var.school_identity_sign_in) > 0
     error_message = "school_app_sign_in needs school_identity_sign_in: the apps sign in through Identity."
   }
+
+  validation {
+    condition     = var.environment != "prod" || !var.school_app_sign_in.test_schemes
+    error_message = "school_app_sign_in.test_schemes is for Testing only: production apps return through verified https links."
+  }
 }
 
 variable "identity_public_keys" {

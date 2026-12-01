@@ -2017,6 +2017,21 @@ run "school_app_sign_in_https_only_without_test_schemes" {
   expect_failures = [var.school_app_sign_in]
 }
 
+run "school_app_sign_in_test_schemes_refused_in_prod" {
+  command = plan
+
+  variables {
+    environment              = "prod"
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients = [
+      { client_id = "school-al-noor", organisation = "al-noor", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
+    ]
+    school_identity_sign_in = [{ school = "al-noor", client_id = "school-al-noor", organisation = "al-noor" }]
+    school_app_sign_in      = { returns = ["com.munaxa.driver://signed-in"], test_schemes = true }
+  }
+  expect_failures = [var.school_app_sign_in]
+}
+
 run "school_app_sign_in_off_adds_nothing" {
   command = plan
 
