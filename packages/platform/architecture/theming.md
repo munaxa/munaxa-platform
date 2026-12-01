@@ -112,7 +112,7 @@ custom properties — HTML email, OG images, favicons, PDF output.
 
 ```ts
 import { themes } from '@munaxa/platform/themes';
-themes.school.brand.color.DEFAULT; // '#00CFC1'
+themes.school.brand.color.DEFAULT; // '#063F47'
 themes.school.brand.neutral.ink; //   '#101828'
 ```
 
@@ -162,8 +162,8 @@ actually serving, in the scheme it is actually in.
 
 `--primary` is a **fill**; `--primary-strong` is the same brand at **text** weight.
 
-A light, high-chroma brand is fine behind text and unusable as text: School's `#00CFC1` carries
-dark text at 9.0:1, but *is* 1.96:1 against white. `--primary-strong` is the nearest step on the
+A light, high-chroma brand is fine behind text and unusable as text: School's former `#00CFC1`
+carried dark text at 9.0:1, but *was* 1.96:1 against white. `--primary-strong` is the nearest step on the
 brand ramp that clears 4.5:1 on the page background, computed per theme and per colour scheme by
 `scripts/generate-palettes.mjs`. Use `bg-primary` for anything the eye reads *over*, and
 `text-primary-strong` for anything the eye reads *directly*.

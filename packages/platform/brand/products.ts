@@ -33,8 +33,9 @@ export interface BrandImage {
  *
  * `onDark` is a separate approved file rather than a CSS filter: the `munaxa.` wordmark is set in
  * neutral ink and has to become white on a dark ground, while the symbol, the product word and the
- * square mark keep their approved colours. No filter does that, and inverting the whole lockup
- * would recolour the brand.
+ * square mark keep their approved colours (School's lift to its lighter brand step, because abyssal
+ * teal does not read on a dark ground). No filter does that, and inverting the whole lockup would
+ * recolour the brand.
  */
 export interface BrandLockup {
   readonly onLight: BrandImage;

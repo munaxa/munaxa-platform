@@ -142,7 +142,7 @@ export interface TokenRow {
  * A semantic token, measured live off the running document.
  *
  * The value column is read rather than written down, so it always shows the *active* brand and
- * scheme. That is the whole point of the page: the same row reads `#00CFC1` under School and
+ * scheme. That is the whole point of the page: the same row reads `#063F47` under School and
  * `#6E1E43` under Work without the table knowing either brand exists.
  */
 export function TokenTable({ rows }: { rows: readonly TokenRow[] }) {

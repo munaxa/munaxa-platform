@@ -548,7 +548,7 @@ The brand exists twice in the contract, on purpose.
 | `--primary-strong`  | **Text**, links, icon strokes, focus borders | the page background    |
 
 The two are not interchangeable, and the reason is contrast. A light, high-chroma brand works
-beautifully as a fill — School's `#00CFC1` carries dark text at 9.0:1 — while the same hex used
+beautifully as a fill — School's former `#00CFC1` carried dark text at 9.0:1 — while the same hex used
 as text on white is **1.96:1**, which fails WCAG AA by a wide margin. `--primary-strong` is the
 nearest step on the same brand ramp that clears 4.5:1 against the page background, computed per
 theme and per colour scheme:
@@ -556,11 +556,11 @@ theme and per colour scheme:
 | Theme  | Fill      | on fill   | Text (light) | Text (dark) |
 | ------ | --------- | --------- | ------------ | ----------- |
 | group  | `#2B3A67` | 11.03:1   | 11.03:1      | 6.30:1      |
-| school | `#00CFC1` | 9.04:1    | 5.10:1       | 9.76:1      |
+| school | `#063F47` | 11.60:1   | 11.60:1      | 8.35:1      |
 | work   | `#6E1E43` | 10.88:1   | 10.88:1      | 6.11:1      |
 | docs   | `#6B8E62` | 4.79:1    | 5.07:1       | 6.88:1      |
 
-For brands that are already dark enough — group and work — `--primary-strong` *is* the brand hex,
+For brands that are already dark enough — group, school (abyssal teal since 1.8.0) and work — `--primary-strong` *is* the brand hex,
 so nothing is lost by always reaching for it.
 
 > Rule of thumb: if the colour is behind something, `bg-primary`. If it **is** the thing you
