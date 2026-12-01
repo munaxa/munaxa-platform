@@ -202,11 +202,11 @@ run "stage_e_task_definitions_match_the_manifest" {
     }
     identity_oidc_clients = [{
       client_id     = "school-munaxa-demo"
-      organisation  = "munaxa-test-school"
+      organisation  = "munaxa-group"
       redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
     }]
     identity_oidc_invite_clients = ["school-munaxa-demo"]
-    school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-test-school" }]
+    school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
     school_provision             = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }
     # Company sign-in (envs/nonprod.tfvars, 29 Nov 2026): the public client ids, from the manifest.
     identity_sso_config = {
