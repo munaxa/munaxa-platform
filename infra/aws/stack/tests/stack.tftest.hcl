@@ -2461,6 +2461,37 @@ run "native_client_with_a_private_use_scheme_is_refused" {
   expect_failures = [var.identity_native_clients]
 }
 
+# The School staff apps' sign-in, exchanged by School's server (Identity ADR-0013): the third part of
+# IDENTITY_NATIVE_CLIENTS names the exchange client, and only a configured OIDC client may be named.
+run "native_client_names_its_exchange_client" {
+  command = plan
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_native_sign_in  = "enabled"
+    identity_oidc_clients = [{
+      client_id     = "school-munaxa-demo"
+      organisation  = "munaxa-group"
+      redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
+    }]
+    identity_native_clients = [
+      { id = "work-mobile", redirect_uris = ["https://work.test.munaxa.com/app/signed-in"] },
+      { id = "school-mobile", redirect_uris = ["https://school.test.munaxa.com/app/signed-in"], exchange_clients = ["school-munaxa-demo"] },
+    ]
+  }
+  assert {
+    condition     = local.identity_native_environment.IDENTITY_NATIVE_CLIENTS == "work-mobile|https://work.test.munaxa.com/app/signed-in;school-mobile|https://school.test.munaxa.com/app/signed-in|school-munaxa-demo"
+    error_message = "A client without exchange clients keeps two parts; one with them gets a third."
+  }
+}
+
+run "native_exchange_client_must_be_an_oidc_client" {
+  command = plan
+  variables {
+    identity_native_clients = [{ id = "school-mobile", redirect_uris = ["https://school.example.com/app/signed-in"], exchange_clients = ["school-unknown"] }]
+  }
+  expect_failures = [var.identity_native_clients]
+}
+
 # The Work Android app's App Link keys (identity-native-sign-in.tf): only keytool-shaped SHA-256
 # fingerprints are published, so a typo cannot vouch for a key nobody meant to trust.
 run "work_mobile_android_key_must_be_a_sha256_fingerprint" {
