@@ -1,0 +1,142 @@
+name: Release design system
+
+# Publishes exactly one package, @munaxa/platform (the design system: tokens, product themes, brand
+# artwork, UI components), to GitHub Packages at the version its package.json declares. The 13
+# lockstep security packages stay with release.yml and are never touched here; @munaxa/theme and
+# the other façades are not published either.
+#
+# Dispatched by hand only (never on a push, a merge or a tag). Two modes, kept apart:
+#   dry_run = true  (default)  builds, tests, validates and packs the package to show its name,
+#                              version and files. Its token cannot write packages.
+#   dry_run = false            the same gates, then publishes; only for a dispatch on main.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'true: build, check and pack @munaxa/platform without publishing'
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-design
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '10.33.0'
+  PACKAGE: '@munaxa/platform'
+  PACKAGE_DIR: 'packages/platform'
+
+jobs:
+  dry-run:
+    name: Dry run (pack only) of @munaxa/platform
+    if: ${{ inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@munaxa'
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build, test and validate
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          pnpm build
+          pnpm test
+          pnpm validate
+
+      - name: The package of this release
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$name" != "$PACKAGE" ]; then
+            echo "::error::$PACKAGE_DIR is $name, expected $PACKAGE: refusing."
+            exit 1
+          fi
+          echo "### $name@$version" >> "$GITHUB_STEP_SUMMARY"
+          npm pack --dry-run 2>&1 | tail -n 25
+
+  publish:
+    name: Publish @munaxa/platform
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # A version is published once and never replaced, so what consumers get must be what was
+      # reviewed on main.
+      - name: Refuse to publish from a ref other than main
+        if: ${{ github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::Publishing is only allowed from a manual dispatch on refs/heads/main (got $REF)."
+          exit 1
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@munaxa'
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build, test and validate
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          pnpm build
+          pnpm test
+          pnpm validate
+
+      - name: The package of this release
+        working-directory: ${{ env.PACKAGE_DIR }}
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$name" != "$PACKAGE" ]; then
+            echo "::error::$PACKAGE_DIR is $name, expected $PACKAGE: refusing."
+            exit 1
+          fi
+          echo "### $name@$version" >> "$GITHUB_STEP_SUMMARY"
+          npm pack --dry-run 2>&1 | tail -n 25
+
+      - name: Publish
+        if: ${{ !inputs.dry_run && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+        working-directory: ${{ env.PACKAGE_DIR }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm publish --no-git-checks --access restricted

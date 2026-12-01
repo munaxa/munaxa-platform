@@ -9,15 +9,15 @@
 export const brand = {
   /** Primary brand hue, light and deep variants. */
   color: {
-    DEFAULT: '#00CFC1',
-    light: '#A3E4DB',
-    dark: '#002924',
+    DEFAULT: '#063F47',
+    light: '#669BA5',
+    dark: '#062227',
   },
   /** Gradient stops used by brand surfaces (light → primary → deep). */
   gradientStops: {
-    from: '#7FF4EC',
-    via: '#00CFC1',
-    to: '#002924',
+    from: '#408590',
+    via: '#063F47',
+    to: '#062227',
   },
   /** Static neutral scale, for surfaces that cannot read CSS variables (email, OG images). */
   neutral: {

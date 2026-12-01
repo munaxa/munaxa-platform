@@ -44,11 +44,11 @@ const THEMES = [
   {
     id: 'school',
     name: 'School',
-    anchor: 400,
-    brand: '#00CFC1',
-    gradient: ['#00CFC1', '#7FF4EC'],
+    anchor: 800,
+    brand: '#063F47',
+    gradient: ['#063F47', '#408590'],
     semantic: { success: '#22C55E', warning: '#F59E0B', error: '#EF4444', info: '#0EA5E9' },
-    description: 'Bright teal brand for the education platform.',
+    description: 'Abyssal teal brand for the education platform.',
   },
   {
     id: 'work',
@@ -423,6 +423,43 @@ ${chartVars(charts)}
 `;
   mkdirSync(`${OUT}/${t.id}`, { recursive: true });
   writeFileSync(`${OUT}/${t.id}/palette.css`, css);
+
+  /*
+   * The same palette as data, for consumers that cannot read CSS custom properties: a server that
+   * renders its own pages (Identity's sign-in), HTML email, PDF output and the Flutter apps. It is
+   * parsed out of the CSS just written rather than assembled again, so the two can never disagree.
+   */
+  const block = (selector) => {
+    const body = css.slice(css.indexOf(`${selector} {`)).split('\n}')[0];
+    return Object.fromEntries(
+      [...body.matchAll(/^\s+--([a-z0-9-]+):\s*([^;]+);/gm)].map(([, k, v]) => [k, v.trim()]),
+    );
+  };
+  const light = block(':root');
+  const dark = block('.dark');
+  const scaleOut = Object.fromEntries(
+    Object.entries(light)
+      .filter(([k]) => /^primary-\d+$/.test(k))
+      .map(([k, v]) => [k.slice('primary-'.length), v]),
+  );
+  const semantic = (vars) =>
+    Object.fromEntries(Object.entries(vars).filter(([k]) => !/^primary-\d+$/.test(k)));
+  writeFileSync(
+    `${OUT}/${t.id}/palette.json`,
+    `${JSON.stringify(
+      {
+        $comment: `GENERATED from the brand hex ${t.brand} by scripts/generate-palettes.mjs, alongside palette.css. Do not edit.`,
+        id: t.id,
+        name: t.name,
+        brand: t.brand,
+        scale: scaleOut,
+        light: semantic(light),
+        dark: { ...semantic(light), ...semantic(dark) },
+      },
+      null,
+      2,
+    )}\n`,
+  );
 
   const brandTs = `/**
  * ${t.name} brand swatches — the fixed hexes that the CSS palette cannot express.

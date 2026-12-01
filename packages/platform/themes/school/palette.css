@@ -8,27 +8,27 @@
  * Only branding lives here. Structure — spacing, radius, elevation, motion, the neutral ramp —
  * is shared by every theme and must never be forked into this file. Light = :root, dark = .dark.
  *
- * GENERATED from the brand hex #00CFC1 by scripts/generate-palettes.mjs. Re-run that script
+ * GENERATED from the brand hex #063F47 by scripts/generate-palettes.mjs. Re-run that script
  * rather than hand-editing a scale step, so the ramp stays perceptually even.
  */
 
 :root {
   /* Brand tints consumed by the shared elevation geometry in base.css (R G B channels). */
-  --shadow-tint: 0 67 60;
-  --glow-tint: 0 207 193;
+  --shadow-tint: 8 48 54;
+  --glow-tint: 6 63 71;
 
   /* Primary scale */
-  --primary-50: #ebfbf8;
-  --primary-100: #ceede9;
-  --primary-200: #a3e4db;
-  --primary-300: #6fdace;
-  --primary-400: #00cfc1;
-  --primary-500: #00b7a8;
-  --primary-600: #009a8c;
-  --primary-700: #007c71;
-  --primary-800: #005f56;
-  --primary-900: #00433c;
-  --primary-950: #002924;
+  --primary-50: #f2f8f9;
+  --primary-100: #d2dfe2;
+  --primary-200: #afc8cd;
+  --primary-300: #8ab2b9;
+  --primary-400: #669ba5;
+  --primary-500: #408590;
+  --primary-600: #296d78;
+  --primary-700: #15565f;
+  --primary-800: #063f47;
+  --primary-900: #083036;
+  --primary-950: #062227;
 
   /* Semantic roles — light */
   --background: #ffffff;
@@ -37,36 +37,36 @@
   --card-foreground: #101828;
   --popover: #ffffff;
   --popover-foreground: #101828;
-  --primary: #00cfc1;
-  --primary-foreground: #101828;
-  --primary-strong: #005f56;
+  --primary: #063f47;
+  --primary-foreground: #ffffff;
+  --primary-strong: #063f47;
   --secondary: #f2f4f7;
   --secondary-foreground: #1d2939;
   --muted: #f2f4f7;
   --muted-foreground: #667085;
-  --accent: #ebfbf8;
-  --accent-foreground: #005f56;
+  --accent: #f2f8f9;
+  --accent-foreground: #063f47;
   --destructive: #ef4444;
   --destructive-foreground: #101828;
   --border: #e4e7ec;
   --input: #e4e7ec;
-  --ring: #009a8c;
-  --accent-warm: #e38e24;
-  --accent-cool: #00b0d6;
+  --ring: #063f47;
+  --accent-warm: #e29020;
+  --accent-cool: #00afd8;
   --success: #22c55e;
   --success-foreground: #101828;
-  --destructive-strong: #cb1625;
-  --success-strong: #007c0f;
+  --destructive-strong: #c50a20;
+  --success-strong: #007a0c;
   --warning: #f59e0b;
   --warning-foreground: #101828;
-  --warning-strong: #a65500;
+  --warning-strong: #a55300;
   --info: #0ea5e9;
   --info-foreground: #101828;
-  --info-strong: #006eaf;
+  --info-strong: #006bac;
 
   /* Data-visualisation ramp */
-  --chart-1: #00cfc1;
-  --chart-2: #a3e4db;
+  --chart-1: #063f47;
+  --chart-2: #669ba5;
   --chart-3: #0ea5e9;
   --chart-4: #f59e0b;
   --chart-5: #22c55e;
@@ -86,9 +86,9 @@
   --card-foreground: #fafbfc;
   --popover: #101828;
   --popover-foreground: #fafbfc;
-  --primary: #6fdace;
+  --primary: #669ba5;
   --primary-foreground: #101828;
-  --primary-strong: #00cfc1;
+  --primary-strong: #8ab2b9;
   --secondary: #1d2939;
   --secondary-foreground: #fafbfc;
   --muted: #1d2939;
@@ -98,9 +98,9 @@
   --destructive: #ef4444;
   --border: rgb(255 255 255 / 0.12);
   --input: rgb(255 255 255 / 0.16);
-  --ring: #00cfc1;
-  --accent-warm: #ffba73;
-  --accent-cool: #67d5f6;
+  --ring: #669ba5;
+  --accent-warm: #ffbb71;
+  --accent-cool: #69d4f8;
   --destructive-strong: #ff5f5b;
   --success-strong: #22c55e;
   --warning-strong: #f59e0b;
