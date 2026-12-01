@@ -1228,6 +1228,14 @@ run "maps_bucket_is_private_and_read_only_by_its_distribution" {
   }
 
   assert {
+    condition = (
+      aws_budgets_budget.maps[0].limit_amount == "10" &&
+      jsonencode([for f in aws_budgets_budget.maps[0].cost_filter : f.values]) == jsonencode([["Amazon CloudFront"]])
+    )
+    error_message = "CloudFront has its own US$10 budget (cost backstop, review M1)."
+  }
+
+  assert {
     condition     = aws_acm_certificate.maps[0].domain_name == "maps.munaxa.com"
     error_message = "The certificate is for maps.munaxa.com."
   }
@@ -1261,17 +1269,18 @@ run "maps_publisher_is_main_only_one_workflow_and_this_bucket_only" {
     condition = jsondecode(aws_iam_role_policy.maps_publisher[0].policy).Statement == [
       { Sid = "List", Effect = "Allow", Action = "s3:ListBucket", Resource = "arn:aws:s3:::munaxa-shared-maps-229251310592" },
       {
-        Sid    = "Objects"
+        Sid    = "Write"
         Effect = "Allow"
-        Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Action = "s3:PutObject"
         Resource = [
           "arn:aws:s3:::munaxa-shared-maps-229251310592/tiles/*",
           "arn:aws:s3:::munaxa-shared-maps-229251310592/assets/*",
           "arn:aws:s3:::munaxa-shared-maps-229251310592/styles/*",
         ]
       },
+      { Sid = "RemoveOldTiles", Effect = "Allow", Action = "s3:DeleteObject", Resource = "arn:aws:s3:::munaxa-shared-maps-229251310592/tiles/*" },
     ]
-    error_message = "The publisher writes the three map prefixes of this one bucket, and nothing else (no CloudFront, no IAM)."
+    error_message = "The publisher writes the three map prefixes of this one bucket, removes only map files, reads nothing (no CloudFront, no IAM)."
   }
 
   assert {

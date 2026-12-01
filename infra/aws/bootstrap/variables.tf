@@ -196,3 +196,9 @@ variable "maps_publish_environment" {
     error_message = "Use a single environment name, with no wildcard."
   }
 }
+
+variable "maps_budget_limit_usd" {
+  description = "CloudFront's own monthly budget (maps.tf): alerts at 50 % actual and 100 % forecast. The map is expected to cost US$1 to 5 a month."
+  type        = number
+  default     = 10
+}

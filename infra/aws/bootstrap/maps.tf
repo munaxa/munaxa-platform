@@ -301,11 +301,51 @@ resource "aws_iam_role_policy" "maps_publisher" {
     Statement = [
       { Sid = "List", Effect = "Allow", Action = "s3:ListBucket", Resource = aws_s3_bucket.maps[0].arn },
       {
-        Sid      = "Objects"
+        Sid      = "Write"
         Effect   = "Allow"
-        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Action   = "s3:PutObject"
         Resource = ["${aws_s3_bucket.maps[0].arn}/tiles/*", "${aws_s3_bucket.maps[0].arn}/assets/*", "${aws_s3_bucket.maps[0].arn}/styles/*"]
       },
+      # Only old map files are ever removed; styles, fonts and icons are only replaced.
+      { Sid = "RemoveOldTiles", Effect = "Allow", Action = "s3:DeleteObject", Resource = "${aws_s3_bucket.maps[0].arn}/tiles/*" },
     ]
   })
+}
+
+# --- Cost backstop -------------------------------------------------------------------------------
+
+# CORS only limits browsers: anyone can download the map file directly. CloudFront's always-free
+# tier (1 TB and 10 million requests a month) covers normal use many times over; this budget alerts
+# early if something downloads far more (security review M1). The account budget stays the overall
+# backstop. A WAF rate limit costs more per month than the map itself; the owner can add one, or
+# move the distribution to CloudFront's flat-rate free plan, if this ever fires.
+resource "aws_budgets_budget" "maps" {
+  count = var.maps_enabled ? 1 : 0
+
+  name         = "${local.prefix}-maps-monthly"
+  budget_type  = "COST"
+  limit_amount = tostring(var.maps_budget_limit_usd)
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  cost_filter {
+    name   = "Service"
+    values = ["Amazon CloudFront"]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 50
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = var.budget_alert_emails
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = var.budget_alert_emails
+  }
 }

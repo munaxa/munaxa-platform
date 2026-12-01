@@ -121,12 +121,11 @@ jobs:
       - name: Styles
         env:
           MAPS_BASE_URL: ${{ vars.MAPS_BASE_URL || 'https://maps.munaxa.com/' }}
+          TILES_KEY: ${{ steps.extract.outputs.tiles_key }}
+          ASSETS: ${{ steps.assets.outputs.prefix }}
         run: |
-          node infra/maps/build-styles.mjs --base-url "$MAPS_BASE_URL" \
-            --tiles "${{ steps.extract.outputs.tiles_key }}" \
-            --assets "${{ steps.assets.outputs.prefix }}" \
-            --assets-dir "out/${{ steps.assets.outputs.prefix }}" \
-            --out out/styles
+          node infra/maps/build-styles.mjs --base-url "$MAPS_BASE_URL" --tiles "$TILES_KEY" \
+            --assets "$ASSETS" --assets-dir "out/${ASSETS}" --out out/styles
           du -sh out/*
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -189,14 +188,17 @@ jobs:
       - name: Remove map files older than 40 days that no style names
         env:
           BUCKET: ${{ vars.MAPS_BUCKET }}
-          TILES_KEY: ${{ needs.build.outputs.tiles_key }}
         run: |
           set -euo pipefail
+          # Every map file the styles just published name is kept, whatever its age.
+          keep="$(grep -ohE 'tiles/munaxa-[0-9]{8}-[0-9a-f]{12}\.pmtiles' out/styles/*.json | sort -u)"
+          [ -n "$keep" ] || { echo "::error::The styles name no map file"; exit 1; }
           cutoff="$(date -u -d '-40 day' +%Y-%m-%dT%H:%M:%S)"
           aws s3api list-objects-v2 --bucket "$BUCKET" --prefix tiles/ \
             --query "Contents[?LastModified<'${cutoff}'].Key" --output text | tr '\t' '\n' |
             while read -r key; do
-              [ -n "$key" ] && [ "$key" != "None" ] && [ "$key" != "$TILES_KEY" ] || continue
+              [ -n "$key" ] && [ "$key" != "None" ] || continue
+              if printf '%s\n' "$keep" | grep -qxF "$key"; then continue; fi
               echo "Removing $key"
               aws s3 rm "s3://${BUCKET}/${key}" --only-show-errors
             done
