@@ -236,3 +236,22 @@ data "aws_secretsmanager_secret" "identity_oidc_clients" {
   count = length(var.identity_oidc_clients) == 0 ? 0 : 1
   name  = "${local.prefix}/identity-oidc-clients"
 }
+
+# Docs signs in with Munaxa by configuration (docs_munaxa_sign_in). The Docs client's secret has its
+# own secret, so adding it never needs School's value in <env>/identity-oidc-clients to be read or
+# regenerated: JSON key CLIENT_SECRETS, value "<client_id>=<secret>", written inside AWS before the
+# apply that pins it (like identity-oidc-clients, not a Terraform resource; Terraform reads its
+# metadata only). Identity reads it as IDENTITY_OIDC_CLIENT_SECRETS_EXTRA, docs-api as
+# MUNAXA_SIGN_IN_CLIENT_SECRETS. Rotate by writing a new version and re-pinning both services.
+data "aws_secretsmanager_secret" "identity_oidc_client_docs" {
+  count = var.docs_munaxa_sign_in == null ? 0 : 1
+  name  = "${local.prefix}/identity-oidc-client-docs"
+}
+
+locals {
+  docs_munaxa_secret = var.docs_munaxa_sign_in == null ? [] : [{
+    secret_arn = data.aws_secretsmanager_secret.identity_oidc_client_docs[0].arn
+    key        = "CLIENT_SECRETS"
+    version_id = lookup(var.secret_version_ids, "identity-oidc-client-docs", "")
+  }]
+}
