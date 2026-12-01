@@ -24,11 +24,27 @@ mock_provider "aws" {
     override_during = plan
     values          = { arn = "arn:aws:kms:eu-central-1:229251310592:key/00000000-0000-0000-0000-000000000000" }
   }
+  # The maps bucket policy names the distribution's ARN (maps.tf); give it one at plan time.
+  override_resource {
+    target          = aws_cloudfront_distribution.maps
+    override_during = plan
+    values          = { arn = "arn:aws:cloudfront::229251310592:distribution/EMAPS0000000", domain_name = "d0000000000000.cloudfront.net" }
+  }
+  override_resource {
+    target          = aws_s3_bucket.maps
+    override_during = plan
+    values          = { arn = "arn:aws:s3:::munaxa-shared-maps-229251310592", id = "munaxa-shared-maps-229251310592", bucket_regional_domain_name = "munaxa-shared-maps-229251310592.s3.eu-central-1.amazonaws.com" }
+  }
   mock_data "aws_iam_policy_document" {
     defaults = {
       json = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRole\",\"Principal\":{\"Service\":\"ecs-tasks.amazonaws.com\"}}]}"
     }
   }
+}
+
+# maps.tf's certificate is in us-east-1 (CloudFront).
+mock_provider "aws" {
+  alias = "us_east_1"
 }
 
 run "one_ci_role_and_one_deployer_per_environment" {
@@ -1122,4 +1138,192 @@ run "control_token_delivery_is_write_only_and_nonprod_only" {
     ]) == 0
     error_message = "No other boundary statement writes a secret, and prod has no delivery statement yet."
   }
+}
+
+# --- Munaxa's own map (maps.tf) ----------------------------------------------------------------
+
+run "maps_are_off_by_default" {
+  command = plan
+
+  assert {
+    condition = (
+      length(aws_s3_bucket.maps) == 0 && length(aws_cloudfront_distribution.maps) == 0 &&
+      length(aws_acm_certificate.maps) == 0 && length(aws_iam_role.maps_publisher) == 0 &&
+      output.maps == null
+    )
+    error_message = "Without maps_enabled the bootstrap plan is unchanged (no maps resource)."
+  }
+}
+
+run "maps_bucket_is_private_and_read_only_by_its_distribution" {
+  command = plan
+
+  variables {
+    maps_enabled = true
+  }
+
+  assert {
+    condition     = aws_s3_bucket.maps[0].bucket == "munaxa-shared-maps-229251310592"
+    error_message = "The maps bucket is munaxa-shared-maps-<account> (never munaxa-<env>-*, which deployers may write)."
+  }
+
+  assert {
+    condition = (
+      aws_s3_bucket_public_access_block.maps[0].block_public_acls &&
+      aws_s3_bucket_public_access_block.maps[0].block_public_policy &&
+      aws_s3_bucket_public_access_block.maps[0].ignore_public_acls &&
+      aws_s3_bucket_public_access_block.maps[0].restrict_public_buckets
+    )
+    error_message = "Block Public Access is fully on."
+  }
+
+  assert {
+    condition = jsondecode(aws_s3_bucket_policy.maps[0].policy).Statement == [
+      {
+        Sid       = "TlsOnly"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource  = ["arn:aws:s3:::munaxa-shared-maps-229251310592", "arn:aws:s3:::munaxa-shared-maps-229251310592/*"]
+        Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      },
+      {
+        Sid       = "ThisDistributionReads"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = "s3:GetObject"
+        Resource  = "arn:aws:s3:::munaxa-shared-maps-229251310592/*"
+        Condition = { StringEquals = { "AWS:SourceArn" = "arn:aws:cloudfront::229251310592:distribution/EMAPS0000000" } }
+      },
+    ]
+    error_message = "Only this distribution reads (GetObject), and only over TLS; no public read, no list."
+  }
+
+  assert {
+    condition = (
+      aws_cloudfront_origin_access_control.maps[0].signing_behavior == "always" &&
+      aws_cloudfront_origin_access_control.maps[0].signing_protocol == "sigv4"
+    )
+    error_message = "CloudFront signs every origin request (origin access control)."
+  }
+
+  assert {
+    condition = (
+      aws_cloudfront_distribution.maps[0].default_cache_behavior[0].viewer_protocol_policy == "https-only" &&
+      toset(aws_cloudfront_distribution.maps[0].default_cache_behavior[0].allowed_methods) == toset(["GET", "HEAD", "OPTIONS"]) &&
+      length(aws_cloudfront_distribution.maps[0].logging_config) == 0 &&
+      length(aws_cloudfront_distribution.maps[0].aliases) == 0 &&
+      aws_cloudfront_distribution.maps[0].viewer_certificate[0].cloudfront_default_certificate
+    )
+    error_message = "HTTPS only, read methods only, no access logs; no alias until maps_host_enabled."
+  }
+
+  assert {
+    condition = (
+      toset(aws_cloudfront_response_headers_policy.maps[0].cors_config[0].access_control_allow_origins[0].items) == toset(var.maps_allowed_origins) &&
+      !aws_cloudfront_response_headers_policy.maps[0].cors_config[0].access_control_allow_credentials &&
+      alltrue([for r in aws_s3_bucket_cors_configuration.maps[0].cors_rule : toset(r.allowed_origins) == toset(var.maps_allowed_origins)])
+    )
+    error_message = "CORS admits the Munaxa app origins only, without credentials."
+  }
+
+  assert {
+    condition = (
+      aws_budgets_budget.maps[0].limit_amount == "10" &&
+      jsonencode([for f in aws_budgets_budget.maps[0].cost_filter : f.values]) == jsonencode([["Amazon CloudFront"]])
+    )
+    error_message = "CloudFront has its own US$10 budget (cost backstop, review M1)."
+  }
+
+  assert {
+    condition     = aws_acm_certificate.maps[0].domain_name == "maps.munaxa.com"
+    error_message = "The certificate is for maps.munaxa.com."
+  }
+}
+
+run "maps_publisher_is_main_only_one_workflow_and_this_bucket_only" {
+  command = plan
+
+  variables {
+    maps_enabled = true
+  }
+
+  assert {
+    condition = jsonencode({
+      for c in data.aws_iam_policy_document.maps_publisher_trust[0].statement[0].condition : c.variable => c.values
+      }) == jsonencode({
+      "token.actions.githubusercontent.com:aud"              = ["sts.amazonaws.com"]
+      "token.actions.githubusercontent.com:sub"              = ["repo:munaxa@311481412/munaxa-platform@1318353961:environment:maps-publish"]
+      "token.actions.githubusercontent.com:ref"              = ["refs/heads/main"]
+      "token.actions.githubusercontent.com:job_workflow_ref" = ["munaxa/munaxa-platform/.github/workflows/maps-refresh.yml@refs/heads/main"]
+    })
+    error_message = "Only munaxa-platform's maps-refresh.yml, on main, in the maps-publish environment."
+  }
+
+  assert {
+    condition     = length(data.aws_iam_policy_document.maps_publisher_trust[0].statement) == 1
+    error_message = "One trust statement."
+  }
+
+  assert {
+    condition = jsondecode(aws_iam_role_policy.maps_publisher[0].policy).Statement == [
+      { Sid = "List", Effect = "Allow", Action = "s3:ListBucket", Resource = "arn:aws:s3:::munaxa-shared-maps-229251310592" },
+      {
+        Sid    = "Write"
+        Effect = "Allow"
+        Action = "s3:PutObject"
+        Resource = [
+          "arn:aws:s3:::munaxa-shared-maps-229251310592/tiles/*",
+          "arn:aws:s3:::munaxa-shared-maps-229251310592/assets/*",
+          "arn:aws:s3:::munaxa-shared-maps-229251310592/styles/*",
+        ]
+      },
+      { Sid = "RemoveOldTiles", Effect = "Allow", Action = "s3:DeleteObject", Resource = "arn:aws:s3:::munaxa-shared-maps-229251310592/tiles/*" },
+    ]
+    error_message = "The publisher writes the three map prefixes of this one bucket, removes only map files, reads nothing (no CloudFront, no IAM)."
+  }
+
+  assert {
+    condition     = aws_iam_role.maps_publisher[0].path == "/munaxa-shared/bootstrap/"
+    error_message = "Under /munaxa-shared/bootstrap/, which every deployer is denied (NeverMunaxaDocsOrBootstrap)."
+  }
+}
+
+run "maps_host_uses_its_certificate_and_tls_1_2" {
+  command = plan
+
+  variables {
+    maps_enabled      = true
+    maps_host_enabled = true
+  }
+
+  assert {
+    condition = (
+      aws_cloudfront_distribution.maps[0].aliases == toset(["maps.munaxa.com"]) &&
+      !aws_cloudfront_distribution.maps[0].viewer_certificate[0].cloudfront_default_certificate &&
+      aws_cloudfront_distribution.maps[0].viewer_certificate[0].minimum_protocol_version == "TLSv1.2_2021" &&
+      aws_cloudfront_distribution.maps[0].viewer_certificate[0].ssl_support_method == "sni-only"
+    )
+    error_message = "On maps_host: its own certificate, SNI, TLS 1.2 or later."
+  }
+}
+
+run "maps_host_needs_maps" {
+  command = plan
+
+  variables {
+    maps_host_enabled = true
+  }
+
+  expect_failures = [var.maps_host_enabled]
+}
+
+run "maps_origins_are_exact_https_hosts" {
+  command = plan
+
+  variables {
+    maps_allowed_origins = ["https://*.munaxa.com"]
+  }
+
+  expect_failures = [var.maps_allowed_origins]
 }

@@ -1,0 +1,204 @@
+# Munaxa's own map (infra/aws/bootstrap/maps.tf, infra/maps/): builds the map file, styles, fonts
+# and icons, and publishes them to the private maps bucket behind maps.munaxa.com.
+#
+#   Pull request (infra/maps or this file): build and check everything; publish nothing, no AWS.
+#   Monthly schedule and dispatch on main:  build, check, then publish in the maps-publish
+#                                           environment (OIDC, the maps publisher role only).
+#
+# The map file is an extract of the region in infra/maps/region.geojson (Jordan) from the newest
+# Protomaps daily build of OpenStreetMap (ODbL; attribution is in every style). Fonts and icons are
+# Protomaps' basemaps-assets at a pinned commit (fonts: SIL OFL). Tools are pinned: go-pmtiles by
+# module version (checked against the Go checksum database), npm packages by package-lock.json.
+#
+# Each refresh uploads a new, immutably named map file, then the styles (5-minute cache) that point
+# at it, so a client never mixes two versions. Map files older than 40 days that the styles no
+# longer name are removed: a page left open for weeks keeps working.
+#
+# Inert until the owner applies bootstrap with maps_enabled and sets, in the maps-publish
+# environment (deployment branch: main only), AWS_MAPS_PUBLISHER_ROLE_ARN and MAPS_BUCKET from
+# the bootstrap output "maps". MAPS_BASE_URL is optional (default https://maps.munaxa.com/).
+
+name: Maps refresh
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infra/maps/**'
+      - '.github/workflows/maps-refresh.yml'
+  schedule:
+    - cron: '17 3 2 * *' # the 2nd of each month, 03:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: maps-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GO_PMTILES_VERSION: v1.31.2
+  # protomaps/basemaps-assets, 31 Oct 2025 (fonts Noto Sans Regular, Medium, Italic, Devanagari; sprites v4)
+  BASEMAPS_ASSETS_COMMIT: 028c18f713baecad011301ff7a69acc39bcc2ae7
+  MAX_ZOOM: '15'
+
+jobs:
+  build:
+    name: Build and check the map
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      tiles_key: ${{ steps.extract.outputs.tiles_key }}
+      assets_prefix: ${{ steps.assets.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.25'
+          cache: false
+
+      - name: Install tools
+        working-directory: infra/maps
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          go install "github.com/protomaps/go-pmtiles@${GO_PMTILES_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Extract the region from the newest Protomaps build
+        id: extract
+        run: |
+          set -euo pipefail
+          mkdir -p out/tiles
+          build=""
+          for days in $(seq 0 14); do
+            candidate="$(date -u -d "-${days} day" +%Y%m%d)"
+            if curl -sfI --max-time 30 "https://build.protomaps.com/${candidate}.pmtiles" > /dev/null; then
+              build="$candidate"
+              break
+            fi
+          done
+          [ -n "$build" ] || { echo "::error::No Protomaps build in the last 14 days"; exit 1; }
+          echo "Protomaps build ${build}"
+          go-pmtiles extract "https://build.protomaps.com/${build}.pmtiles" region.pmtiles \
+            --region=infra/maps/region.geojson --maxzoom="${MAX_ZOOM}" --download-threads=4
+          go-pmtiles verify region.pmtiles
+          size="$(stat -c %s region.pmtiles)"
+          echo "Size ${size} bytes"
+          # A Jordan extract is tens of MB; anything far off means a broken build or region.
+          [ "$size" -gt 5000000 ] && [ "$size" -lt 1500000000 ] || { echo "::error::Unexpected size"; exit 1; }
+          node infra/maps/check-tiles.mjs region.pmtiles infra/maps/region.geojson
+          hash="$(sha256sum region.pmtiles | cut -c1-12)"
+          key="tiles/munaxa-${build}-${hash}.pmtiles"
+          mv region.pmtiles "out/${key}"
+          echo "tiles_key=${key}" >> "$GITHUB_OUTPUT"
+
+      - name: Fonts and icons (pinned basemaps-assets)
+        id: assets
+        run: |
+          set -euo pipefail
+          git init -q assets-src
+          git -C assets-src fetch -q --depth 1 https://github.com/protomaps/basemaps-assets "${BASEMAPS_ASSETS_COMMIT}"
+          git -C assets-src checkout -q FETCH_HEAD
+          [ "$(git -C assets-src rev-parse HEAD)" = "${BASEMAPS_ASSETS_COMMIT}" ]
+          prefix="assets/${BASEMAPS_ASSETS_COMMIT}"
+          mkdir -p "out/${prefix}/sprites/v4"
+          cp -R assets-src/fonts "out/${prefix}/fonts"
+          for f in light dark; do
+            cp assets-src/sprites/v4/${f}.json assets-src/sprites/v4/${f}.png \
+              assets-src/sprites/v4/${f}@2x.json assets-src/sprites/v4/${f}@2x.png "out/${prefix}/sprites/v4/"
+          done
+          echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
+
+      - name: Styles
+        env:
+          MAPS_BASE_URL: ${{ vars.MAPS_BASE_URL || 'https://maps.munaxa.com/' }}
+          TILES_KEY: ${{ steps.extract.outputs.tiles_key }}
+          ASSETS: ${{ steps.assets.outputs.prefix }}
+        run: |
+          node infra/maps/build-styles.mjs --base-url "$MAPS_BASE_URL" --tiles "$TILES_KEY" \
+            --assets "$ASSETS" --assets-dir "out/${ASSETS}" --out out/styles
+          du -sh out/*
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: munaxa-map
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: Publish to maps.munaxa.com
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: maps-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Refuse to start before bootstrap
+        env:
+          ROLE: ${{ vars.AWS_MAPS_PUBLISHER_ROLE_ARN }}
+          BUCKET: ${{ vars.MAPS_BUCKET }}
+        run: |
+          [ -n "$ROLE" ] && [ -n "$BUCKET" ] || { echo "::error::Set AWS_MAPS_PUBLISHER_ROLE_ARN and MAPS_BUCKET in the maps-publish environment (bootstrap output maps)"; exit 1; }
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: munaxa-map
+          path: out
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_MAPS_PUBLISHER_ROLE_ARN }}
+          role-session-name: maps-refresh-${{ github.run_id }}
+          role-duration-seconds: 3600
+          role-skip-session-tagging: true
+          audience: sts.amazonaws.com
+          aws-region: eu-central-1
+
+      - name: Upload (map file and assets first, styles last)
+        env:
+          BUCKET: ${{ vars.MAPS_BUCKET }}
+          TILES_KEY: ${{ needs.build.outputs.tiles_key }}
+          ASSETS: ${{ needs.build.outputs.assets_prefix }}
+        run: |
+          set -euo pipefail
+          immutable="public, max-age=31536000, immutable"
+          aws s3 cp "out/${TILES_KEY}" "s3://${BUCKET}/${TILES_KEY}" --only-show-errors \
+            --cache-control "$immutable" --content-type application/vnd.pmtiles
+          aws s3 sync "out/${ASSETS}/fonts" "s3://${BUCKET}/${ASSETS}/fonts" --only-show-errors --size-only \
+            --cache-control "$immutable" --content-type application/x-protobuf
+          aws s3 sync "out/${ASSETS}/sprites" "s3://${BUCKET}/${ASSETS}/sprites" --only-show-errors --size-only \
+            --cache-control "$immutable"
+          aws s3 cp out/styles "s3://${BUCKET}/styles" --recursive --only-show-errors \
+            --cache-control "public, max-age=300" --content-type application/json
+          echo "Published ${TILES_KEY}"
+
+      - name: Remove map files older than 40 days that no style names
+        env:
+          BUCKET: ${{ vars.MAPS_BUCKET }}
+        run: |
+          set -euo pipefail
+          # Every map file the styles just published name is kept, whatever its age.
+          keep="$(grep -ohE 'tiles/munaxa-[0-9]{8}-[0-9a-f]{12}\.pmtiles' out/styles/*.json | sort -u)"
+          [ -n "$keep" ] || { echo "::error::The styles name no map file"; exit 1; }
+          cutoff="$(date -u -d '-40 day' +%Y-%m-%dT%H:%M:%S)"
+          aws s3api list-objects-v2 --bucket "$BUCKET" --prefix tiles/ \
+            --query "Contents[?LastModified<'${cutoff}'].Key" --output text | tr '\t' '\n' |
+            while read -r key; do
+              [ -n "$key" ] && [ "$key" != "None" ] || continue
+              if printf '%s\n' "$keep" | grep -qxF "$key"; then continue; fi
+              echo "Removing $key"
+              aws s3 rm "s3://${BUCKET}/${key}" --only-show-errors
+            done
