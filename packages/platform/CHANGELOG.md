@@ -21,7 +21,9 @@ defined. Nothing else changed for Group, Work or Docs.
 - **School artwork** (`assets/school/**`: lockups, symbol, favicons, app icon, on-brand tile, share
   image) recoloured to `#063F47` with the coverage-preserving recolour of
   `scripts/import-brand-artwork.py`; geometry and the white/ink `munaxa.` wordmark are untouched.
-  As with Work, the product colour is the same on light and dark grounds.
+  The on-dark lockups and the (dark) share image wear `brand.color.light` `#669BA5` instead: abyssal
+  teal is 1.6:1 on the dark card and the mark disappeared. `import-brand-artwork.py` does this for
+  any product in its new `LIFT_ON_DARK` set (School only); the symbol and icons keep `#063F47`.
 
 ### Added
 
