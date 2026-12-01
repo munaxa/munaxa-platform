@@ -300,7 +300,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "identity-bootstrap": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -418,7 +418,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "throwaway-account": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -473,7 +473,7 @@ MANIFEST = {
                     }
                 },
                 "identity-probe": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
                     "secrets": {},
                     "environmentNames": [
                         "NODE_ENV",
@@ -578,7 +578,7 @@ MANIFEST = {
             "service": True,
             "containers": {
                 "identity": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",
@@ -621,6 +621,12 @@ MANIFEST = {
                             "secret": "munaxa-nonprod/identity-oidc-clients",
                             "key": "IDENTITY_OIDC_CLIENT_SECRETS",
                             "version": "3e83e65c-8d47-461f-830f-b70110e5e711"
+                        },
+                        "IDENTITY_OIDC_CLIENT_SECRETS_EXTRA": {
+                            "form": "full",
+                            "secret": "munaxa-nonprod/identity-oidc-client-docs",
+                            "key": "CLIENT_SECRETS",
+                            "version": "dbcdf008-eac0-40b2-be22-99afa234375d"
                         },
                         "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET": {
                             "form": "full",
@@ -717,7 +723,7 @@ MANIFEST = {
                         "IDENTITY_EMAIL_FROM_NAME": "Munaxa",
                         "IDENTITY_EMAIL_TRANSPORT": "resend",
                         "IDENTITY_OIDC_ACCOUNT_INVITES": "enabled",
-                        "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-group|https://school.test.munaxa.com/api/v1/auth/identity/callback",
+                        "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-group|https://school.test.munaxa.com/api/v1/auth/identity/callback;docs-munaxa-group|munaxa-group|https://docs.test.munaxa.com/auth/federation/callback",
                         "IDENTITY_OIDC_INVITE_CLIENTS": "school-munaxa-demo",
                         "IDENTITY_OIDC_PROVIDER": "enabled",
                         "IDENTITY_ORGANISATION_API": "disabled",
@@ -1058,7 +1064,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "school-provision": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",

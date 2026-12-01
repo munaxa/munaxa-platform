@@ -1898,7 +1898,9 @@ run "identity_oidc_invites_on_for_a_customer_organisation" {
   }
 }
 
-run "identity_oidc_invites_refuse_a_shared_organisation" {
+# ADR-0010 (one account, many organisations): an inviting client may share its organisation with
+# another product's client, as Identity itself allows.
+run "identity_oidc_invites_allow_a_shared_organisation" {
   command = plan
   variables {
     identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
@@ -1909,7 +1911,10 @@ run "identity_oidc_invites_refuse_a_shared_organisation" {
     ]
     identity_oidc_invite_clients = ["school-acme"]
   }
-  expect_failures = [var.identity_oidc_invite_clients]
+  assert {
+    condition     = local.identity_oidc_environment["IDENTITY_OIDC_INVITE_CLIENTS"] == "school-acme"
+    error_message = "A client sharing its organisation with another product may still invite."
+  }
 }
 
 run "identity_oidc_invites_refuse_an_unknown_client" {
