@@ -216,3 +216,23 @@ run "docs_munaxa_sign_in_client_starts_with_docs" {
 
   expect_failures = [var.docs_munaxa_sign_in]
 }
+
+run "docs_munaxa_sign_in_client_is_bound_to_one_organisation" {
+  command = plan
+
+  variables {
+    hosts = {
+      identity    = "id.test.munaxa.com"
+      control_api = "control-api.test.munaxa.com"
+      operator    = "operator.test.munaxa.com"
+      work        = "work.test.munaxa.com"
+      school      = "school.test.munaxa.com"
+      docs        = "docs.test.munaxa.com"
+    }
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients    = [{ client_id = "docs-munaxa-group", organisation = "*", redirect_uris = ["https://docs.test.munaxa.com/auth/federation/callback"] }]
+    docs_munaxa_sign_in      = { tenant = "munaxa-internal", client_id = "docs-munaxa-group" }
+  }
+
+  expect_failures = [var.docs_munaxa_sign_in]
+}

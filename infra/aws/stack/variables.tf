@@ -549,9 +549,11 @@ variable "docs_munaxa_sign_in" {
   # Identity must know the client, and send people back to this Docs.
   validation {
     condition = var.docs_munaxa_sign_in == null || try(anytrue([
-      for c in var.identity_oidc_clients : c.client_id == var.docs_munaxa_sign_in.client_id && contains(c.redirect_uris, "https://${var.hosts.docs}/auth/federation/callback")
+      for c in var.identity_oidc_clients : c.client_id == var.docs_munaxa_sign_in.client_id && c.organisation != "*" && contains(c.redirect_uris, "https://${var.hosts.docs}/auth/federation/callback")
     ]), false)
-    error_message = "docs_munaxa_sign_in.client_id must be an identity_oidc_clients entry whose redirect_uris include https://<hosts.docs>/auth/federation/callback."
+    # Bound to one organisation (review L-1): Docs does not read the token's org, so a "*" client
+    # would let people of any organisation it serves into this one tenant.
+    error_message = "docs_munaxa_sign_in.client_id must be an identity_oidc_clients entry bound to one organisation (not *) whose redirect_uris include https://<hosts.docs>/auth/federation/callback."
   }
 }
 
