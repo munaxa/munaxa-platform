@@ -96,7 +96,13 @@ Security notes:
 ## Coordination
 
 - "Load Work demo data in Testing" thread: told the one company is munaxa-group; it loads the Work
-  demo company there today.
+  demo company there at the next Testing up. Its Work pin rides in this PR (commit "Testing: pin Work
+  api and admin at a01a663"): work_api `sha256:d503fbb7...1042e` and work_admin
+  `sha256:65d3d3b9...a32e1` (publish run 46614897876; work#87 demo loader answers Identity's two-step
+  sign-in, review report 2026-12-01-work-demo-loader-mfa-review; work#86 sidebar redesign; work#85
+  OpenSSL 3.5.9-r2). work_migrate stays at ba47826 (no migration). Adds 3 task definitions
+  (work-api, work-admin, work-demo-loader) to the declaration; both digests listed in
+  dssl-exception.tf. Connector tests 164 passed, test_dssl_exception.py 4 passed.
 - "Bring Testing up for owner testing" thread owns the running Testing; the apply in Part 2 runs only
   after the owner's yes.
 - Sign-in without a school code: munaxa-school#45 (other thread) removes the code step for everyone;

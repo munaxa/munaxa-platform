@@ -145,6 +145,11 @@ locals {
     "sha256:88c78d11338044492b2801bf82e70747e61b41dc8ff086c02f217aa241b008b5" = "munaxa-work/api testing-ba47826 (run 46571287700): D-SSL Testing-only"
     "sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635" = "munaxa-work/migrate testing-ba47826 (run 46571287700): D-SSL Testing-only"
     "sha256:6f4bee3aa3b90cb8fafe78d10fe72e24e2a9f9a2dfe1c3f3806d331d61d06f09" = "munaxa-work/admin testing-ba47826 (run 46571287700): D-SSL Testing-only"
+    # Published 1 Dec 2026 by publish-images-testing.yml (run 46614897876, work#85 OpenSSL 3.5.9-r2, #87
+    # demo loader two-step sign-in, #86 sidebar), pinned with the one-test-company apply; the ba47826 Work
+    # api and admin above are no longer pinned.
+    "sha256:d503fbb759210fbb2e9776849324dabf6c95b464adf42fd51ca8f64bfe71042e" = "munaxa-work/api testing-a01a663 (run 46614897876): D-SSL Testing-only"
+    "sha256:65d3d3b9e6cf4470585aded5d42d98bd7376e752a2494f35e36619d4064a32e1" = "munaxa-work/admin testing-a01a663 (run 46614897876): D-SSL Testing-only"
     "sha256:529b43a168d84f26c59e25a1d29fa465e4cd898a0aefcbcda1cd2119a117d9a2" = "munaxa-school/api testing-46940f2 (run 46569731163): D-SSL Testing-only"
     "sha256:a2e82f6e57ce7b68ee071849a8d4b67c16221fa76d117ba8b3725b8c87bfede4" = "munaxa-school/admin testing-46940f2-nonprod (run 46569731163): D-SSL Testing-only"
     "sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3" = "munaxa-school/migrate testing-46940f2 (run 46569731163): D-SSL Testing-only"
