@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Jordan",
+        "note": "Bounding box with a small margin. Add a country as another feature."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [34.85, 29.15],
+            [39.35, 29.15],
+            [39.35, 33.4],
+            [34.85, 33.4],
+            [34.85, 29.15]
+          ]
+        ]
+      }
+    }
+  ]
+}

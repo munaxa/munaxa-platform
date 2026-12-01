@@ -25,6 +25,7 @@ yet; owner steps O-IAM-1 to O-IAM-6). Until those are done, the 8 Nov developmen
 | Path                     | What                                                                                           | Applied by                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `bootstrap/`             | State bucket and key, ECR repositories, workload boundary, a deployer and a CI role per environment, image publishers | Root, in AWS CloudShell (as Docs' bootstrap) |
+| `bootstrap/maps.tf`      | Munaxa's own map: private bucket, CloudFront (`maps.munaxa.com`), certificate, refresh publisher; off until `maps_enabled` ([../maps/README.md](../maps/README.md)) | Root, in AWS CloudShell                    |
 | `stack/`                 | One environment: network, RDS, keys, secret bundles, cluster, ALB, services, operator tasks    | GitHub Actions (`aws-terraform.yml`)       |
 | `stack/envs/<env>.*`     | `nonprod` (on-demand Testing) and `prod`: variables, backend key, declared intent              |                                            |
 | `modules/service/`       | One ECS Fargate service or run-only task, with its roles, security group and routing; its own mocked tests in `tests/` | CI, on every PR |
