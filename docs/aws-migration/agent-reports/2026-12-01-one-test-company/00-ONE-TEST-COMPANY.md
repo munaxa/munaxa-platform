@@ -57,10 +57,19 @@ the 8 KB override limit.
 
 `envs/nonprod.tfvars`: the Testing school's Identity client `school-munaxa-demo` and School's
 `school_identity_sign_in` entry name organisation **munaxa-group** instead of munaxa-test-school.
-Nothing else changes (no image, secret, IAM, service or ALB change; no DNS step).
+Identity api and migrate are re-pinned at the same time to `02e8463` (publish run 46611666239,
+listed in `dssl-exception.tf`): it carries identity#51 (signed-in page instead of "Cannot GET /"
+after joining from an invitation) and identity#53 (sign-in in the product's look); no new
+migration. No secret, IAM, service or ALB change; no DNS step.
 
-Declared plan (`nonprod.expected-changes.json`): **3 task definitions replaced** -
-`module.identity[0]`, `module.school_api[0]`, `aws_ecs_task_definition.school_provision[0]`. The
+Declared plan (`nonprod.expected-changes.json`): **7 task definitions replaced** -
+`module.identity[0]`, `module.migrate["identity"]`, `identity_bootstrap[0]`, `identity_probe[0]`,
+`work_demo_account[0]` (the four use the Identity image), `module.school_api[0]`,
+`school_provision[0]`. The Work pin from the "Load Work demo data in Testing" thread joins this PR
+so the owner approves one apply.
+
+The apply runs only while Testing is down: the stack's own apply plans services off, so it waits
+for the planned down at 12:50 UTC (15:50 Amman) on 1 Dec. The
 manifest (`nonprod.stage-e-tasks.json`), its copy in `e1-task-guard.py` and
 `tests/stage-e-manifest.tftest.hcl` follow the same two values.
 

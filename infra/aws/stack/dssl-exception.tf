@@ -134,8 +134,8 @@ locals {
     # Published from main after the D-SSL renewal to 8 Dec (report 2026-12-01-openssl-exception-renewal),
     # pinned by the full re-pin of 1 Dec 2026. munaxa-docs/antivirus 12b6e07 passed the permanent gate
     # and is not listed.
-    "sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b" = "munaxa-identity/api testing-5090b68 (run 46568986444): D-SSL Testing-only"
-    "sha256:427c9c7996a11e039c4acbf77ea6d273755496362eeed854740e15807dcaceb4" = "munaxa-identity/migrate testing-5090b68 (run 46568986444): D-SSL Testing-only"
+    "sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6" = "munaxa-identity/api testing-02e8463 (run 46611666239): D-SSL Testing-only"
+    "sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e" = "munaxa-identity/migrate testing-02e8463 (run 46611666239): D-SSL Testing-only"
     "sha256:e1371aeba6c5a3c06fc8845a827bd699acc40af7a893daba70f31b14b0202fd0" = "munaxa-control/api testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
     "sha256:ce0cbec22cdefc8d715bb68be3bb6b17da4c4fd7107371a00cc604c92ab1e05d" = "munaxa-control/migrate testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
     "sha256:8f5b8d26169840773405ac02e7e45d4e9708d523b0c7e0d9b84d3b0aa3e89029" = "munaxa-control/portal testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
