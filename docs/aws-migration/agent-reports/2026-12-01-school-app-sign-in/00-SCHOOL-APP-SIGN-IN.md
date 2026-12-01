@@ -9,11 +9,11 @@ Date: 1 December 2026. Requested by Tamer (owner) at 18:13 and 18:14 UTC:
 
 | Repository | Pull request | What it does | State |
 | --- | --- | --- | --- |
-| munaxa-identity | [#60](https://github.com/munaxa/munaxa-identity/pull/60) | ADR-0013: an RFC 8693 token exchange that lets a product's server turn its own app's sign-in into its own session, once | CI green, awaiting merge |
-| munaxa-school | [#51](https://github.com/munaxa/munaxa-school/pull/51) | `POST /api/v1/auth/identity/app-sign-in`, plus the Teacher and Driver apps' own sign-in screens, the Munaxa School logo and new app icons | CI green, awaiting merge |
-| munaxa-platform | [#286](https://github.com/munaxa/munaxa-platform/pull/286) | Terraform: a native client can name its `exchange_clients` | CI green, awaiting merge |
+| munaxa-identity | [#60](https://github.com/munaxa/munaxa-identity/pull/60) | ADR-0013: an RFC 8693 token exchange that lets a product's server turn its own app's sign-in into its own session, once | MERGED `60c4a78` |
+| munaxa-school | [#51](https://github.com/munaxa/munaxa-school/pull/51) | `POST /api/v1/auth/identity/app-sign-in`, plus the Teacher and Driver apps' own sign-in screens, the Munaxa School logo and new app icons | MERGED `cff3aab` |
+| munaxa-platform | [#286](https://github.com/munaxa/munaxa-platform/pull/286) | Terraform: a native client can name its `exchange_clients` | CI green, merged after this report (owner yes) |
 
-Nothing is deployed and Testing is unchanged. Turning it on in Testing needs the owner's yes (see "Testing" below).
+Owner decision card 21:11 UTC: "Yes, merge all four". Nothing is deployed and Testing is unchanged. Turning it on in Testing needs the owner's yes (see "Testing" below).
 
 ## What the person sees
 

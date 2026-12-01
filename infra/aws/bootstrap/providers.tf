@@ -13,3 +13,18 @@ provider "aws" {
     }
   }
 }
+
+# CloudFront takes its certificates from us-east-1 only (maps.tf). Used for that one certificate.
+provider "aws" {
+  alias               = "us_east_1"
+  region              = "us-east-1"
+  allowed_account_ids = [var.account_id]
+
+  default_tags {
+    tags = {
+      Project   = "munaxa"
+      Stack     = "shared-bootstrap"
+      ManagedBy = "terraform/munaxa-platform/infra/aws/bootstrap"
+    }
+  }
+}
