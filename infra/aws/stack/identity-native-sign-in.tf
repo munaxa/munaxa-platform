@@ -66,6 +66,13 @@ variable "work_mobile_android_sha256" {
     condition     = alltrue([for fingerprint in var.work_mobile_android_sha256 : can(regex("^([0-9A-F]{2}:){31}[0-9A-F]{2}$", fingerprint))])
     error_message = "work_mobile_android_sha256: each entry is 32 upper-case hex pairs joined by ':'."
   }
+
+  # The Testing key and its password are public (munaxa-work apps/mobile/android/testing-signing),
+  # so anyone can sign an APK with it. Only Testing may ever vouch for it.
+  validation {
+    condition     = var.environment == "nonprod" || !contains(var.work_mobile_android_sha256, "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F")
+    error_message = "work_mobile_android_sha256: the public Testing signing key is for nonprod only."
+  }
 }
 
 locals {

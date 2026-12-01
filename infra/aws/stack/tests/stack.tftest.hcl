@@ -2412,3 +2412,14 @@ run "work_mobile_android_key_reaches_work_admin_only_when_set" {
     error_message = "The configured fingerprint reaches Work admin's environment."
   }
 }
+
+run "work_mobile_testing_key_is_refused_outside_nonprod" {
+  command = plan
+  variables {
+    environment                = "prod"
+    vpc_cidr                   = "10.131.0.0/16"
+    valkey_image               = "" # production runs no cache sidecar (identity-cache.tftest.hcl)
+    work_mobile_android_sha256 = ["27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F"]
+  }
+  expect_failures = [var.work_mobile_android_sha256]
+}
