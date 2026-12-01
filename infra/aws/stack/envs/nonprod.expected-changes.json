@@ -1,11 +1,7 @@
 {
   "root": "stack-nonprod",
-  "intent": "FULL RE-PIN FOR OWNER TESTING (1 Dec 2026, owner 'Go for test' 06:32 UTC; report 2026-12-01-openssl-exception-renewal; the apply needs the owner's approval click). Every product at its main head after the D-SSL renewal to 2026-12-08: Identity api and migrate at 5090b68, Control api, migrate and portal at 4bdcf7a, Docs api, web, migrate and antivirus at 12b6e07, Work api, admin and migrate at ba47826, School api, admin (-nonprod) and migrate at 46940f2. All from publish-images-testing.yml; every Alpine image listed in dssl-exception.tf, the Ubuntu antivirus image passes the permanent gate. No setting, secret version, IAM, service or ALB change. = 21 task definitions replaced (new revisions), no create, no destroy.",
+  "intent": "ONE TESTING COMPANY FOR EVERY APP (1 Dec 2026, owner: \"make the test unified for all applications like company Munaxa Test\"; report 2026-12-01-one-test-company; the apply needs the owner's approval click). The Testing school munaxa-demo signs in to the Identity organisation munaxa-group, the one Docs and Work already use, instead of munaxa-test-school: identity_oidc_clients and school_identity_sign_in change only that organisation key. Identity api and migrate re-pinned to 02e8463 (identity#51 signed-in page, #53 product look; no migration). Work api and admin re-pinned to a01a663 (work#87 demo loader answers Identity's two-step sign-in, #86 sidebar redesign, #85 OpenSSL 3.5.9-r2; work-migrate unchanged, no migration). School api and admin (-nonprod) re-pinned to 7106ec9 (school#45 no school code, #46 Latin Munaxa; school-migrate unchanged). No secret version, IAM, service or ALB change. = 11 task definitions replaced (identity, identity-migrate, identity-bootstrap, identity-probe, work-demo-account, work-demo-loader, work-api, work-admin, school-api, school-admin, school-provision), no create, no destroy.",
   "changes": [
-    {
-      "address": "aws_ecs_task_definition.docs_provision[0]",
-      "actions": ["delete", "create"]
-    },
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
       "actions": ["delete", "create"]
@@ -27,47 +23,11 @@
       "actions": ["delete", "create"]
     },
     {
-      "address": "module.control_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_migrate[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_portal[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_migrate[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_scanner[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_web[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
       "address": "module.identity[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
       "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
