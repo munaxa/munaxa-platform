@@ -1142,8 +1142,13 @@ run "control_token_delivery_is_write_only_and_nonprod_only" {
 
 # --- Munaxa's own map (maps.tf) ----------------------------------------------------------------
 
-run "maps_are_off_by_default" {
+run "maps_can_be_retired" {
   command = plan
+
+  variables {
+    maps_enabled      = false
+    maps_host_enabled = false
+  }
 
   assert {
     condition = (
@@ -1151,7 +1156,7 @@ run "maps_are_off_by_default" {
       length(aws_acm_certificate.maps) == 0 && length(aws_iam_role.maps_publisher) == 0 &&
       output.maps == null
     )
-    error_message = "Without maps_enabled the bootstrap plan is unchanged (no maps resource)."
+    error_message = "With maps_enabled = false there is no maps resource."
   }
 }
 
@@ -1159,7 +1164,7 @@ run "maps_bucket_is_private_and_read_only_by_its_distribution" {
   command = plan
 
   variables {
-    maps_enabled = true
+    maps_host_enabled = false
   }
 
   assert {
@@ -1289,13 +1294,8 @@ run "maps_publisher_is_main_only_one_workflow_and_this_bucket_only" {
   }
 }
 
-run "maps_host_uses_its_certificate_and_tls_1_2" {
+run "maps_are_on_and_served_on_maps_host_by_default" {
   command = plan
-
-  variables {
-    maps_enabled      = true
-    maps_host_enabled = true
-  }
 
   assert {
     condition = (
@@ -1312,6 +1312,7 @@ run "maps_host_needs_maps" {
   command = plan
 
   variables {
+    maps_enabled      = false
     maps_host_enabled = true
   }
 
