@@ -1,22 +1,5 @@
 {
   "root": "stack-nonprod",
-  "intent": "SCHOOL BUS TRACKING (1 Dec 2026; owner card \"Yes, as recommended\" 13:25 UTC, owner 13:26 UTC Android test first; report 2026-12-01-bus-tracking; the apply needs the owner's approval click, while Testing is down). School api, admin (-nonprod) and migrate at 87f4936 (publish run 46668576622: munaxa-school#48 bus trips from the driver's phone, office Live buses map, stop placement, Munaxa Driver and Teacher app sign-in; migration 20261201140000_bus_trips). school_app_sign_in = {com.munaxa.teacher://signed-in, com.munaxa.driver://signed-in, test_schemes} (platform#280), which adds IDENTITY_APP_REDIRECT_URI and IDENTITY_APP_TEST_SCHEMES=allowed to school-api only. The three new digests are listed in dssl-exception.tf. No secret, IAM, service or ALB change. = 4 task definitions replaced, no create, no destroy.",
-  "changes": [
-    {
-      "address": "aws_ecs_task_definition.school_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    }
-  ]
+  "intent": "SCHOOL BUS TRACKING SWITCH HELD BACK (owner card \"Not yet\", 1 Dec 16:40 UTC): School pins and school_app_sign_in return to what Testing runs (e587509), so this revert alone plans no change. A later Testing change replaces this file with its own intent.",
+  "changes": []
 }

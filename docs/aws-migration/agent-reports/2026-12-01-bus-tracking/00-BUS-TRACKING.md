@@ -1,6 +1,6 @@
 # School bus tracking from the driver's phone (1 Dec 2026)
 
-**Status: DONE in repo, merged; Testing switch prepared (this PR), apply needs the owner's approval click.**
+**Status: DONE in repo, merged. Testing switch HELD BACK: the owner chose "Not yet" (1 Dec 16:40 UTC), so Testing keeps School e587509 and the School pin on main was put back (follow-up PR). When the owner says go, re-apply the pin described below.**
 
 Owner request (1 Dec 13:19 UTC): track school buses with the driver's phone GPS, no hardware.
 Owner card 13:25 UTC "Yes, as recommended". Owner 13:26 UTC: test Android first, iPhone later.

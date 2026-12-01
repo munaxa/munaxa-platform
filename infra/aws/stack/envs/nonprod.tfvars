@@ -131,10 +131,8 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 # at e777115 (run 46648182781: work#88, #89), School api and admin (-nonprod) at e587509 (run
 # 46642822432: school#47 abyssal teal). No migration since the current migrate pins. All listed in
 # dssl-exception.tf.
-# Bus tracking (1 Dec 2026, report 2026-12-01-bus-tracking): School api, admin (-nonprod) and migrate
-# at 87f4936 (publish run 46668576622: munaxa-school#48 bus trips from the driver's phone, office Live
-# buses map, Munaxa Driver and Teacher app sign-in). New migration 20261201140000_bus_trips. Listed in
-# dssl-exception.tf.
+# Bus tracking School at 87f4936 (report 2026-12-01-bus-tracking) is HELD BACK: owner chose "Not yet"
+# (1 Dec 16:40 UTC). Its digests stay listed in dssl-exception.tf for when the owner says go.
 images = {
   identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806"
   identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e"
@@ -148,9 +146,9 @@ images = {
   work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:6e7431982263deadf8d30ec8c5ed2e77f1aa09d11eb977da00b5769987dcca82"
   work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:75e858ddaaf8e12d1fea531e873d534b743e0b7626f9459e1798ed7cf2a371d8"
   work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635"
-  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:6c36e786398970b605eaf3f2ecde152e5856f59a5a9f7b0090cf522f4468a15f"
-  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:bfd3cae55230a7d892c4c623f8d9f293a9a8f9c184e7929d8081701afffed492"
-  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:fa6a7307b59ff0ed0d840b97fe954820b7a72f3dd554054282c624e2fad9ded1"
+  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96"
+  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:c6b8df0147cbf5e03185b4d4e7015455c5c3f06171d58128d8d63c34856efdf6"
+  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3"
 }
 
 # Hardened Identity (AW-01; report 2026-11-11-identity-aw01-remediation). Required by the 2db6ed9
@@ -265,14 +263,6 @@ identity_oidc_clients = [{
 }]
 identity_oidc_invite_clients = ["school-munaxa-demo"]
 school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
-
-# The Munaxa Teacher and Munaxa Driver phone apps sign in with Munaxa through School, which sends
-# the browser back to the app (munaxa-school#48, IDENTITY_APP_REDIRECT_URI). Testing builds use app
-# schemes; test_schemes is refused in prod (variables.tf), where only verified https links count.
-school_app_sign_in = {
-  returns      = ["com.munaxa.teacher://signed-in", "com.munaxa.driver://signed-in"]
-  test_schemes = true
-}
 
 # The Testing school and its first SchoolAdmin (ops.tf school-provision, munaxa-school#34). The
 # administrator's address is only in the one-run secret munaxa-nonprod/school-provision/munaxa-demo.
