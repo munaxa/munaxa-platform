@@ -1,13 +1,21 @@
 {
   "root": "stack-nonprod",
-  "intent": "ONE-ACCOUNT ROLL (30 Nov 2026, report 2026-11-30-testing-latest-main; owner decision card 12:33 UTC 'Yes, roll it in today'; the apply needs the owner's approval click). One account per person across organisations (munaxa-identity ADR-0010): Identity api and migrate at b770a4e (identity#48, adds migration 20261202090000_identity_person_memberships, no configuration change), Control api, migrate and portal at 3fe205f (control#22 School creation on the customer page, control#23 plan feature picker), Work api, admin and migrate at 346ca8b (work#79 'Switch organisation' link). All from publish-images-testing.yml under D-SSL-2026-11 and listed in dssl-exception.tf. No setting, secret version, IAM, service or ALB change. = 12 task definitions replaced (new revisions): identity, identity-bootstrap, identity-probe, work-demo-account (Identity api image), identity-migrate, control-api, control-migrate, control-portal, work-api, work-admin, work-migrate, work-demo-loader (Work api image). No create, no destroy.",
+  "intent": "FULL RE-PIN FOR OWNER TESTING (1 Dec 2026, owner 'Go for test' 06:32 UTC; report 2026-12-01-openssl-exception-renewal; the apply needs the owner's approval click). Every product at its main head after the D-SSL renewal to 2026-12-08: Identity api and migrate at 5090b68, Control api, migrate and portal at 4bdcf7a, Docs api, web, migrate and antivirus at 12b6e07, Work api, admin and migrate at ba47826, School api, admin (-nonprod) and migrate at 46940f2. All from publish-images-testing.yml; every Alpine image listed in dssl-exception.tf, the Ubuntu antivirus image passes the permanent gate. No setting, secret version, IAM, service or ALB change. = 21 task definitions replaced (new revisions), no create, no destroy.",
   "changes": [
+    {
+      "address": "aws_ecs_task_definition.docs_provision[0]",
+      "actions": ["delete", "create"]
+    },
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
       "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.identity_probe[0]",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "aws_ecs_task_definition.school_provision[0]",
       "actions": ["delete", "create"]
     },
     {
@@ -31,6 +39,22 @@
       "actions": ["delete", "create"]
     },
     {
+      "address": "module.docs_api[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.docs_migrate[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.docs_scanner[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.docs_web[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
       "address": "module.identity[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
@@ -39,7 +63,19 @@
       "actions": ["delete", "create"]
     },
     {
+      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
       "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.school_admin[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.school_api[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
