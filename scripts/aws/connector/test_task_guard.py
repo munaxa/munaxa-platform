@@ -465,13 +465,19 @@ class Discover(unittest.TestCase):
         self.assertEqual(guard(fake, FAMILY="munaxa-nonprod-identity-bootstrap")["result"], "PASS")
 
     def test_pass_c_an_empty_value_ecs_omits_still_passes(self):
+        # ECS drops an environment entry's empty value. Nonprod now sets the default organisation
+        # (one test company, 1 Dec 2026), so the case is built: the guard expects "", the task
+        # definition carries the entry without a value.
         fake = FakeEcs()
         td = render("munaxa-nonprod-identity", 2)
         for e in container(td, "identity")["environment"]:
             if e["name"] == "IDENTITY_DEFAULT_ORGANISATION":
-                self.assertEqual(e.pop("value"), "")
+                e.pop("value")
         fake.register("munaxa-nonprod-identity", td)
-        self.assertEqual(guard(fake, FAMILY="munaxa-nonprod-identity")["result"], "PASS")
+        expected = '"IDENTITY_DEFAULT_ORGANISATION": "munaxa-group",'
+        self.assertEqual(SCRIPT.count(expected), 1)
+        script = SCRIPT.replace(expected, '"IDENTITY_DEFAULT_ORGANISATION": "",')
+        self.assertEqual(guard(fake, script=script, FAMILY="munaxa-nonprod-identity")["result"], "PASS")
 
     def test_pass_c_a_correctly_named_volume_with_another_source_fails(self):
         for extra in ({"efsVolumeConfiguration": {"fileSystemId": "fs-1"}}, {"host": {"sourcePath": "/"}}, {"configuredAtLaunch": True}):

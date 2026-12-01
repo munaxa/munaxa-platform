@@ -574,7 +574,7 @@
             "CSRF_TRUSTED_ORIGINS": "https://id.test.munaxa.com,https://work.test.munaxa.com,https://operator-test.munaxa.com",
             "IDENTITY_AUTH_AUDIENCE": "munaxa-work,munaxa-control",
             "IDENTITY_BASE_URL": "https://id.test.munaxa.com",
-            "IDENTITY_DEFAULT_ORGANISATION": "",
+            "IDENTITY_DEFAULT_ORGANISATION": "munaxa-group",
             "IDENTITY_EMAIL_FROM": "no-reply@mail.munaxa.com",
             "IDENTITY_EMAIL_FROM_NAME": "Munaxa",
             "IDENTITY_EMAIL_TRANSPORT": "resend",

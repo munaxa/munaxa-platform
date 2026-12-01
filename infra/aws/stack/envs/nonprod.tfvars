@@ -199,6 +199,12 @@ work_grant_transport = {
 }
 identity_organisation_api = "disabled"
 
+# Testing only: every app shares the organisation munaxa-group (report 2026-12-01-one-test-company),
+# so Identity's own sign-in page needs no "Organisation" box. munaxa-identity#53 review (Low): a
+# default organisation sends School sign-ins that name no school to it; acceptable here because the
+# Testing school is on munaxa-group too. Never set in production.
+identity_default_organisation = "munaxa-group"
+
 # Company sign-in (munaxa-identity#32, ADR-0007; munaxa-identity docs/runbooks/sso.md; report
 # 2026-11-29-identity-microsoft-sign-in). On 29 Nov 2026 the owner registered Munaxa with Microsoft
 # Entra (multitenant) and Google (Web client, External, in production), redirect URI
