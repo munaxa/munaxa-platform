@@ -2022,6 +2022,7 @@ run "school_app_sign_in_test_schemes_refused_in_prod" {
 
   variables {
     environment              = "prod"
+    valkey_image             = "" # production never has the sidecar (variables.tf)
     identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
     identity_oidc_clients = [
       { client_id = "school-al-noor", organisation = "al-noor", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
