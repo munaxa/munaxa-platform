@@ -54,7 +54,7 @@ export const Typography: Story = {
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Arabic</p>
             <p dir="rtl" className="text-xl">
-              منصة مناقسة — نظام تصميم واحد لأربع منتجات
+              منصة Munaxa — نظام تصميم واحد لأربع منتجات
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-5">
