@@ -600,7 +600,7 @@
             "LOG_PRETTY": "false",
             "MFA_ENCRYPTION_PRIMARY_KID": "mfa-nonprod-2026-11",
             "MFA_POLICY": "privileged",
-            "MFA_PRIVILEGED_ROLES": "control-operator-admin,control-operator-viewer,work-org-admin,work-hr-admin,work-hr-officer,work-payroll-admin,work-payroll-approver,work-testing-org-admin,work-testing-hr-officer,work-testing-time-leave-officer,work-testing-payroll-preparer,work-testing-payroll-approver,work-testing-recruiter,work-testing-manager,work-staging-operator,work-staging-recruiter",
+            "MFA_PRIVILEGED_ROLES": "control-operator-admin,control-operator-viewer",
             "NODE_ENV": "production",
             "PORT": "4001",
             "TRUST_PROXY_HOPS": "1"
