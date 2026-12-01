@@ -40,3 +40,23 @@ output "session_deployer_role_arns" {
   description = "AWS_DEPLOYER_ROLE_ARN as an environment variable of aws-nonprod-session."
   value       = { for k, r in aws_iam_role.deployer_session : k => r.arn }
 }
+
+output "maps" {
+  description = "Munaxa's own map (maps.tf): the publisher role for the maps-publish environment's AWS_MAPS_PUBLISHER_ROLE_ARN and MAPS_BUCKET variables, the distribution name for the maps_host CNAME, and the certificate's DNS validation record."
+  value = var.maps_enabled ? {
+    bucket              = aws_s3_bucket.maps[0].bucket
+    publisher_role_arn  = aws_iam_role.maps_publisher[0].arn
+    distribution_id     = aws_cloudfront_distribution.maps[0].id
+    distribution_domain = aws_cloudfront_distribution.maps[0].domain_name
+    host                = var.maps_host
+    host_enabled        = var.maps_host_enabled
+    certificate_status  = aws_acm_certificate.maps[0].status
+    certificate_dns_records = [
+      for o in aws_acm_certificate.maps[0].domain_validation_options : {
+        name  = o.resource_record_name
+        type  = o.resource_record_type
+        value = o.resource_record_value
+      }
+    ]
+  } : null
+}
