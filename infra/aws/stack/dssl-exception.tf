@@ -150,8 +150,8 @@ locals {
     # api and admin above are no longer pinned.
     "sha256:d503fbb759210fbb2e9776849324dabf6c95b464adf42fd51ca8f64bfe71042e" = "munaxa-work/api testing-a01a663 (run 46614897876): D-SSL Testing-only"
     "sha256:65d3d3b9e6cf4470585aded5d42d98bd7376e752a2494f35e36619d4064a32e1" = "munaxa-work/admin testing-a01a663 (run 46614897876): D-SSL Testing-only"
-    "sha256:529b43a168d84f26c59e25a1d29fa465e4cd898a0aefcbcda1cd2119a117d9a2" = "munaxa-school/api testing-46940f2 (run 46569731163): D-SSL Testing-only"
-    "sha256:a2e82f6e57ce7b68ee071849a8d4b67c16221fa76d117ba8b3725b8c87bfede4" = "munaxa-school/admin testing-46940f2-nonprod (run 46569731163): D-SSL Testing-only"
+    "sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24" = "munaxa-school/api testing-7106ec9 (run 46614859437): D-SSL Testing-only"
+    "sha256:4f215b1e6e1688bfefb39d4419c950863e6d07644e4746f1b8e4f012b9922d6b" = "munaxa-school/admin testing-7106ec9-nonprod (run 46614859437): D-SSL Testing-only"
     "sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3" = "munaxa-school/migrate testing-46940f2 (run 46569731163): D-SSL Testing-only"
   }
 }

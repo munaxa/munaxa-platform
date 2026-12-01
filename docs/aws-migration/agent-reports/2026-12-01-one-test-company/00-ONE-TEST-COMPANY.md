@@ -66,10 +66,12 @@ Declared plan (`nonprod.expected-changes.json`): **7 task definitions replaced**
 `module.identity[0]`, `module.migrate["identity"]`, `identity_bootstrap[0]`, `identity_probe[0]`,
 `work_demo_account[0]` (the four use the Identity image), `module.school_api[0]`,
 `school_provision[0]`. The Work pin from the "Load Work demo data in Testing" thread joins this PR
-so the owner approves one apply.
+so the owner approves one apply, and School api and admin are re-pinned at `7106ec9` (school#45:
+sign in without a school code; run 46614859437). Final declaration: **11 task definitions**.
 
-The apply runs only while Testing is down: the stack's own apply plans services off, so it waits
-for the planned down at 12:50 UTC (15:50 Amman) on 1 Dec. The
+The apply runs only while Testing is down (the stack's own apply plans services off). The owner
+asked at 09:13 UTC to stop the test and update everything at once; Testing went down at ~09:20 UTC
+(run 46614453153, H-20 schedules removed). The
 manifest (`nonprod.stage-e-tasks.json`), its copy in `e1-task-guard.py` and
 `tests/stage-e-manifest.tftest.hcl` follow the same two values.
 
