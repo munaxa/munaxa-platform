@@ -1,7 +1,8 @@
 # TEMPORARY: owner decision D-SSL (22 Nov 2026), Testing-only acceptance of the OpenSSL 3.5.9-r1 HIGH
 # findings (CVE-2026-107493, -107494, -121482, -124709, -84786 in libssl3/libcrypto3) for the first
 # Docs Testing deployment and its dependencies (Identity, Control, Docs), extended on 26 Nov 2026 to
-# Work (12:35 UTC) and School (21:30 UTC). Expires 2026-12-01T00:00:00Z.
+# Work (12:35 UTC) and School (21:30 UTC). Renewed by owner decision 1 Dec 2026 03:17 UTC (OpenSSL
+# 3.5.10 still unreleased; same CVEs, Testing only): expires 2026-12-08T00:00:00Z (was 2026-12-01).
 # The product repositories' scan wrapper (.github/scripts/scan-image-testing.sh) decides which images
 # may be published under it; this file keeps those images out of production and fails closed on expiry:
 #
@@ -15,7 +16,7 @@
 # digest below to withdrawn-images.tf, then delete this file and modules/image-exception-guard, in one
 # reviewed PR (report 2026-11-22-testing-temporary-openssl-acceptance, file 02).
 locals {
-  dssl_exception_expires_utc = "2026-12-01T00:00:00Z"
+  dssl_exception_expires_utc = "2026-12-08T00:00:00Z"
 
   dssl_testing_only_image_digests = {
     # "sha256:<64 hex>" = "munaxa-docs/api <commit>: D-SSL Testing-only"

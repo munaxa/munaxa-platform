@@ -35,7 +35,7 @@ class DsslGuard(unittest.TestCase):
         self.assertNotRegex(prod, r"sha256:[0-9a-f]{64}", "no digest in production tfvars while the D-SSL exception exists")
 
     def test_expiry_is_the_owner_cutoff(self):
-        self.assertRegex(self.guard, r'dssl_exception_expires_utc\s*=\s*"2026-12-01T00:00:00Z"')
+        self.assertRegex(self.guard, r'dssl_exception_expires_utc\s*=\s*"2026-12-08T00:00:00Z"')
 
     def test_the_guard_uses_the_real_plan_time(self):
         self.assertRegex(self.guard, r"now_utc\s*=\s*plantimestamp\(\)")

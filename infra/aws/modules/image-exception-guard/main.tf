@@ -10,7 +10,7 @@
 #   E-1  from the expiry on, Testing cannot be started (services or edge on) with a Testing-only digest
 #        pinned; a `down` plan (both switches off) still works, so cleanup is never blocked;
 #   T-1  the expiry and the plan time must be valid RFC 3339 UTC, and the expiry no later than the
-#        hard cutoff 2026-12-01T00:00:00Z.
+#        hard cutoff 2026-12-08T00:00:00Z.
 
 locals {
   pinned_digests      = [for v in values(var.images) : try(regex("sha256:[0-9a-f]{64}$", v), "") if v != ""]

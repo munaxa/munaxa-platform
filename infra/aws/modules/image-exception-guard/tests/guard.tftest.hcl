@@ -1,7 +1,7 @@
 # The D-SSL image exception guard (main.tf). No provider, no AWS call.
 variables {
   environment          = "nonprod"
-  expires_utc          = "2026-12-01T00:00:00Z"
+  expires_utc          = "2026-12-08T00:00:00Z"
   now_utc              = "2026-11-25T12:00:00Z"
   sessions_running     = true
   testing_only_digests = ["sha256:1111111111111111111111111111111111111111111111111111111111111111"]
@@ -21,19 +21,19 @@ run "testing_before_expiry_is_allowed" {
 
 run "testing_last_second_before_expiry" {
   command = plan
-  variables { now_utc = "2026-11-30T23:59:59Z" }
+  variables { now_utc = "2026-12-07T23:59:59Z" }
 }
 
 run "testing_after_expiry_refuses_up" {
   command = plan
-  variables { now_utc = "2026-12-01T00:00:00Z" }
+  variables { now_utc = "2026-12-08T00:00:00Z" }
   expect_failures = [var.images]
 }
 
 run "testing_after_expiry_still_allows_down" {
   command = plan
   variables {
-    now_utc          = "2026-12-05T00:00:00Z"
+    now_utc          = "2026-12-12T00:00:00Z"
     sessions_running = false
   }
   assert {
@@ -45,7 +45,7 @@ run "testing_after_expiry_still_allows_down" {
 run "testing_after_expiry_without_testing_only_images_runs" {
   command = plan
   variables {
-    now_utc = "2026-12-05T00:00:00Z"
+    now_utc = "2026-12-12T00:00:00Z"
     images  = { docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:3333333333333333333333333333333333333333333333333333333333333333" }
   }
 }
