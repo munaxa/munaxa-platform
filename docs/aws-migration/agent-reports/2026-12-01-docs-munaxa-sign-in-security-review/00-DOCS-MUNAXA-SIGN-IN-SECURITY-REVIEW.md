@@ -16,7 +16,7 @@ Focus asked: tenant binding of the configured client; login CSRF/state with no t
 
 ## Verdict
 
-**No Critical, High or Medium findings. 3 Low, 5 Info.** The three PRs may merge after CI under the standing merge rule. L-1 is a one-line Terraform validation and is best added to platform#274 before the Testing switch; L-2 and L-3 can follow.
+**No Critical, High or Medium findings. 3 Low (all fixed and verified, see 01-FIX-VERIFICATION.md), 5 Info.** The three PRs may merge after CI under the standing merge rule. L-1 is a one-line Terraform validation and is best added to platform#274 before the Testing switch; L-2 and L-3 can follow.
 
 ## What holds (checked in code)
 
