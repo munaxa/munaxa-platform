@@ -1,50 +1,14 @@
 {
   "root": "stack-nonprod",
-  "intent": "DOCS SIGNS IN WITH MUNAXA + COMBINED RE-PIN (1 Dec 2026; owner: \"Work and docs asks for organization\", card 11:56 UTC \"Yes, do all Testing steps\"; owner 11:58 UTC \"when test it again it should have all requested done\"; report 2026-12-01-docs-sign-in-with-munaxa; the apply needs the owner's approval click, while Testing is down). docs_munaxa_sign_in = {munaxa-internal, docs-munaxa-group}; identity_oidc_clients gains docs-munaxa-group (organisation munaxa-group, https://docs.test.munaxa.com/auth/federation/callback); secret_version_ids gains identity-oidc-client-docs dbcdf008 (secret created inside AWS by the root connector, value never shown). Identity api at 24f8650 (identity#53-#57: product colours, two-step page colours, admin two-step reset and recovery codes page, no organisation box, IDENTITY_OIDC_CLIENT_SECRETS_EXTRA; identity_migrate unchanged, no migration). Docs api and web at 4f7cb2e (docs#198 one-click Munaxa sign-in, Latin Munaxa; docs_migrate and antivirus unchanged, no migration). Work api and admin at e777115 (work#88 two-step link names Work, #89 admins reset a member's two-step; work_migrate unchanged, no migration). School api and admin (-nonprod) at e587509 (school#47 abyssal teal; school_migrate unchanged). All Alpine images listed in dssl-exception.tf. Identity execution policy gains GetSecretValue on munaxa-nonprod/identity-oidc-client-docs (IDENTITY_OIDC_CLIENT_SECRETS_EXTRA), docs-api's the same (MUNAXA_SIGN_IN_CLIENT_SECRETS). Also platform#272 (merged, not yet applied: identity_token_product_grants omit, identity_default_organisation munaxa-group), which changes only the Identity task definition already listed. No service, ALB or other IAM change. = 13 task definitions replaced, 2 IAM policies updated in place, no create, no destroy.",
+  "intent": "SCHOOL BUS TRACKING (1 Dec 2026; owner card \"Yes, as recommended\" 13:25 UTC, owner 13:26 UTC Android test first; report 2026-12-01-bus-tracking; the apply needs the owner's approval click, while Testing is down). School api, admin (-nonprod) and migrate at 87f4936 (publish run 46668576622: munaxa-school#48 bus trips from the driver's phone, office Live buses map, stop placement, Munaxa Driver and Teacher app sign-in; migration 20261201140000_bus_trips). school_app_sign_in = {com.munaxa.teacher://signed-in, com.munaxa.driver://signed-in, test_schemes} (platform#280), which adds IDENTITY_APP_REDIRECT_URI and IDENTITY_APP_TEST_SCHEMES=allowed to school-api only. The three new digests are listed in dssl-exception.tf. No secret, IAM, service or ALB change. = 4 task definitions replaced, no create, no destroy.",
   "changes": [
-    {
-      "address": "aws_ecs_task_definition.docs_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_bootstrap[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_probe[0]",
-      "actions": ["delete", "create"]
-    },
     {
       "address": "aws_ecs_task_definition.school_provision[0]",
       "actions": ["delete", "create"]
     },
     {
-      "address": "aws_ecs_task_definition.work_demo_account[0]",
+      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_loader[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_api[0].aws_iam_role_policy.execution",
-      "actions": ["update"]
-    },
-    {
-      "address": "module.docs_web[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.identity[0].aws_iam_role_policy.execution",
-      "actions": ["update"]
     },
     {
       "address": "module.school_admin[0].aws_ecs_task_definition.this",
@@ -52,14 +16,6 @@
     },
     {
       "address": "module.school_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.work_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.work_api[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     }
   ]

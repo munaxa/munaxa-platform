@@ -1981,6 +1981,75 @@ run "school_identity_sign_in_paired_with_identity" {
   }
 }
 
+run "school_app_sign_in_returns_to_the_staff_apps" {
+  command = plan
+
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients = [
+      { client_id = "school-al-noor", organisation = "al-noor", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
+    ]
+    school_identity_sign_in = [{ school = "al-noor", client_id = "school-al-noor", organisation = "al-noor" }]
+    school_app_sign_in      = { returns = ["com.munaxa.teacher://signed-in", "com.munaxa.driver://signed-in"], test_schemes = true }
+  }
+
+  assert {
+    condition     = local.school_identity_environment["IDENTITY_APP_REDIRECT_URI"] == "com.munaxa.teacher://signed-in,com.munaxa.driver://signed-in"
+    error_message = "School lists every staff app's return address, in order (the first is the default)."
+  }
+  assert {
+    condition     = local.school_identity_environment["IDENTITY_APP_TEST_SCHEMES"] == "allowed"
+    error_message = "Test schemes are switched on only when asked for."
+  }
+}
+
+run "school_app_sign_in_https_only_without_test_schemes" {
+  command = plan
+
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients = [
+      { client_id = "school-al-noor", organisation = "al-noor", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
+    ]
+    school_identity_sign_in = [{ school = "al-noor", client_id = "school-al-noor", organisation = "al-noor" }]
+    school_app_sign_in      = { returns = ["com.munaxa.driver://signed-in"] }
+  }
+  expect_failures = [var.school_app_sign_in]
+}
+
+run "school_app_sign_in_test_schemes_refused_in_prod" {
+  command = plan
+
+  variables {
+    environment              = "prod"
+    valkey_image             = "" # production never has the sidecar (variables.tf)
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients = [
+      { client_id = "school-al-noor", organisation = "al-noor", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
+    ]
+    school_identity_sign_in = [{ school = "al-noor", client_id = "school-al-noor", organisation = "al-noor" }]
+    school_app_sign_in      = { returns = ["com.munaxa.driver://signed-in"], test_schemes = true }
+  }
+  expect_failures = [var.school_app_sign_in]
+}
+
+run "school_app_sign_in_off_adds_nothing" {
+  command = plan
+
+  variables {
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    identity_oidc_clients = [
+      { client_id = "school-al-noor", organisation = "al-noor", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] },
+    ]
+    school_identity_sign_in = [{ school = "al-noor", client_id = "school-al-noor", organisation = "al-noor" }]
+  }
+
+  assert {
+    condition     = !contains(keys(local.school_identity_environment), "IDENTITY_APP_REDIRECT_URI") && !contains(keys(local.school_identity_environment), "IDENTITY_APP_TEST_SCHEMES")
+    error_message = "Without school_app_sign_in the apps stay off."
+  }
+}
+
 run "school_identity_sign_in_needs_the_identity_client" {
   command = plan
   variables {
