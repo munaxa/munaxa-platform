@@ -2391,3 +2391,24 @@ run "native_client_with_a_private_use_scheme_is_refused" {
   }
   expect_failures = [var.identity_native_clients]
 }
+
+# The Work Android app's App Link keys (identity-native-sign-in.tf): only keytool-shaped SHA-256
+# fingerprints are published, so a typo cannot vouch for a key nobody meant to trust.
+run "work_mobile_android_key_must_be_a_sha256_fingerprint" {
+  command = plan
+  variables {
+    work_mobile_android_sha256 = ["27:90:29:2d:90:58"]
+  }
+  expect_failures = [var.work_mobile_android_sha256]
+}
+
+run "work_mobile_android_key_reaches_work_admin_only_when_set" {
+  command = plan
+  variables {
+    work_mobile_android_sha256 = ["27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F"]
+  }
+  assert {
+    condition     = local.work_mobile_environment.WORK_MOBILE_ANDROID_SHA256 == "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F"
+    error_message = "The configured fingerprint reaches Work admin's environment."
+  }
+}

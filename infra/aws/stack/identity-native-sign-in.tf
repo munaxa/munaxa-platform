@@ -52,3 +52,24 @@ locals {
     IDENTITY_NATIVE_CLIENTS = join(";", [for client in var.identity_native_clients : "${client.id}|${join(" ", client.redirect_uris)}"])
   }
 }
+
+# The Munaxa Work Android app's signing keys, by SHA-256 certificate fingerprint (as keytool prints
+# it). Work admin publishes them in /.well-known/assetlinks.json on the Work host, so Android opens
+# the app, and only the app, for the sign-in return link https://<work host>/app/signed-in. Empty
+# publishes nothing (404), and the browser keeps the return link instead.
+variable "work_mobile_android_sha256" {
+  description = "SHA-256 signing-certificate fingerprints of the Munaxa Work Android app, published in the Work host's assetlinks.json."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for fingerprint in var.work_mobile_android_sha256 : can(regex("^([0-9A-F]{2}:){31}[0-9A-F]{2}$", fingerprint))])
+    error_message = "work_mobile_android_sha256: each entry is 32 upper-case hex pairs joined by ':'."
+  }
+}
+
+locals {
+  work_mobile_environment = length(var.work_mobile_android_sha256) == 0 ? {} : {
+    WORK_MOBILE_ANDROID_SHA256 = join(",", var.work_mobile_android_sha256)
+  }
+}

@@ -673,12 +673,12 @@ module "work_admin" {
   image                    = var.images.work_admin
   port                     = 3001
   readonly_root_filesystem = false # Next.js writes its cache
-  environment = {
+  environment = merge({
     NODE_ENV             = "production"
     PORT                 = "3001"
     WORK_API_URL         = "http://work-api.${aws_service_discovery_private_dns_namespace.main.name}:3000"
     PLATFORM_SIGN_IN_URL = "${local.https.work}/api/auth/login"
-  }
+  }, local.work_mobile_environment)
 
   create_service    = local.running
   desired_count     = var.desired_counts["work-admin"]
