@@ -153,6 +153,12 @@ locals {
     "sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24" = "munaxa-school/api testing-7106ec9 (run 46614859437): D-SSL Testing-only"
     "sha256:4f215b1e6e1688bfefb39d4419c950863e6d07644e4746f1b8e4f012b9922d6b" = "munaxa-school/admin testing-7106ec9-nonprod (run 46614859437): D-SSL Testing-only"
     "sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3" = "munaxa-school/migrate testing-46940f2 (run 46569731163): D-SSL Testing-only"
+    # Published 1 Dec 2026 by publish-images-testing.yml, pinned by the Docs sign-in combined apply (report 2026-12-01-docs-sign-in-with-munaxa).
+    "sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806" = "munaxa-identity/api testing-24f8650 (run 46643625538): D-SSL Testing-only"
+    "sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96" = "munaxa-school/api testing-e587509 (run 46642822432): D-SSL Testing-only"
+    "sha256:c6b8df0147cbf5e03185b4d4e7015455c5c3f06171d58128d8d63c34856efdf6" = "munaxa-school/admin testing-e587509-nonprod (run 46642822432): D-SSL Testing-only"
+    "sha256:ec0d0be090f6732259bb519b927d18c22f85daf2ed09b94686d79a3a8217edec" = "munaxa-work/api testing-97b034f (run 46640241223): D-SSL Testing-only"
+    "sha256:e7db031b10a6ea6c602121d883540797bfc602358101a8081217af4e65f64795" = "munaxa-work/admin testing-97b034f (run 46640241223): D-SSL Testing-only"
   }
 }
 

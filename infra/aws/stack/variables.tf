@@ -558,7 +558,7 @@ variable "docs_munaxa_sign_in" {
 }
 
 variable "identity_oidc_invite_clients" {
-  description = "Clients of identity_oidc_clients that may invite people into their own organisation (POST /api/auth/oidc/accounts, munaxa-identity#38-#40): IDENTITY_OIDC_ACCOUNT_INVITES=enabled and IDENTITY_OIDC_INVITE_CLIENTS. One Identity organisation per customer: an inviting client must be the only client of its organisation (Identity refuses to start otherwise). The invitation is an email, so it needs identity_email_config. Empty leaves invitations off."
+  description = "Clients of identity_oidc_clients that may invite people into their own organisation (POST /api/auth/oidc/accounts, munaxa-identity#38-#40): IDENTITY_OIDC_ACCOUNT_INVITES=enabled and IDENTITY_OIDC_INVITE_CLIENTS. An inviting client may share its organisation with other products' clients (ADR-0010 one account, many organisations; munaxa-identity no longer refuses it): each product still decides access by its own roles, and Docs Munaxa sign-in keeps just-in-time accounts off unless that customer turns them on. The invitation is an email, so it needs identity_email_config. Empty leaves invitations off."
   type        = list(string)
   default     = []
 
@@ -571,12 +571,6 @@ variable "identity_oidc_invite_clients" {
   validation {
     condition     = alltrue([for id in var.identity_oidc_invite_clients : contains([for c in var.identity_oidc_clients : c.client_id], id)])
     error_message = "identity_oidc_invite_clients names a client that is not in identity_oidc_clients."
-  }
-
-  validation {
-    condition = alltrue([for c in var.identity_oidc_clients : !contains(var.identity_oidc_invite_clients, c.client_id) ||
-    length([for o in var.identity_oidc_clients : o if lower(o.organisation) == lower(c.organisation)]) == 1])
-    error_message = "An inviting client must be the only client of its Identity organisation: give that customer its own organisation."
   }
 
   validation {

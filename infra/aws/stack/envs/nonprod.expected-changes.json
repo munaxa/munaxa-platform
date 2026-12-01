@@ -1,7 +1,11 @@
 {
   "root": "stack-nonprod",
-  "intent": "ONE TESTING COMPANY FOR EVERY APP (1 Dec 2026, owner: \"make the test unified for all applications like company Munaxa Test\"; report 2026-12-01-one-test-company; the apply needs the owner's approval click). The Testing school munaxa-demo signs in to the Identity organisation munaxa-group, the one Docs and Work already use, instead of munaxa-test-school: identity_oidc_clients and school_identity_sign_in change only that organisation key. Identity api and migrate re-pinned to 02e8463 (identity#51 signed-in page, #53 product look; no migration). Work api and admin re-pinned to a01a663 (work#87 demo loader answers Identity's two-step sign-in, #86 sidebar redesign, #85 OpenSSL 3.5.9-r2; work-migrate unchanged, no migration). School api and admin (-nonprod) re-pinned to 7106ec9 (school#45 no school code, #46 Latin Munaxa; school-migrate unchanged). No secret version, IAM, service or ALB change. = 11 task definitions replaced (identity, identity-migrate, identity-bootstrap, identity-probe, work-demo-account, work-demo-loader, work-api, work-admin, school-api, school-admin, school-provision), no create, no destroy.",
+  "intent": "DOCS SIGNS IN WITH MUNAXA + COMBINED RE-PIN (1 Dec 2026; owner: \"Work and docs asks for organization\", card 11:56 UTC \"Yes, do all Testing steps\"; owner 11:58 UTC \"when test it again it should have all requested done\"; report 2026-12-01-docs-sign-in-with-munaxa; the apply needs the owner's approval click, while Testing is down). docs_munaxa_sign_in = {munaxa-internal, docs-munaxa-group}; identity_oidc_clients gains docs-munaxa-group (organisation munaxa-group, https://docs.test.munaxa.com/auth/federation/callback); secret_version_ids gains identity-oidc-client-docs dbcdf008 (secret created inside AWS by the root connector, value never shown). Identity api at 24f8650 (identity#53-#57: product colours, two-step page colours, admin two-step reset and recovery codes page, no organisation box, IDENTITY_OIDC_CLIENT_SECRETS_EXTRA; identity_migrate unchanged, no migration). Docs api and web at 4f7cb2e (docs#198 one-click Munaxa sign-in, Latin Munaxa; docs_migrate and antivirus unchanged, no migration). Work api and admin at 97b034f (work#88 two-step link names Work; work_migrate unchanged). School api and admin (-nonprod) at e587509 (school#47 abyssal teal; school_migrate unchanged). All Alpine images listed in dssl-exception.tf. Identity execution policy gains GetSecretValue on munaxa-nonprod/identity-oidc-client-docs (IDENTITY_OIDC_CLIENT_SECRETS_EXTRA), docs-api's the same (MUNAXA_SIGN_IN_CLIENT_SECRETS). No service, ALB or other IAM change. = 13 task definitions replaced, 2 IAM policies updated in place, no create, no destroy.",
   "changes": [
+    {
+      "address": "aws_ecs_task_definition.docs_provision[0]",
+      "actions": ["delete", "create"]
+    },
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
       "actions": ["delete", "create"]
@@ -23,12 +27,24 @@
       "actions": ["delete", "create"]
     },
     {
+      "address": "module.docs_api[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.docs_api[0].aws_iam_role_policy.execution",
+      "actions": ["update"]
+    },
+    {
+      "address": "module.docs_web[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
       "address": "module.identity[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
-      "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
+      "address": "module.identity[0].aws_iam_role_policy.execution",
+      "actions": ["update"]
     },
     {
       "address": "module.school_admin[0].aws_ecs_task_definition.this",
