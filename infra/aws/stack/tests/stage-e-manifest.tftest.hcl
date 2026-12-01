@@ -240,7 +240,9 @@ run "stage_e_task_definitions_match_the_manifest" {
       work_token_grants             = "accept"
       work_token_grants_until       = "2027-01-31"
     }
-    identity_organisation_api = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_ORGANISATION_API
+    # The default organisation (envs/nonprod.tfvars, 1 Dec 2026): from the manifest.
+    identity_default_organisation = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_DEFAULT_ORGANISATION
+    identity_organisation_api     = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_ORGANISATION_API
     identity_probe_source = {
       commit = "0123456789abcdef0123456789abcdef01234567"
       sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
