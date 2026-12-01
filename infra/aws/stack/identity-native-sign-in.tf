@@ -26,16 +26,27 @@ variable "identity_native_sign_in" {
 }
 
 variable "identity_native_clients" {
-  description = "Native app clients (IDENTITY_NATIVE_CLIENTS): each a client id and its exact redirect URIs: claimed https links (App Links / Universal Links) only, as Identity requires in production (security review 02, S2-9). No secrets: a native app cannot keep one."
+  description = "Native app clients (IDENTITY_NATIVE_CLIENTS): each a client id and its exact redirect URIs: claimed https links (App Links / Universal Links) only, as Identity requires in production (security review 02, S2-9). No secrets: a native app cannot keep one. exchange_clients: the identity_oidc_clients whose server may exchange this app's sign-in once for an id token (Identity ADR-0013; the School staff apps, whose API keeps its own session)."
   type = list(object({
-    id            = string
-    redirect_uris = list(string)
+    id               = string
+    redirect_uris    = list(string)
+    exchange_clients = optional(list(string), [])
   }))
   default = []
 
   validation {
     condition     = alltrue([for client in var.identity_native_clients : can(regex("^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$", client.id)) && length(client.redirect_uris) > 0])
     error_message = "identity_native_clients: each id is 3 to 64 of a-z, 0-9 and -, with at least one redirect URI."
+  }
+
+  # An exchange client is a configured confidential client (Identity refuses any other at start).
+  validation {
+    condition = alltrue(flatten([
+      for client in var.identity_native_clients : [
+        for exchange in client.exchange_clients : contains([for oidc in var.identity_oidc_clients : oidc.client_id], exchange)
+      ]
+    ]))
+    error_message = "identity_native_clients: every exchange client is a client_id in identity_oidc_clients."
   }
 
   # Identity checks each URI again at start; here only what would break the variable's format.
@@ -49,7 +60,12 @@ locals {
   # Only with the hardened image, whose configuration knows these names; disabled adds nothing.
   identity_native_environment = var.identity_security_config == null || var.identity_native_sign_in == "disabled" ? {} : {
     IDENTITY_NATIVE_SIGN_IN = "enabled"
-    IDENTITY_NATIVE_CLIENTS = join(";", [for client in var.identity_native_clients : "${client.id}|${join(" ", client.redirect_uris)}"])
+    IDENTITY_NATIVE_CLIENTS = join(";", [
+      for client in var.identity_native_clients :
+      length(client.exchange_clients) == 0
+      ? "${client.id}|${join(" ", client.redirect_uris)}"
+      : "${client.id}|${join(" ", client.redirect_uris)}|${join(" ", client.exchange_clients)}"
+    ])
   }
 }
 
