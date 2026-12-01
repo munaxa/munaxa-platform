@@ -54,3 +54,17 @@ administrator with their Docs second factor.
    version, and the new Identity, Docs API and Docs web images. Applied only while Testing is down,
    or with a plan that keeps desired counts and the H-20 schedule.
 4. Sign in to Docs with admin.tamer@munaxa.com: one click, Munaxa page in Docs colours, back in Docs.
+
+## Independent security review (platform#275) [V]
+
+No Critical, High or Medium. Three Low, all fixed:
+
+- **L-1** Docs does not read the token's `org`, so the tenant binding rests on the Docs client being
+  bound to one organisation. Fixed: `docs_munaxa_sign_in` refuses a client whose organisation is `*`
+  (and `identity_oidc_clients` already refuses `*`).
+- **L-2** Pointing an existing provider row at Munaxa kept users linked to the old issuer's subjects
+  and wrote no audit event. Fixed (docs `2cae7e9`): the links are cut (people link again by their
+  checked address) and the change is audited `IDENTITY_PROVIDER_CHANGED`
+  (`by: MUNAXA_SIGN_IN_CONFIGURATION`, never the secret). Integration test covers both.
+- **L-3** (pre-existing) no rate limit on `GET /auth/federation` and the callback. Fixed: rule
+  `auth.federation`, 30 per 5 minutes per IP, refused rather than unlimited when Redis fails.
