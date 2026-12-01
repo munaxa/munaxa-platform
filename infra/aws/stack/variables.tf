@@ -622,6 +622,33 @@ variable "school_identity_sign_in" {
   }
 }
 
+variable "school_app_sign_in" {
+  description = "Where School's staff apps (Munaxa Teacher, Munaxa Driver) return after Sign in with Munaxa (IDENTITY_APP_REDIRECT_URI, munaxa-school#48). Empty: the apps cannot sign in with Munaxa. Production takes only https links the app has verified; test_schemes = true accepts app schemes such as com.munaxa.driver://signed-in for test builds, Testing only."
+  type = object({
+    returns      = list(string)
+    test_schemes = optional(bool, false)
+  })
+  default = { returns = [] }
+
+  validation {
+    condition     = length(var.school_app_sign_in.returns) <= 8 && length(distinct(var.school_app_sign_in.returns)) == length(var.school_app_sign_in.returns)
+    error_message = "school_app_sign_in lists at most 8 return addresses, each once."
+  }
+
+  validation {
+    condition = alltrue([
+      for r in var.school_app_sign_in.returns :
+      can(regex("^https://[^?#\\s,]+$", r)) || (var.school_app_sign_in.test_schemes && can(regex("^[a-z][a-z0-9+.-]*\\.[a-z0-9+.-]+://[^?#\\s,]+$", r)))
+    ])
+    error_message = "Each school_app_sign_in return is an https link (or, with test_schemes, an app scheme like com.munaxa.driver://signed-in), without query or fragment."
+  }
+
+  validation {
+    condition     = length(var.school_app_sign_in.returns) == 0 || length(var.school_identity_sign_in) > 0
+    error_message = "school_app_sign_in needs school_identity_sign_in: the apps sign in through Identity."
+  }
+}
+
 variable "identity_public_keys" {
   description = "Identity's public signing keys as JSON [{kid, publicKey}], for Work (PLATFORM_AUTH_PUBLIC_KEYS) and Control (OPERATOR_AUTH_PUBLIC_KEYS). Public."
   type        = string

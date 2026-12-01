@@ -701,7 +701,7 @@ locals {
   # Munaxa-only for staff once Identity sign-in is wired (munaxa-school#33); parents and students
   # keep their passwords. Without Identity, staff passwords stay on: School refuses to start
   # Munaxa-only with nothing to sign in through.
-  school_identity_environment = length(var.school_identity_sign_in) == 0 ? {
+  school_identity_environment = merge(length(var.school_identity_sign_in) == 0 ? {
     STAFF_PASSWORD_SIGN_IN = "enabled"
     } : {
     STAFF_PASSWORD_SIGN_IN        = var.password_sign_in_emergency ? "emergency" : "disabled"
@@ -710,7 +710,15 @@ locals {
     IDENTITY_SIGN_IN_REDIRECT_URI = "${local.https.school}/api/v1/auth/identity/callback"
     IDENTITY_SIGN_IN_CLIENTS      = join(";", [for s in var.school_identity_sign_in : "${s.school}|${s.client_id}|${s.organisation}"])
     IDENTITY_PUBLIC_KEYS          = var.identity_public_keys
-  }
+    },
+    # The staff apps (munaxa-school#48): a sealed hand-off back to the app, keyed from
+    # JWT_REFRESH_SECRET, which the school-api bundle already holds.
+    length(var.school_app_sign_in.returns) == 0 ? {} : {
+      IDENTITY_APP_REDIRECT_URI = join(",", var.school_app_sign_in.returns)
+    },
+    length(var.school_app_sign_in.returns) > 0 && var.school_app_sign_in.test_schemes ? {
+      IDENTITY_APP_TEST_SCHEMES = "allowed"
+  } : {})
 }
 
 module "school_api" {
