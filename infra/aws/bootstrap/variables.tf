@@ -143,15 +143,16 @@ variable "testing_rds_restart_stop" {
 variable "maps_enabled" {
   description = "Munaxa's own map (maps.tf): the private maps bucket, its CloudFront distribution, the certificate for maps_host and the refresh workflow's publisher role. Applied by root."
   type        = bool
-  # Off: merging this changes no bootstrap plan. The owner passes -var maps_enabled=true in the
-  # reviewed root plan, then a follow-up PR makes it the default once applied.
-  default = false
+  # On (1 Dec 2026): the owner applied step 1 in CloudShell at cfdc2d6 (14 created). A root plan
+  # without it would otherwise destroy the map. Pass false only to retire the map, in a reviewed plan.
+  default = true
 }
 
 variable "maps_host_enabled" {
   description = "Serve the map on maps_host with its certificate. Only after the certificate is ISSUED (its validation record is in Cloudflare): CloudFront refuses a pending certificate."
   type        = bool
-  default     = false
+  # On: step 2 of the owner's map setup (1 Dec 2026) applies it once the certificate is issued.
+  default = true
 
   validation {
     condition     = !var.maps_host_enabled || var.maps_enabled
