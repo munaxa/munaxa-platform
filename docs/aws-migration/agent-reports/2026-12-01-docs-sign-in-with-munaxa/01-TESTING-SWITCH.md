@@ -53,3 +53,18 @@ Local checks: `terraform test` 157 passed, 0 failed; connector script tests 164 
 At the next Testing start, sign in to `https://docs.test.munaxa.com` with "Sign in with Munaxa":
 one button, no organisation. The owner's Docs account in `munaxa-internal` is linked on the first
 sign-in by its verified email.
+
+## Applied (1 Dec 2026)
+
+- platform#278 merged `6e007af`. Apply run
+  [46655751464](https://github.com/munaxa/munaxa-platform/actions/runs/46655751464): the owner
+  approved the plan and the apply. Plan: 0 to add, 2 to change, 13 to replace, 0 to destroy;
+  "The plan matches the declared changes exactly (15 resource action(s))". Apply job succeeded.
+- Checked in AWS afterwards (DescribeTaskDefinition, registered 13:30:51 UTC):
+  identity rev 13 has both clients in `IDENTITY_OIDC_CLIENTS`, `IDENTITY_DEFAULT_ORGANISATION=munaxa-group`
+  and the `IDENTITY_OIDC_CLIENT_SECRETS_EXTRA` reference; docs-api rev 11 has
+  `MUNAXA_SIGN_IN_ISSUER=https://id.test.munaxa.com`, `MUNAXA_SIGN_IN_TENANTS=munaxa-internal=docs-munaxa-group`
+  and the `MUNAXA_SIGN_IN_CLIENT_SECRETS` reference; docs-web rev 7, work-api rev 7, school-api rev 6
+  run the new images.
+- Testing stays down (applied while down, as asked). The one-click Docs sign-in is checked at the next
+  start; the Work demo thread loads its demo company after that start.
