@@ -157,8 +157,10 @@ locals {
     "sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806" = "munaxa-identity/api testing-24f8650 (run 46643625538): D-SSL Testing-only"
     "sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96" = "munaxa-school/api testing-e587509 (run 46642822432): D-SSL Testing-only"
     "sha256:c6b8df0147cbf5e03185b4d4e7015455c5c3f06171d58128d8d63c34856efdf6" = "munaxa-school/admin testing-e587509-nonprod (run 46642822432): D-SSL Testing-only"
-    "sha256:ec0d0be090f6732259bb519b927d18c22f85daf2ed09b94686d79a3a8217edec" = "munaxa-work/api testing-97b034f (run 46640241223): D-SSL Testing-only"
-    "sha256:e7db031b10a6ea6c602121d883540797bfc602358101a8081217af4e65f64795" = "munaxa-work/admin testing-97b034f (run 46640241223): D-SSL Testing-only"
+    "sha256:6e7431982263deadf8d30ec8c5ed2e77f1aa09d11eb977da00b5769987dcca82" = "munaxa-work/api testing-e777115 (run 46648182781): D-SSL Testing-only"
+    "sha256:75e858ddaaf8e12d1fea531e873d534b743e0b7626f9459e1798ed7cf2a371d8" = "munaxa-work/admin testing-e777115 (run 46648182781): D-SSL Testing-only"
+    "sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921" = "munaxa-docs/api testing-4f7cb2e (run 46649624721): D-SSL Testing-only"
+    "sha256:1cf57420d86e81cd81efdc6f7e2008b38bced22c35982d2960a7f3840c9221f3" = "munaxa-docs/web testing-4f7cb2e (run 46649624721): D-SSL Testing-only"
   }
 }
 
