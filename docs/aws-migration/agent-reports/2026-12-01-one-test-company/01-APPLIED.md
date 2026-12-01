@@ -23,3 +23,21 @@ holds Docs, Work and School, each with an active subscription (file 00, Part 1).
 
 Next (other threads): the Work demo company load into munaxa-group; the Microsoft/Google sign-in
 connection to munaxa-group; School colour #063F47 ("Make abyssal teal School's main colour").
+
+## Organisation prompts after the switch (owner report 11:16 UTC)
+
+- **Work** (Identity's own sign-in page): an optional "Organisation" box, because
+  `IDENTITY_DEFAULT_ORGANISATION` is empty in Testing. Left empty, Identity finds the account by
+  address, then showed the organisation picker because the owner still had a linked membership in
+  munaxa-test-school (account c5be2a81, no password, `linked_person_id` set; home account in
+  munaxa-group, ae62eef5, password + MFA). **[V]** (read-only query, 11:20 UTC).
+- Owner card 11:18 UTC "Yes, remove it": 11:24 UTC `operator-cli account-disable --organisation
+  munaxa-test-school --account-id c5be2a81-... --reference one-test-company-2026-12-01 --apply`
+  (task 34982004): disabled, 2 sessions and 2 refresh tokens revoked. The home account is unchanged.
+- The optional box goes with `identity_default_organisation = "munaxa-group"` in nonprod.tfvars,
+  added to the Work demo thread's identity apply (platform#272). The identity#53 review raised a Low
+  finding: a default organisation sends a no-code School sign-in to the default. That is acceptable
+  in Testing, where School is on munaxa-group too, and is never set for production.
+- **Docs**: still has its own password login, which requires the Docs organisation
+  (`munaxa-internal`). Moving it to Munaxa sign-in (ADR-0008) is the separate thread "Let Docs sign
+  in with Munaxa".
