@@ -138,6 +138,10 @@ run "stage_e_task_definitions_match_the_manifest" {
     target = data.aws_secretsmanager_secret.identity_oidc_clients[0]
     values = { arn = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-oidc-clients-C2QQUA" }
   }
+  override_data {
+    target = data.aws_secretsmanager_secret.identity_oidc_client_docs[0]
+    values = { arn = "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-oidc-client-docs-fG8tel" }
+  }
   override_resource {
     target          = aws_iam_role.school_provision_execution[0]
     override_during = plan
@@ -175,6 +179,7 @@ run "stage_e_task_definitions_match_the_manifest" {
       operator    = "operator-test.munaxa.com"
       work        = "work.test.munaxa.com"
       school      = "school.test.munaxa.com"
+      docs        = "docs.test.munaxa.com"
     }
     identity_signing_kid = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_SIGNING_KID
     identity_public_keys = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity-probe"].containers["identity-probe"].environment.PROBE_PUBLIC_KEYS
@@ -199,12 +204,19 @@ run "stage_e_task_definitions_match_the_manifest" {
       school-api            = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-school-provision"].containers["school-provision"].secrets.DATABASE_URL.version
       school-migrate        = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-school-migrate"].containers["school-migrate"].secrets.DATABASE_MIGRATION_URL.version
       identity-oidc-clients = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.secrets.IDENTITY_OIDC_CLIENT_SECRETS.version
+      # Docs sign-in with Munaxa (envs/nonprod.tfvars, 1 Dec 2026).
+      identity-oidc-client-docs = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.secrets.IDENTITY_OIDC_CLIENT_SECRETS_EXTRA.version
     }
     identity_oidc_clients = [{
       client_id     = "school-munaxa-demo"
       organisation  = "munaxa-group"
       redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
+      }, {
+      client_id     = "docs-munaxa-group"
+      organisation  = "munaxa-group"
+      redirect_uris = ["https://docs.test.munaxa.com/auth/federation/callback"]
     }]
+    docs_munaxa_sign_in          = { tenant = "munaxa-internal", client_id = "docs-munaxa-group" }
     identity_oidc_invite_clients = ["school-munaxa-demo"]
     school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
     school_provision             = { slug = "munaxa-demo", name = "Munaxa Demo School", invite_admin = true, reconnect_admin = true }

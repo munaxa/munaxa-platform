@@ -124,21 +124,28 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 # ba47826 (no migration since). Under D-SSL, listed in dssl-exception.tf.
 # School api and admin (-nonprod) at 7106ec9 (publish run 46614859437): munaxa-school#45 sign in
 # without a school code, #46 Latin Munaxa. school_migrate unchanged (no migration). Listed too.
+# Docs sign-in with Munaxa + combined re-pin (1 Dec 2026, report 2026-12-01-docs-sign-in-with-munaxa):
+# Identity api at 24f8650 (run 46643625538: identity#54 teal, #55 two-step page colours, #56 admin
+# two-step reset and recovery codes page, #57 no organisation box and IDENTITY_OIDC_CLIENT_SECRETS_EXTRA),
+# Docs api and web at 4f7cb2e (run 46649624721: docs#198 one-click Munaxa sign-in), Work api and admin
+# at e777115 (run 46648182781: work#88, #89), School api and admin (-nonprod) at e587509 (run
+# 46642822432: school#47 abyssal teal). No migration since the current migrate pins. All listed in
+# dssl-exception.tf.
 images = {
-  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6"
+  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806"
   identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e"
   control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:e1371aeba6c5a3c06fc8845a827bd699acc40af7a893daba70f31b14b0202fd0"
   control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:ce0cbec22cdefc8d715bb68be3bb6b17da4c4fd7107371a00cc604c92ab1e05d"
   control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:8f5b8d26169840773405ac02e7e45d4e9708d523b0c7e0d9b84d3b0aa3e89029"
-  docs_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:5ca41c5687760564e2476fa2d78a88fd8b12d06859bc8e007d9bf02871661411"
-  docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:1ef0a9ec86e53a9e01e6c0423289f32c51db3689929c4278eef77e04634f87ad"
+  docs_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921"
+  docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:1cf57420d86e81cd81efdc6f7e2008b38bced22c35982d2960a7f3840c9221f3"
   docs_antivirus   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:8366e26c56e36f07dfa00e94d84f04360dc9aceffb71a0e7de4e97fbff6e3911"
   docs_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:0b224ce02da77fecc58639632b00ea788d72e9150a09d610f1c78ddbcfc59ba6"
-  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:d503fbb759210fbb2e9776849324dabf6c95b464adf42fd51ca8f64bfe71042e"
-  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:65d3d3b9e6cf4470585aded5d42d98bd7376e752a2494f35e36619d4064a32e1"
+  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:6e7431982263deadf8d30ec8c5ed2e77f1aa09d11eb977da00b5769987dcca82"
+  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:75e858ddaaf8e12d1fea531e873d534b743e0b7626f9459e1798ed7cf2a371d8"
   work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635"
-  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24"
-  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:4f215b1e6e1688bfefb39d4419c950863e6d07644e4746f1b8e4f012b9922d6b"
+  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96"
+  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:c6b8df0147cbf5e03185b4d4e7015455c5c3f06171d58128d8d63c34856efdf6"
   school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3"
 }
 
@@ -224,12 +231,14 @@ identity_email_config = {
   from_address = "no-reply@mail.munaxa.com"
 }
 
-# Identity as the sign-in provider for Docs (munaxa-identity ADR-0008, docs#192): add a
-# { client_id = "docs-munaxa-group", organisation = "munaxa-group", redirect_uris =
-# ["https://<hosts.docs>/auth/federation/callback"] } entry to identity_oidc_clients below, with its
-# secret added to munaxa-nonprod/identity-oidc-clients (a new version, written inside AWS with the
-# School value regenerated in the same step, data.tf) and to the Docs organisation's
-# identity-provider record, and a Docs web image containing docs#192.
+# Docs signs in with Munaxa in one click (owner 1 Dec 2026: "Work and docs asks for organization";
+# owner card 11:56 UTC "Yes, do all Testing steps"; report 2026-12-01-docs-sign-in-with-munaxa;
+# identity#57, docs#198, platform#274). The Docs tenant munaxa-internal signs in through the
+# Identity client docs-munaxa-group (organisation munaxa-group, the one Work and School use), with
+# no organisation to type. Its secret is only in munaxa-nonprod/identity-oidc-client-docs
+# (CLIENT_SECRETS, created inside AWS by the root connector 1 Dec 2026, value never shown), read by
+# Identity as IDENTITY_OIDC_CLIENT_SECRETS_EXTRA and by docs-api as MUNAXA_SIGN_IN_CLIENT_SECRETS.
+docs_munaxa_sign_in = { tenant = "munaxa-internal", client_id = "docs-munaxa-group" }
 
 # School signs in through Identity (munaxa-school#32, #33; report 2026-11-26-school-testing). One
 # Testing school, munaxa-demo. The client secret is in munaxa-nonprod/identity-oidc-clients
@@ -245,6 +254,10 @@ identity_oidc_clients = [{
   client_id     = "school-munaxa-demo"
   organisation  = "munaxa-group"
   redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"]
+  }, {
+  client_id     = "docs-munaxa-group"
+  organisation  = "munaxa-group"
+  redirect_uris = ["https://docs.test.munaxa.com/auth/federation/callback"]
 }]
 identity_oidc_invite_clients = ["school-munaxa-demo"]
 school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
@@ -322,6 +335,8 @@ secret_version_ids = {
   school-api            = "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
   school-migrate        = "00600322-99b1-49a4-a860-c8f716c6a453"
   identity-oidc-clients = "3e83e65c-8d47-461f-830f-b70110e5e711"
+  # Docs sign-in with Munaxa (1 Dec 2026): created by the root connector, value generated in AWS.
+  identity-oidc-client-docs = "dbcdf008-eac0-40b2-be22-99afa234375d"
 }
 
 # Stage E owner decisions (15 Nov 2026, report 2026-11-15-identity-stage-e-owner-decisions, files 04
