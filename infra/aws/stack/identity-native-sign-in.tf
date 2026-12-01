@@ -52,3 +52,31 @@ locals {
     IDENTITY_NATIVE_CLIENTS = join(";", [for client in var.identity_native_clients : "${client.id}|${join(" ", client.redirect_uris)}"])
   }
 }
+
+# The Munaxa Work Android app's signing keys, by SHA-256 certificate fingerprint (as keytool prints
+# it). Work admin publishes them in /.well-known/assetlinks.json on the Work host, so Android opens
+# the app, and only the app, for the sign-in return link https://<work host>/app/signed-in. Empty
+# publishes nothing (404), and the browser keeps the return link instead.
+variable "work_mobile_android_sha256" {
+  description = "SHA-256 signing-certificate fingerprints of the Munaxa Work Android app, published in the Work host's assetlinks.json."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for fingerprint in var.work_mobile_android_sha256 : can(regex("^([0-9A-F]{2}:){31}[0-9A-F]{2}$", fingerprint))])
+    error_message = "work_mobile_android_sha256: each entry is 32 upper-case hex pairs joined by ':'."
+  }
+
+  # The Testing key and its password are public (munaxa-work apps/mobile/android/testing-signing),
+  # so anyone can sign an APK with it. Only Testing may ever vouch for it.
+  validation {
+    condition     = var.environment == "nonprod" || !contains(var.work_mobile_android_sha256, "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F")
+    error_message = "work_mobile_android_sha256: the public Testing signing key is for nonprod only."
+  }
+}
+
+locals {
+  work_mobile_environment = length(var.work_mobile_android_sha256) == 0 ? {} : {
+    WORK_MOBILE_ANDROID_SHA256 = join(",", var.work_mobile_android_sha256)
+  }
+}

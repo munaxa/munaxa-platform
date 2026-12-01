@@ -378,3 +378,16 @@ control_credential_delivery = {
   work-api   = "work-nonprod"
   school-api = "school-nonprod"
 }
+
+# The Munaxa Work mobile app in Testing (1 Dec 2026, munaxa-work#90, report
+# 2026-12-01-work-mobile-app). Identity's native sign-in for the app's public client: PKCE, no
+# secret, and only the verified https App Link on the Work host as its return address. Work admin
+# publishes the Testing APK's signing key (apps/mobile/android/testing-signing in munaxa-work) in
+# /.well-known/assetlinks.json, so Android hands that link to the app and to nothing else.
+identity_native_sign_in = "enabled"
+identity_native_clients = [
+  { id = "work-mobile", redirect_uris = ["https://work.test.munaxa.com/app/signed-in"] },
+]
+work_mobile_android_sha256 = [
+  "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F",
+]
