@@ -32,7 +32,9 @@ Five operations, and only these:
              re-lay the canonical colour at the same coverage. Neutral pixels — the `munaxa.`
              wordmark's ink, the white knockouts — are left exactly alone.
   on-dark  — the neutral ink of the wordmark is remapped to white, alpha preserved. The canonical
-             product colour does not change between schemes; only the neutral does.
+             product colour does not change between schemes, except for a product in LIFT_ON_DARK
+             (School), whose brand is too dark to read on a dark ground and wears
+             `brand.color.light` there instead.
   compose  — placing finished artwork, unscaled in aspect, on a flat canvas for icons and the
              share image.
 """
@@ -40,6 +42,7 @@ Five operations, and only these:
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -123,6 +126,22 @@ def canonical_colors() -> dict[str, str]:
         check=True,
     )
     return json.loads(node.stdout)
+
+
+# Products whose brand is too dark to read on a dark ground (abyssal teal #063F47 is 1.6:1 on the
+# dark card). Their on-dark lockups and the dark share card use `brand.color.light` instead (the
+# dark scheme's `--primary`), so the mark stays legible in dark mode. Every other product keeps
+# its canonical colour on both grounds.
+LIFT_ON_DARK = {"school"}
+
+
+def on_dark_colour(product: str) -> str:
+    """`brand.color.light` from the platform: the colour a too-dark mark wears on a dark ground."""
+    source = (PLATFORM_THEMES / product / "brand.ts").read_text()
+    match = re.search(r"light: '(#[0-9A-Fa-f]{6})'", source)
+    if match is None:
+        raise ValueError(f"no brand.color.light in themes/{product}/brand.ts")
+    return match.group(1)
 
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
@@ -326,6 +345,11 @@ def build(product: str, geometry_from: str, canonical_hex: str) -> None:
     def prepared(role: str) -> Image.Image:
         return recolour(trim(key_white(load(geometry_from, role))), canonical)
 
+    dark_canonical = hex_to_rgb(on_dark_colour(product)) if product in LIFT_ON_DARK else canonical
+
+    def on_dark(im: Image.Image) -> Image.Image:
+        return to_dark_background(recolour(im, dark_canonical) if dark_canonical != canonical else im)
+
     symbol = prepared("symbol")
 
     # The corporate identity gets the mark and nothing else, and that is a limit of the supplied
@@ -336,19 +360,19 @@ def build(product: str, geometry_from: str, canonical_hex: str) -> None:
     if product != "group":
         wordmark = prepared("wordmark")
         save(fit_width(wordmark, 1200), root / "logos/wordmark.png")
-        save(fit_width(to_dark_background(wordmark), 1200), root / "logos/wordmark-on-dark.png")
+        save(fit_width(on_dark(wordmark), 1200), root / "logos/wordmark-on-dark.png")
         horizontal = prepared("horizontal")
         stacked = prepared("stacked")
         save(fit_width(horizontal, 1600), root / "logos/horizontal-lockup.png")
         save(
-            fit_width(to_dark_background(horizontal), 1600),
+            fit_width(on_dark(horizontal), 1600),
             root / "logos/horizontal-lockup-on-dark.png",
         )
         save(fit_width(stacked, 1000), root / "logos/stacked-lockup.png")
-        save(fit_width(to_dark_background(stacked), 1000), root / "logos/stacked-lockup-on-dark.png")
+        save(fit_width(on_dark(stacked), 1000), root / "logos/stacked-lockup-on-dark.png")
         # The descriptor lockup is a marketing asset, never the default application logo.
         save(fit_width(prepared("tagline"), 1000), root / "logos/tagline-lockup.png")
-        save(share_image(to_dark_background(stacked)), root / "social/og-default.png")
+        save(share_image(on_dark(stacked)), root / "social/og-default.png")
         save(square(recolour(load(geometry_from, "on_brand"), canonical), 1024),
              root / "logos/primary-on-brand.png")
 

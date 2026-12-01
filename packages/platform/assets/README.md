@@ -58,7 +58,7 @@ palettes drift. Anything that needs a raw hex reads the typed registry:
 
 ```ts
 import { themes } from '@munaxa/platform/themes';
-themes.school.brand.color.DEFAULT; // '#00CFC1'
+themes.school.brand.color.DEFAULT; // '#063F47'
 themes.school.brand.neutral.ink; //   '#101828'
 ```
 
@@ -132,7 +132,7 @@ unchanged.
   | Product   | Canonical colour | Defined in                    |
   | --------- | ---------------- | ----------------------------- |
   | Corporate | `#2B3A67`        | `themes/group/brand.ts`       |
-  | School    | `#00CFC1`        | `themes/school/brand.ts`      |
+  | School    | `#063F47`        | `themes/school/brand.ts`      |
   | Work      | `#6E1E43`        | `themes/work/brand.ts`        |
   | Docs      | `#6B8E62`        | `themes/docs/brand.ts`        |
 

@@ -4,6 +4,37 @@ All notable changes to `@munaxa/platform`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](./VERSIONING.md).
 
+## [1.8.0] — 2026-12-01
+
+School's main colour is now **abyssal teal `#063F47`**, and the platform is the one place it is
+defined. Nothing else changed for Group, Work or Docs.
+
+### Changed
+
+- **School palette** regenerated from `#063F47` (anchored at step 800, the same treatment as Work).
+  `--primary` is `#063f47` with **white** `--primary-foreground` (11.60:1); `--primary-strong`,
+  `--accent-foreground` and `--ring` are the brand itself (11.60:1 on white). Dark scheme:
+  `--primary` `#669ba5` with ink text (5.5:1), `--primary-strong` `#8ab2b9` (8.35:1 on the dark page).
+  Status `-strong` colours moved by a bit-value or two because they are re-measured against the new
+  brand tints. `brand.ts` (`DEFAULT` `#063F47`, `light` `#669BA5`, `dark` `#062227`, gradient
+  `#408590 → #063F47 → #062227`) follows.
+- **School artwork** (`assets/school/**`: lockups, symbol, favicons, app icon, on-brand tile, share
+  image) recoloured to `#063F47` with the coverage-preserving recolour of
+  `scripts/import-brand-artwork.py`; geometry and the white/ink `munaxa.` wordmark are untouched.
+  The on-dark lockups and the (dark) share image wear `brand.color.light` `#669BA5` instead: abyssal
+  teal is 1.6:1 on the dark card and the mark disappeared. `import-brand-artwork.py` does this for
+  any product in its new `LIFT_ON_DARK` set (School only); the symbol and icons keep `#063F47`.
+- **School dark-scheme charts**: `--chart-1`/`--chart-2` lift to `#669ba5`/`#afc8cd` in `.dark` (new
+  `liftOnDark` theme option in the generator), so the brand-led series stays visible on the dark page.
+
+### Added
+
+- **`palette.json` per theme**, exported as `@munaxa/platform/palettes/<id>.json`: the brand hex,
+  the eleven-step ramp and every semantic role for light and dark, generated from the same run as
+  `palette.css` (parsed out of it, so the two cannot disagree). For consumers that cannot read CSS
+  custom properties: server-rendered pages such as Identity's sign-in, HTML email, PDF output and
+  the Flutter apps.
+
 ## [1.7.0] — 2026-10-15
 
 The Docs v2 design. Everything below is additive or a fix: no prop was removed or renamed, every new
