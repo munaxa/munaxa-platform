@@ -82,7 +82,7 @@ locals {
     var.docs_outbound_http_allowlist_extra,
   ))))
 
-  docs_api_environment = {
+  docs_api_environment = merge({
     NODE_ENV                   = "production"
     PORT                       = "3001"
     NODE_OPTIONS               = "--max-old-space-size=1280"
@@ -109,7 +109,12 @@ locals {
     CONTROL_PLANE_URL       = local.https.control_api
     OUTBOUND_HTTP_ALLOWLIST = local.docs_outbound_http_allowlist
     PASSWORD_SIGN_IN        = local.docs_password_sign_in
-  }
+    }, var.docs_munaxa_sign_in == null ? {} : {
+    # One-click Munaxa sign-in for this tenant (munaxa-docs MUNAXA_SIGN_IN_*); the secret is
+    # MUNAXA_SIGN_IN_CLIENT_SECRETS from <env>/identity-oidc-client-docs (data.tf).
+    MUNAXA_SIGN_IN_ISSUER  = local.https.identity
+    MUNAXA_SIGN_IN_TENANTS = "${var.docs_munaxa_sign_in.tenant}=${var.docs_munaxa_sign_in.client_id}"
+  })
 
   # Redis reads its password from the environment and writes it to a config file with a shell
   # built-in, so it never appears in a process argument list (as Docs Production).
@@ -169,7 +174,10 @@ module "docs_api" {
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.docs_app_keys : k if k != "REDIS_PASSWORD" && !(k == "CONTROL_PLANE_TOKEN" && local.docs_token_delivered)]
   secret_version_id = lookup(var.secret_version_ids, "docs-api", "")
-  extra_secrets     = local.docs_token_delivered ? [local.control_token_secret["docs-api"]] : []
+  extra_secrets = concat(
+    local.docs_token_delivered ? [local.control_token_secret["docs-api"]] : [],
+    [for e in local.docs_munaxa_secret : merge(e, { name = "MUNAXA_SIGN_IN_CLIENT_SECRETS" })],
+  )
 
   sidecars = [merge(local.docs_redis_container, {
     logConfiguration = {
@@ -561,7 +569,8 @@ resource "aws_ecs_task_definition" "docs_provision" {
       readonlyRootFilesystem = true
       linuxParameters        = { capabilities = { add = [], drop = ["ALL"] } }
       command                = ["node", "apps/api/dist/provision.js"]
-      environment = [for k, v in merge(local.docs_api_environment, {
+      # Without MUNAXA_SIGN_IN_*: provisioning signs nobody in and holds no client secret.
+      environment = [for k, v in merge({ for k, v in local.docs_api_environment : k => v if !startswith(k, "MUNAXA_SIGN_IN_") }, {
         DEPLOYMENT_PROFILE      = "ON_PREMISE"
         QUEUE_CONSUMERS_ENABLED = "false"
         TENANT_SLUG             = var.docs_tenant.slug

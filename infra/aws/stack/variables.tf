@@ -528,6 +528,33 @@ variable "identity_oidc_clients" {
   }
 }
 
+variable "docs_munaxa_sign_in" {
+  description = "Docs signs in with Munaxa by configuration (munaxa-docs MUNAXA_SIGN_IN_*; owner, 1 Dec 2026: one click, no organisation to type): the Docs tenant slug and its identity_oidc_clients client. The client secret lives only in its own secret <env>/identity-oidc-client-docs (JSON key CLIENT_SECRETS, value client_id=<secret>), written inside AWS and read by Identity (IDENTITY_OIDC_CLIENT_SECRETS_EXTRA) and docs-api (MUNAXA_SIGN_IN_CLIENT_SECRETS). Null leaves it off."
+  type = object({
+    tenant    = string
+    client_id = string
+  })
+  default = null
+
+  validation {
+    condition     = var.docs_munaxa_sign_in == null || can(regex("^[a-z][a-z0-9-]{0,62}$", var.docs_munaxa_sign_in.tenant))
+    error_message = "docs_munaxa_sign_in.tenant is a Docs tenant slug."
+  }
+
+  # Identity's look follows a client id that starts with docs- (munaxa-identity#53).
+  validation {
+    condition     = var.docs_munaxa_sign_in == null || can(regex("^docs-[a-z0-9-]{1,59}$", var.docs_munaxa_sign_in.client_id))
+    error_message = "docs_munaxa_sign_in.client_id starts with docs-, so Identity shows Docs' colours."
+  }
+  # Identity must know the client, and send people back to this Docs.
+  validation {
+    condition = var.docs_munaxa_sign_in == null || try(anytrue([
+      for c in var.identity_oidc_clients : c.client_id == var.docs_munaxa_sign_in.client_id && contains(c.redirect_uris, "https://${var.hosts.docs}/auth/federation/callback")
+    ]), false)
+    error_message = "docs_munaxa_sign_in.client_id must be an identity_oidc_clients entry whose redirect_uris include https://<hosts.docs>/auth/federation/callback."
+  }
+}
+
 variable "identity_oidc_invite_clients" {
   description = "Clients of identity_oidc_clients that may invite people into their own organisation (POST /api/auth/oidc/accounts, munaxa-identity#38-#40): IDENTITY_OIDC_ACCOUNT_INVITES=enabled and IDENTITY_OIDC_INVITE_CLIENTS. One Identity organisation per customer: an inviting client must be the only client of its organisation (Identity refuses to start otherwise). The invitation is an email, so it needs identity_email_config. Empty leaves invitations off."
   type        = list(string)
