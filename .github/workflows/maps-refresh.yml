@@ -14,9 +14,9 @@
 # at it, so a client never mixes two versions. Map files older than 40 days that the styles no
 # longer name are removed: a page left open for weeks keeps working.
 #
-# Inert until the owner applies bootstrap with maps_enabled and sets, in the maps-publish
-# environment (deployment branch: main only), AWS_MAPS_PUBLISHER_ROLE_ARN and MAPS_BUCKET from
-# the bootstrap output "maps". MAPS_BASE_URL is optional (default https://maps.munaxa.com/).
+# The publisher role and bucket default to the ones bootstrap created on 1 Dec 2026 (not secret: the
+# role trusts only this workflow on main in the maps-publish environment). Environment variables
+# AWS_MAPS_PUBLISHER_ROLE_ARN, MAPS_BUCKET and MAPS_BASE_URL override them.
 
 name: Maps refresh
 
@@ -148,8 +148,8 @@ jobs:
     steps:
       - name: Refuse to start before bootstrap
         env:
-          ROLE: ${{ vars.AWS_MAPS_PUBLISHER_ROLE_ARN }}
-          BUCKET: ${{ vars.MAPS_BUCKET }}
+          ROLE: ${{ vars.AWS_MAPS_PUBLISHER_ROLE_ARN || 'arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-platform-maps-publisher' }}
+          BUCKET: ${{ vars.MAPS_BUCKET || 'munaxa-shared-maps-229251310592' }}
         run: |
           [ -n "$ROLE" ] && [ -n "$BUCKET" ] || { echo "::error::Set AWS_MAPS_PUBLISHER_ROLE_ARN and MAPS_BUCKET in the maps-publish environment (bootstrap output maps)"; exit 1; }
 
@@ -160,7 +160,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: ${{ vars.AWS_MAPS_PUBLISHER_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_MAPS_PUBLISHER_ROLE_ARN || 'arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-platform-maps-publisher' }}
           role-session-name: maps-refresh-${{ github.run_id }}
           role-duration-seconds: 3600
           role-skip-session-tagging: true
@@ -169,7 +169,7 @@ jobs:
 
       - name: Upload (map file and assets first, styles last)
         env:
-          BUCKET: ${{ vars.MAPS_BUCKET }}
+          BUCKET: ${{ vars.MAPS_BUCKET || 'munaxa-shared-maps-229251310592' }}
           TILES_KEY: ${{ needs.build.outputs.tiles_key }}
           ASSETS: ${{ needs.build.outputs.assets_prefix }}
         run: |
@@ -187,7 +187,7 @@ jobs:
 
       - name: Remove map files older than 40 days that no style names
         env:
-          BUCKET: ${{ vars.MAPS_BUCKET }}
+          BUCKET: ${{ vars.MAPS_BUCKET || 'munaxa-shared-maps-229251310592' }}
         run: |
           set -euo pipefail
           # Every map file the styles just published name is kept, whatever its age.
