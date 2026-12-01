@@ -134,8 +134,8 @@ locals {
     # Published from main after the D-SSL renewal to 8 Dec (report 2026-12-01-openssl-exception-renewal),
     # pinned by the full re-pin of 1 Dec 2026. munaxa-docs/antivirus 12b6e07 passed the permanent gate
     # and is not listed.
-    "sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b" = "munaxa-identity/api testing-5090b68 (run 46568986444): D-SSL Testing-only"
-    "sha256:427c9c7996a11e039c4acbf77ea6d273755496362eeed854740e15807dcaceb4" = "munaxa-identity/migrate testing-5090b68 (run 46568986444): D-SSL Testing-only"
+    "sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6" = "munaxa-identity/api testing-02e8463 (run 46611666239): D-SSL Testing-only"
+    "sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e" = "munaxa-identity/migrate testing-02e8463 (run 46611666239): D-SSL Testing-only"
     "sha256:e1371aeba6c5a3c06fc8845a827bd699acc40af7a893daba70f31b14b0202fd0" = "munaxa-control/api testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
     "sha256:ce0cbec22cdefc8d715bb68be3bb6b17da4c4fd7107371a00cc604c92ab1e05d" = "munaxa-control/migrate testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
     "sha256:8f5b8d26169840773405ac02e7e45d4e9708d523b0c7e0d9b84d3b0aa3e89029" = "munaxa-control/portal testing-4bdcf7a (run 46569391140): D-SSL Testing-only"
@@ -145,8 +145,13 @@ locals {
     "sha256:88c78d11338044492b2801bf82e70747e61b41dc8ff086c02f217aa241b008b5" = "munaxa-work/api testing-ba47826 (run 46571287700): D-SSL Testing-only"
     "sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635" = "munaxa-work/migrate testing-ba47826 (run 46571287700): D-SSL Testing-only"
     "sha256:6f4bee3aa3b90cb8fafe78d10fe72e24e2a9f9a2dfe1c3f3806d331d61d06f09" = "munaxa-work/admin testing-ba47826 (run 46571287700): D-SSL Testing-only"
-    "sha256:529b43a168d84f26c59e25a1d29fa465e4cd898a0aefcbcda1cd2119a117d9a2" = "munaxa-school/api testing-46940f2 (run 46569731163): D-SSL Testing-only"
-    "sha256:a2e82f6e57ce7b68ee071849a8d4b67c16221fa76d117ba8b3725b8c87bfede4" = "munaxa-school/admin testing-46940f2-nonprod (run 46569731163): D-SSL Testing-only"
+    # Published 1 Dec 2026 by publish-images-testing.yml (run 46614897876, work#85 OpenSSL 3.5.9-r2, #87
+    # demo loader two-step sign-in, #86 sidebar), pinned with the one-test-company apply; the ba47826 Work
+    # api and admin above are no longer pinned.
+    "sha256:d503fbb759210fbb2e9776849324dabf6c95b464adf42fd51ca8f64bfe71042e" = "munaxa-work/api testing-a01a663 (run 46614897876): D-SSL Testing-only"
+    "sha256:65d3d3b9e6cf4470585aded5d42d98bd7376e752a2494f35e36619d4064a32e1" = "munaxa-work/admin testing-a01a663 (run 46614897876): D-SSL Testing-only"
+    "sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24" = "munaxa-school/api testing-7106ec9 (run 46614859437): D-SSL Testing-only"
+    "sha256:4f215b1e6e1688bfefb39d4419c950863e6d07644e4746f1b8e4f012b9922d6b" = "munaxa-school/admin testing-7106ec9-nonprod (run 46614859437): D-SSL Testing-only"
     "sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3" = "munaxa-school/migrate testing-46940f2 (run 46569731163): D-SSL Testing-only"
   }
 }

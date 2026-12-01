@@ -133,7 +133,7 @@
       "service": false,
       "containers": {
         "identity-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:427c9c7996a11e039c4acbf77ea6d273755496362eeed854740e15807dcaceb4",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",
@@ -186,7 +186,7 @@
       "service": false,
       "containers": {
         "identity-bootstrap": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
           "secrets": {
             "DIRECT_DATABASE_URL": {
               "form": "full",
@@ -295,7 +295,7 @@
       "service": false,
       "containers": {
         "throwaway-account": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
           "secrets": {
             "DIRECT_DATABASE_URL": {
               "form": "full",
@@ -343,7 +343,7 @@
           }
         },
         "identity-probe": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
           "secrets": {},
           "environmentNames": [
             "NODE_ENV",
@@ -442,7 +442,7 @@
       "service": true,
       "containers": {
         "identity": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:18ce1b79873d2afe7db76eed590d805a7459db848c08fee38a59b6a68ce5ac6b",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6",
           "secrets": {
             "DATABASE_URL": {
               "form": "full",
@@ -579,7 +579,7 @@
             "IDENTITY_EMAIL_FROM_NAME": "Munaxa",
             "IDENTITY_EMAIL_TRANSPORT": "resend",
             "IDENTITY_OIDC_ACCOUNT_INVITES": "enabled",
-            "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-test-school|https://school.test.munaxa.com/api/v1/auth/identity/callback",
+            "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-group|https://school.test.munaxa.com/api/v1/auth/identity/callback",
             "IDENTITY_OIDC_INVITE_CLIENTS": "school-munaxa-demo",
             "IDENTITY_OIDC_PROVIDER": "enabled",
             "IDENTITY_ORGANISATION_API": "disabled",
@@ -906,7 +906,7 @@
       "service": false,
       "containers": {
         "school-provision": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:529b43a168d84f26c59e25a1d29fa465e4cd898a0aefcbcda1cd2119a117d9a2",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24",
           "secrets": {
             "DATABASE_URL": {
               "form": "full",
@@ -963,7 +963,7 @@
             "IDENTITY_ISSUER": "https://id.test.munaxa.com",
             "IDENTITY_PUBLIC_KEYS": "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]",
             "IDENTITY_SIGN_IN": "enabled",
-            "IDENTITY_SIGN_IN_CLIENTS": "munaxa-demo|school-munaxa-demo|munaxa-test-school",
+            "IDENTITY_SIGN_IN_CLIENTS": "munaxa-demo|school-munaxa-demo|munaxa-group",
             "INVITE_ADMIN": "yes",
             "NODE_ENV": "production",
             "SCHOOL_NAME": "Munaxa Demo School",
