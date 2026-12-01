@@ -184,14 +184,16 @@ identity_security_config = {
   ]
 }
 
-# Work grants by introspection, while the images move (work-grant-transport.tf, security review
-# M-6): Identity keeps embedding Work grants and Work still accepts them when Identity answers none,
-# so either image can be deployed first. A follow-up sets identity_token_product_grants = "omit",
-# then work_token_grants = "refuse", once both new images run; Work refuses "accept" after the day
-# below. The organisation role API stays disabled until the owner has created Work's product
+# Work grants by introspection (work-grant-transport.tf, security review M-6). Step 2 of the rollout,
+# 1 Dec 2026: both new images run, so Identity omits Work grants from the token and Work reads them
+# from introspection (it already asks on every session check and prefers the answer). Needed because
+# embedded grants overflow the 4 KB session cookie for anyone holding several Work roles (the demo
+# loader with four Testing personas was refused with session-too-large; report
+# 2026-12-01-work-demo-loader-two-step-sign-in). work_token_grants = "refuse" follows separately;
+# Work refuses "accept" after the day below. The organisation role API stays disabled until the owner has created Work's product
 # credential (owner steps at the top of work-grant-transport.tf).
 work_grant_transport = {
-  identity_token_product_grants = "embed"
+  identity_token_product_grants = "omit"
   work_token_grants             = "accept"
   work_token_grants_until       = "2027-01-31"
 }

@@ -590,7 +590,7 @@
             "IDENTITY_SSO": "enabled",
             "IDENTITY_SSO_GOOGLE_CLIENT_ID": "601355653687-v1bo4m6n03lcn51gc9lujrnivo7tn89g.apps.googleusercontent.com",
             "IDENTITY_SSO_MICROSOFT_CLIENT_ID": "2754d556-7349-42b7-8f91-73ba417f1993",
-            "IDENTITY_TOKEN_PRODUCT_GRANTS": "embed",
+            "IDENTITY_TOKEN_PRODUCT_GRANTS": "omit",
             "LOG_PRETTY": "false",
             "MFA_ENCRYPTION_PRIMARY_KID": "mfa-nonprod-2026-11",
             "MFA_POLICY": "privileged",
