@@ -42,23 +42,19 @@ desired_counts = {
 
 images = {}
 
-# Identity MFA for production (Work security review M-6, H-1). Work refuses its sensitive
-# permissions to a session without a second factor in production, and Control requires operator
-# MFA, so production Identity asks the holders of these roles for one at sign-in. Code only: before
-# services_enabled = true the owner writes the key ring entry "mfa-prod-2026-12=<32 random bytes,
-# base64url>" as MFA_ENCRYPTION_KEYS into munaxa-prod/identity (the MFA custody procedure), and the
-# key never appears here. No staging or Testing role is listed: none is seeded in production.
+# Identity MFA for production. Control requires operator MFA, so production Identity asks Munaxa's
+# Control staff for a second factor at sign-in. Customers choose two-step for themselves (owner,
+# 1 Dec 2026; munaxa-identity ADR-0014): Work no longer requires it for its sensitive permissions, so
+# no Work role is listed. Code only: before services_enabled = true the owner writes the key ring
+# entry "mfa-prod-2026-12=<32 random bytes, base64url>" as MFA_ENCRYPTION_KEYS into
+# munaxa-prod/identity (the MFA custody procedure), and the key never appears here. Identity still
+# needs the key ring for the people who turn two-step on themselves.
 identity_security_config = {
   mfa_primary_kid = "mfa-prod-2026-12"
   mfa_policy      = "privileged"
   mfa_privileged_roles = [
     "control-operator-admin",
     "control-operator-viewer",
-    "work-org-admin",
-    "work-hr-admin",
-    "work-hr-officer",
-    "work-payroll-admin",
-    "work-payroll-approver",
   ]
 }
 
