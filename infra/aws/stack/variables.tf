@@ -189,18 +189,6 @@ variable "images" {
     error_message = "Every image is <account>.dkr.ecr.eu-central-1.amazonaws.com/munaxa-<product>/<name>@sha256:<64 hex>."
   }
 
-  # Work refuses its sensitive permissions (pay, payroll, documents, personal details, member
-  # administration, ...) to a session without a second factor whenever NODE_ENV=production, which
-  # every Work task here runs. Only a hardened Identity with an MFA policy ever issues mfa: true, so
-  # a Work API without one would refuse those features to everybody (Work security review M-6).
-  # Enforced for prod, the environment that must never ship that way; nonprod sets it in its tfvars.
-  validation {
-    condition = var.environment != "prod" || var.images.work_api == "" || (
-      var.identity_security_config != null && try(var.identity_security_config.mfa_policy, "off") != "off"
-    )
-    error_message = "A production Work API needs Identity MFA: identity_security_config.mfa_policy = privileged (listing the Work roles) or all."
-  }
-
   # The migration task runs the migration image, never the API's (which has no OpenSSL 3 schema
   # engine and would fail every run). DC-01.
   validation {

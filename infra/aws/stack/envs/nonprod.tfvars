@@ -160,36 +160,18 @@ images = {
 # second factor; the privileged accounts' enrolment and recovery procedure is munaxa-identity
 # docs/production-readiness.md section 6).
 #
-# The Munaxa Work roles are listed too (Work H-5; munaxa-identity ADR-0009, munaxa-work ADR-0081):
-# Work refuses its sensitive permissions (pay, payroll, documents, relations, personal details,
-# leave records, offers, exports and imports, approval routing, organisation-wide performance, member
-# administration) to a session without a second factor, so Identity must ask the holders of the
-# roles that reach them at sign-in. Setting this list replaces Identity's own default, so it names
-# every role that default names (WORK_PRIVILEGED_ROLES in munaxa-identity
-# packages/config/src/work-roles.ts, which a test there derives from Work's own list), staging roles
-# and Testing personas included; scripts/aws/connector/test_task_guard.py keeps the two equal. On
-# the next apply, those Testing accounts must set up two-step verification at their next sign-in,
-# the Testing manager persona among them since the security review of 29 Nov 2026.
+# Two-step is the person's own choice for customers (owner, 1 Dec 2026; munaxa-identity ADR-0014,
+# munaxa-work ADR-0081 as amended): Work, School and Docs no longer require it of any customer role,
+# and anyone can turn it on in the apps. Munaxa's own staff on the Control console still must use it
+# (owner decision, same day), so only the Control operator roles are listed. Until 1 Dec the Work
+# roles and Testing personas were listed here too. Setting this list replaces Identity's own
+# default; scripts/aws/connector/test_task_guard.py keeps it equal to the Stage E task expectation.
 identity_security_config = {
   mfa_primary_kid = "mfa-nonprod-2026-11"
   mfa_policy      = "privileged"
   mfa_privileged_roles = [
     "control-operator-admin",
     "control-operator-viewer",
-    "work-org-admin",
-    "work-hr-admin",
-    "work-hr-officer",
-    "work-payroll-admin",
-    "work-payroll-approver",
-    "work-testing-org-admin",
-    "work-testing-hr-officer",
-    "work-testing-time-leave-officer",
-    "work-testing-payroll-preparer",
-    "work-testing-payroll-approver",
-    "work-testing-recruiter",
-    "work-testing-manager",
-    "work-staging-operator",
-    "work-staging-recruiter",
   ]
 }
 

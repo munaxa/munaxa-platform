@@ -604,20 +604,8 @@ run "production_identity_service_alone_carries_the_cache_client_group" {
   }
 }
 
-# --- Production Work needs Identity MFA, and accept needs a last day (Work security review M-6) --
-
-run "production_work_api_without_identity_mfa_is_refused" {
-  command = plan
-  variables {
-    environment  = "prod"
-    vpc_cidr     = "10.131.0.0/16"
-    valkey_image = ""
-    images = {
-      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
-    }
-  }
-  expect_failures = [var.images]
-}
+# --- Accepting token grants needs a last day (Work security review M-6). A production Work API no
+# longer needs Identity MFA: customers choose two-step themselves (munaxa-identity ADR-0014). --
 
 run "accepting_token_grants_without_a_last_day_is_refused" {
   command = plan
