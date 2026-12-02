@@ -1,89 +1,9 @@
 {
   "root": "stack-nonprod",
-  "intent": "TESTING LATEST VERSIONS (2 Dec 2026; owner \"Yes\" 05:57 UTC to one combined Testing update; report 2026-12-02-testing-latest-versions; the apply needs the owner's approval click, while Testing is down). Every product image at its main head, all OpenSSL 3.5.10-r0 and passing the permanent scan gate with no exception: Identity api and migrate c4a8d62, Control api, migrate and portal 0a60dcf, Docs api, web, migrate and antivirus dcb4c91, Work api, admin and migrate 00899c3, School api, admin (-nonprod) and migrate ccba295. D-SSL-2026-11 retired: dssl-exception.tf and modules/image-exception-guard deleted (no resources), its 89 digests moved to withdrawn-images.tf. Settings: identity_native_clients gains school-mobile (exchange_clients school-munaxa-demo, identity#60 ADR-0013); school_app_sign_in = {com.munaxa.teacher://signed-in, com.munaxa.driver://signed-in, test_schemes} (bus tracking, school#48). Also carried, merged but not yet applied: platform#281 (Work app native sign-in, WORK_MOBILE_ANDROID_SHA256 on work-admin) and platform#291 (MFA_PRIVILEGED_ROLES = Control operator roles only). Both change only task definitions listed here. One new database migration: School 20261201140000_bus_trips (run school-migrate after the next up); no other product has a new migration. No secret, IAM, service or ALB change. = 21 task definitions replaced, no create, no destroy.",
+  "intent": "SCHOOL OWN MAP (2 Dec 2026; owner card 07:13 UTC \"Yes, include the new map\" before the Testing start; report 2026-12-02-testing-latest-versions file 01; the apply needs the owner's approval click, while Testing is down). School admin (-nonprod) at 417c7de (publish run 46830274038: munaxa-school#50, the Live buses map loads Munaxa's own map from maps.munaxa.com). Only the admin app changed; School api and migrate stay at ccba295. No setting, secret, IAM, service or ALB change. = 1 task definition replaced, no create, no destroy.",
   "changes": [
     {
-      "address": "aws_ecs_task_definition.docs_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_bootstrap[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_probe[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.school_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_account[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_loader[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_migrate[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_portal[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_migrate[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_scanner[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_web[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
       "address": "module.school_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.work_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.work_api[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     }
   ]

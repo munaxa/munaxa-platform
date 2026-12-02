@@ -76,6 +76,8 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 #     optional two-step);
 #   School api, admin (-nonprod) and migrate at ccba295 (run 46755923593: school#48 bus tracking,
 #     #49 OpenSSL 3.5.10, #51 app sign-in, #52 optional two-step).
+# School map (2 Dec 2026, owner card 07:13 UTC): School admin (-nonprod) at 417c7de (run 46830274038:
+#   school#50 bus maps from Munaxa's own map, maps.munaxa.com). School api and migrate stay at ccba295.
 images = {
   identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:27a190afafa6b68913b30ce008ed108984e3c439bb293cac3ec29fd27714e973"
   identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:432b0e3303bd97b4112d6aa4f616de24601338c103f3c7fd9e6c910360c4731e"
@@ -90,7 +92,7 @@ images = {
   work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:f11c5859ec3dfe2a74c3fe0a9e044512601b3eb50c96a4b2444725de6a2efabd"
   work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:6dd1ad6de3889f14cba1004405aa674f323027712e3af9e9734fdca6337d1f7e"
   school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:cfe3dafc0ad2954ed4c2d4e8044f649ff3956e8a506f3377819cf0e62af66e38"
-  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:efad5fa54ca0e573e4247064490e7d465077162de521dcde889f054a784e0801"
+  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:d0a0b0ea690335b815cd6f3f1d39cf00489e0d4885d1df4371bf9360b129648b"
   school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:9e49d4a857e498ba94332dd5cf25e82ba4993877cc86331a20602f164b268d54"
 }
 
