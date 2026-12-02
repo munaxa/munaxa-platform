@@ -4,115 +4,67 @@
   "changes": [
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.identity_probe[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.school_provision[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.work_demo_account[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "aws_ecs_task_definition.work_demo_loader[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.control_api[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.control_migrate[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.control_portal[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.school_admin[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.school_api[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.work_admin[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.work_api[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     }
   ]
 }
