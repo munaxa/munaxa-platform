@@ -776,7 +776,7 @@
       "service": false,
       "containers": {
         "work-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:6dd1ad6de3889f14cba1004405aa674f323027712e3af9e9734fdca6337d1f7e",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:cd2624eb76c7fe67c191380bc4e54d2a773bd694ea1b13d76b4f4e767f94ff1a",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",

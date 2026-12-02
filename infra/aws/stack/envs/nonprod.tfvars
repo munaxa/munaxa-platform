@@ -76,6 +76,9 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 #     optional two-step);
 #   School api, admin (-nonprod) and migrate at ccba295 (run 46755923593: school#48 bus tracking,
 #     #49 OpenSSL 3.5.10, #51 app sign-in, #52 optional two-step).
+# Work fix (2 Dec 2026, owner asked "Why the work is empty?" in Testing): Work api, admin and migrate at
+#   1d6ea3a (run 46848936792: work#94 Roles and access member list 400 fixed, BusyBox 1.37.0-r32 for
+#   CVE-2026-140044).
 # School map (2 Dec 2026, owner card 07:13 UTC): School admin (-nonprod) at 417c7de (run 46830274038:
 #   school#50 bus maps from Munaxa's own map, maps.munaxa.com). School api and migrate stay at ccba295.
 images = {
@@ -88,9 +91,9 @@ images = {
   docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:03834bbdc234c7f76e5fa3269090ba171ff2b8ff5767b6118c1955441b65813e"
   docs_antivirus   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:ccf6f8b371e105a0e58cceef3e244e24975b10a7166fd55ed312a32cea030d7e"
   docs_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:3c5ab0c0f3460900e7a2dafe4f0e025d02dc3621e5d2d44215536d078a9b04e6"
-  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:b6a80f7f0166cf2fdaa6008b2ebda69e0e1b9ba93d9165633a450ec228fe4d0a"
-  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:f11c5859ec3dfe2a74c3fe0a9e044512601b3eb50c96a4b2444725de6a2efabd"
-  work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:6dd1ad6de3889f14cba1004405aa674f323027712e3af9e9734fdca6337d1f7e"
+  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:a3521d8b08c7ee124046b65ff74fc656d84adadef039f23f6b5090eae116b217"
+  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:2be2cee8bf31f5d8e968828b621e9175384a3752c96bef9ed43bd4a35289b511"
+  work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:cd2624eb76c7fe67c191380bc4e54d2a773bd694ea1b13d76b4f4e767f94ff1a"
   school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:cfe3dafc0ad2954ed4c2d4e8044f649ff3956e8a506f3377819cf0e62af66e38"
   school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:d0a0b0ea690335b815cd6f3f1d39cf00489e0d4885d1df4371bf9360b129648b"
   school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:9e49d4a857e498ba94332dd5cf25e82ba4993877cc86331a20602f164b268d54"
