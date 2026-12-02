@@ -16,21 +16,25 @@
 
 **0 Critical, 0 High, 2 Medium, 6 Low**, plus 4 informational notes.
 
+**Re-review (2 Dec, same day): M-1, M-2, L-1, L-3, L-4, L-5 and L-6 are fixed and verified** in
+work#96 `e1d22e2` and identity#62 `33542e8`. L-2 and the coordinate-retention part of L-1 are accepted as
+follow-up work; I-1 stays as it is. See "Re-review of the fixes" at the end.
+
 No IDOR was found: no new Work route accepts a person, employment or letter id. "Me" is resolved on the
 server from the verified membership (`currentMembershipId`) to its primary employment and person, under
 two bounded service grants, and every store answer is re-checked against that id. Identity's new routes
 check that the bearer token is a live session made for this native client before doing anything.
 
-| ID  | Severity | Area                 | Finding                                                                                     |
-| --- | -------- | -------------------- | ------------------------------------------------------------------------------------------- |
-| M-1 | Medium   | Location privacy     | The attendance day view returns punch coordinates to anyone with `attendance.read`         |
-| M-2 | Medium   | Devices              | "Sign out every other device" and the list cover only the current organisation            |
-| L-1 | Low      | Location privacy     | Coordinates stored at full device precision, with no retention period                      |
-| L-2 | Low      | Password change      | No "your password was changed" email after a signed-in change                              |
-| L-3 | Low      | Mobile / attendance  | Changing the password discards unsent offline punches                                      |
-| L-4 | Low      | Letters              | No limit on how many letters an employee can ask for                                       |
-| L-5 | Low      | Mobile               | Home's "last pay" amount can be revealed on a screen without FLAG_SECURE                   |
-| L-6 | Low      | Mobile / attendance  | A stored punch with missing coordinates becomes (0, 0) and is sent as valid                |
+| ID  | Severity | Area                 | Finding                                                                                     | Status after re-review |
+| --- | -------- | -------------------- | ------------------------------------------------------------------------------------------- | ---------------------- |
+| M-1 | Medium   | Location privacy     | The attendance day view returns punch coordinates to anyone with `attendance.read`         | Fixed (work `e1d22e2`) |
+| M-2 | Medium   | Devices              | "Sign out every other device" and the list cover only the current organisation            | Fixed (identity `33542e8`) |
+| L-1 | Low      | Location privacy     | Coordinates stored at full device precision, with no retention period                      | Rounding fixed; retention is follow-up |
+| L-2 | Low      | Password change      | No "your password was changed" email after a signed-in change                              | Follow-up (also on web) |
+| L-3 | Low      | Mobile / attendance  | Changing the password discards unsent offline punches                                      | Fixed |
+| L-4 | Low      | Letters              | No limit on how many letters an employee can ask for                                       | Fixed |
+| L-5 | Low      | Mobile               | Home's "last pay" amount can be revealed on a screen without FLAG_SECURE                   | Fixed |
+| L-6 | Low      | Mobile / attendance  | A stored punch with missing coordinates becomes (0, 0) and is sent as valid                | Fixed |
 
 ## Medium
 
@@ -176,3 +180,35 @@ check that the bearer token is a live session made for this native client before
 1. M-1 (day view evidence) and L-1 (rounding, retention): both before the clock card reaches Testing.
 2. M-2: either the cross-organisation fix or the wording change before merge; the full fix can follow.
 3. L-2 to L-6 in the same PRs if small, else a follow-up.
+
+## Re-review of the fixes
+
+Checked on 2 Dec at munaxa-work `e1d22e2` (after a merge of main, `9bf7187`) and munaxa-identity
+`33542e8`. Read-only: the fixes were written by the Work app thread. CI on both heads was still running
+when this was written.
+
+| ID  | Verdict | What I checked |
+| --- | ------- | -------------- |
+| M-1 | Fixed | `readDayHandler` asks `permissions.holds(attendance.event.read)` and otherwise maps each event through `withoutEvidence`, which removes `latitude`, `longitude`, `locationAccuracyMetres` and `deviceReference`. With no checker wired, evidence is withheld (fails closed). The real checker is passed from `identity.module.ts` into `attendanceModuleFor`. A new test in `self-service.test.ts` reads the same day as a payroll-like caller (no coordinates, no accuracy) and as a caller with `attendance.event.read` (coordinates present). |
+| M-2 | Fixed | `AccountSessionsService.list` now adds the active sessions of every other membership from `security.homes.memberships` (each filtered to its own account), and `revokeOthers` calls `revokeAllForUser` on each other membership and audits each. A failure to read memberships answers "none" for the others but never fails the caller's own list or sign-out. New test in `organisation-accounts.http.integration.test.ts`. |
+| L-1 | Rounding fixed; retention follow-up | `ownLocation` rounds latitude and longitude to 4 decimal places on the server before storing; non-finite values pass through so the domain check refuses them. Test updated to send 6-decimal values. No retention period yet. |
+| L-2 | Accepted as follow-up | No change; applies to web and app alike. |
+| L-3 | Fixed | The change-password screen flushes waiting punches first and refuses the change, with a clear message in English and Arabic, while any remain. |
+| L-4 | Fixed | In the same transaction as the "offered" check, a request is refused when the same template is already open (`requested` to `generated`) or when 5 requests were made in the last 24 hours. Test covers both. |
+| L-5 | Fixed | Home sets FLAG_SECURE while the pay amount is revealed and clears it on hide and on dispose. |
+| L-6 | Fixed | `PunchLocation.fromJson` returns null unless both values are finite numbers on the globe; the queue keeps that null. |
+| I-1 | Partly addressed | The offered and limit checks now share one transaction, but the insert still runs in the request handler's own transaction. Two requests sent at the same moment could both pass the limit. Acceptable. |
+
+New informational notes from the re-review:
+
+- I-5 The combined device list now shows sessions from other organisations, but the per-row "sign out
+  this device" (`revoke`) is still scoped to the caller's own organisation, so on such a row it answers
+  not-found. The app has no per-row sign-out, so this affects only the web page. Either scope `revoke`
+  to the memberships too, or hide the button on those rows. Showing the organisation name on each row
+  would also help the person recognise them.
+- I-6 Follow-up list for the owner: a password-changed email after a signed-in change (L-2), and a
+  retention period for punch coordinates (L-1).
+
+**Re-review result: no open Critical, High or Medium findings.** Merge still needs green CI on both
+heads.
+
