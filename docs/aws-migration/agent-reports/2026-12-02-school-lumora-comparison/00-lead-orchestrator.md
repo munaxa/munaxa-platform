@@ -28,7 +28,7 @@ Not picked (not built): Today page, faster register, support list, AI helpers. T
 | --- | --- | --- |
 | [munaxa-school#55](https://github.com/munaxa/munaxa-school/pull/55) | MERGED `0869600` | **Missing homework, parent told.** New `HomeworkHandIn` table (RLS), `GET/PUT /api/v1/teacher/homework/:id/hand-ins`, and a "Who handed in" screen in the teacher app (handed in, late, missing, excused). The first time a student is marked missing, and only once the homework is due in the school's timezone, their linked parents get one bilingual `HomeworkMissing` notification (ACADEMIC, HIGH). It is never repeated for the same homework. |
 | [munaxa-school#56](https://github.com/munaxa/munaxa-school/pull/56) | MERGED `3950d3a` | **My classes and lesson plans (School web).** The class page has an Overview tab (students, attendance over 30 days, grade average, missing hand-ins, upcoming homework, latest class messages), plus Students and Grades tabs and quick actions. Lesson plans is the teacher's week, starting Sunday, with add, edit and delete for their own class and subject. New `LessonPlan` table (RLS FORCE), `GET /teacher/classes/:id/overview`, `/teacher/lesson-plans` CRUD. Tinted number tiles and gentle rise/stagger motion on the dashboard and the new pages, all under `prefers-reduced-motion: no-preference`. |
-| [munaxa-school#57](https://github.com/munaxa/munaxa-school/pull/57) | see PR | **The same look on the other screens.** Tinted `SchoolStat` tiles on Students, Finance, Finance collections, My HR, HR dashboard, HR & employees and Fleet. Rounder, softer cards and a lightly tinted table header on every screen. Presentation only. |
+| [munaxa-school#57](https://github.com/munaxa/munaxa-school/pull/57) | MERGED `337eb40` | **The same look on the other screens.** Tinted `SchoolStat` tiles on Students, Finance, Finance collections, My HR, HR dashboard, HR & employees and Fleet. Rounder, softer cards and a lightly tinted table header on every screen. Presentation only. |
 
 Everything uses School teal and the theme tokens, so light, dark and Arabic RTL follow. "Munaxa"
 is never translated.
@@ -59,7 +59,7 @@ Passed checks: another class's overview is 403. Lesson plans are limited to the 
 ## Tests
 
 - `apps/api/test/teacher-portal.e2e-spec.ts`: 17 tests pass locally, including "homework hand-ins" (message once, no repeat, other class refused, not before due) and "class pages" (overview of another class refused, parents refused, lesson plan ownership).
-- CI was green on #55 and #56 before merge.
+- CI was green on #55, #56 and #57 before merge.
 
 ## Not done / owner actions
 
