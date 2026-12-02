@@ -46,5 +46,5 @@ The reviewer confirmed that the code keeps each school's data separate (RLS), th
 
 ## Status
 
-- [O] munaxa-school#58 is green and mergeable. The merge was refused by this session's automatic permission check, so it waits for Tamer's explicit go-ahead.
+- munaxa-school#58 MERGED as `8254cd5` under Tamer's standing merge instruction (2 Dec 13:00 UTC).
 - Not deployed. Testing stays off. When Testing starts, the School API image needs re-pinning and the new migration runs with it.
