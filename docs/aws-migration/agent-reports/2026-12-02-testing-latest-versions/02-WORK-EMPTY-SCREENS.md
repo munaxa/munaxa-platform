@@ -23,6 +23,17 @@ The owner's plan edit in Control (about 07:56 and 08:08 UTC) did not cause any o
 
 ## Testing re-pin
 
-This PR pins those three digests (`nonprod.tfvars`, Stage E manifest, task guard). Expected plan: 4 task definitions replaced (work_api, work_admin, migrate["work"], work_demo_loader), nothing else. No new Work database migration.
+This PR pins those three digests (`nonprod.tfvars`, Stage E manifest, task guard). Work alone would be 4 task definitions; with the BusyBox pins below the plan is 16. No new Work database migration.
 
 The stack apply runs with `services_enabled = false`, so it is applied while Testing is down (the session's own `up` refuses anything but its switches). It therefore reaches Testing at the next start after the owner's approval click.
+
+## Same PR: BusyBox fix for the other products (added 09:30 UTC)
+
+The busybox fix thread (report folder `2026-12-02-busybox-cve-2026-140044`, platform#301) published clean images whose only change is BusyBox 1.37.0-r32. They are pinned here too, so one apply click covers both:
+
+- Identity api `751848b3…`, migrate `27b51292…` at 4d53e0a (run 46849002714)
+- Control api `4e128f56…`, migrate `31439e48…`, portal `df1f4f9d…` at 0aec28d (run 46849549362)
+- School api `0d444c32…`, migrate `5eea75b0…`, admin (-nonprod) `a66d99b2…` at 54b2752 (run 46849188540)
+- Docs unchanged.
+
+Expected plan: 16 task definitions replaced, no create, no destroy.
