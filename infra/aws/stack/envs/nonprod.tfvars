@@ -60,95 +60,38 @@ desired_counts = {
 docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f"
 
 # Images are set by reviewed PRs after each product's "Publish image" run, by digest only.
-# Apply 1 of the first Docs Testing deployment (report 2026-11-23-docs-testing-apply1): Identity at
-# 0b94951 (run 45167312831) and Control at 744765d (run 45167349640), published 23 Nov 2026 under the
-# TEMPORARY Testing-only OpenSSL exception D-SSL-2026-11 (expires 2026-12-08T00:00:00Z; every digest
-# is listed in dssl-exception.tf, so production can never pin it and a Testing `up` is refused after
-# the expiry). The 2db6ed9 Identity images are withdrawn. Never the 5277d71 or 5a5994f images. Work,
-# School images stay unset here.
-# Apply 2 (report 2026-11-23-docs-testing-apply1): Docs at 9348aab (run 45167367972), also published
-# 23 Nov under D-SSL-2026-11 (api, web, migrate listed in dssl-exception.tf); the antivirus image passed
-# the permanent gate alone. The Docs worker image is not part of this release.
-# Identity re-pin 24 Nov 2026: Identity at 6dbf35d (run 45359411701, identity#28: same-origin referrer
-# policy, so a browser's sign-in form keeps its Origin), also under D-SSL-2026-11 and listed.
-# Identity re-pin 26 Nov 2026 (report 2026-11-25-control-login-redesign, file 01): Identity at 7641300
-# (testing-7641300, run 45815404306, identity#31: page CSP so browsers apply the sign-in styles),
-# under D-SSL-2026-11 and listed. Replaces the c721a8e Identity digests below in this block.
-# Docs re-pin 26 Nov 2026 (report 2026-11-26-docs-library-tree): Docs api, web and migrate at
-# 75cdcc3 (testing-75cdcc3, run 45822198363; docs#189 libraries tree, remembered folder, remove a
-# chosen file, notifications page; docs#190 approver decision keys; docs#191 Check in from the
-# library), under D-SSL-2026-11 and listed. Replaces the cec7bcc Docs digests below in this block.
-# Combined re-pin 25 Nov 2026 (report 2026-11-25-combined-testing-rollout): Identity at c721a8e
-# (run 45692576016, identity#29 sign-in redesign), Control at 659c8b8 (run 45692524545, control#18
-# tenant sightings and control#16 grants fix), Docs api, web and migrate at cec7bcc (run 45692480226,
-# docs#184 demo starter command, docs#185 add-document dialog, docs#187 tenant label). Published by
-# the release workflows' D-SSL-2026-11 path (grype: libssl3/libcrypto3 3.5.9-r1; the ECR basic scan
-# does not report them) and all listed in dssl-exception.tf. The antivirus image is unchanged.
-# Work pin 26 Nov 2026 (report 2026-11-26-work-testing-like-docs): Work api, admin and migrate at
-# ad96f98 (testing-ad96f98, publish-images-testing.yml after green main CI; work#61 Testing-only
-# OpenSSL exception, owner decision 26 Nov 12:35 UTC; work#62 test fix), under D-SSL-2026-11 and
-# listed in dssl-exception.tf. Never the withdrawn b490b25 Work images.
-# School pin 26 Nov 2026 (report 2026-11-26-school-testing): School api, admin (-nonprod build) and
-# migrate at c51dd62 (testing-c51dd62, publish-images-testing.yml; school#35 Testing-only OpenSSL
-# exception, owner decision 26 Nov 21:30 UTC), and Identity api and migrate at 101ef90
-# (testing-101ef90: identity#32 company sign-in code, #33 Identity as OIDC provider, #34 truthful
-# email_verified), all under D-SSL-2026-11 and listed in dssl-exception.tf.
-# Control re-pin 29 Nov 2026 (report 2026-11-29-control-credential-delivery): Control api and portal
-# at 5c88e86 (testing-5c88e86, publish-images-testing.yml; control#20 credential delivery), under
-# D-SSL-2026-11 and listed in dssl-exception.tf. Control migrate stays at 659c8b8 (no schema change).
-# Test-school switch 29 Nov 2026 (report 2026-11-29-school-walkthrough-fixes): Identity api and
-# migrate at 4ba5568 (testing-4ba5568: invitations #38-#40, organisations as data #42,
-# organisation-only bootstrap, two-step step-up and QR code #41) and School api, admin (-nonprod)
-# and migrate at 5f90e49 (testing-5f90e49: app access and invitations #36-#38, one-step onboarding
-# #41, walkthrough fixes #40), under D-SSL-2026-11 and listed in dssl-exception.tf.
-# Latest-main re-pin 30 Nov 2026 (report 2026-11-30-testing-latest-main): every product at its main
-# head, from publish-images-testing.yml: Identity api and migrate at e86abe9 (run 46373816202), Control
-# api, migrate and portal at b4733e7 (run 46312804046), Docs api, web and migrate at 0fdb7af (run
-# 45898656681), Work api, admin and migrate at b7764d1 (run 46377228617), School api, admin (-nonprod)
-# and migrate at d581fd2 (run 46374255220), all under D-SSL-2026-11 and listed in dssl-exception.tf.
-# One-account roll 30 Nov 2026 (owner card 12:33 UTC): Identity api and migrate at b770a4e (identity#48, run
-# 46420043434), Control api, migrate and portal at 3fe205f (control#22 + #23, run 46421561584), Work api,
-# admin and migrate at 346ca8b (work#79, run 46421407027), also under D-SSL-2026-11.
-# Full re-pin 1 Dec 2026 (report 2026-12-01-openssl-exception-renewal, owner "Go for test" 06:32 UTC): every
-# product at its main head after the D-SSL renewal to 8 Dec, from publish-images-testing.yml: Identity api
-# and migrate at 5090b68 (run 46568986444), Control api, migrate and portal at 4bdcf7a (run 46569391140),
-# Docs api, web, migrate and antivirus at 12b6e07 (run 46570276938; antivirus passes the permanent gate and
-# is not listed), Work api, admin and migrate at ba47826 (run 46571287700), School api, admin (-nonprod)
-# and migrate at 46940f2 (run 46569731163), all under D-SSL-2026-11 and listed in dssl-exception.tf.
-# No setting changes: every new feature that needs one stays off.
-# One test company (1 Dec 2026, report 2026-12-01-one-test-company): Identity api and migrate at 02e8463
-# (run 46611666239: identity#51 signed-in page after joining, #53 sign-in in the product's look), no
-# migration, under D-SSL-2026-11 and listed in dssl-exception.tf.
-# Work api and admin at a01a663 (publish run 46614897876): munaxa-work#87 demo loader answers
-# Identity's two-step sign-in, #86 sidebar redesign, #85 OpenSSL 3.5.9-r2 pin. work_migrate stays at
-# ba47826 (no migration since). Under D-SSL, listed in dssl-exception.tf.
-# School api and admin (-nonprod) at 7106ec9 (publish run 46614859437): munaxa-school#45 sign in
-# without a school code, #46 Latin Munaxa. school_migrate unchanged (no migration). Listed too.
-# Docs sign-in with Munaxa + combined re-pin (1 Dec 2026, report 2026-12-01-docs-sign-in-with-munaxa):
-# Identity api at 24f8650 (run 46643625538: identity#54 teal, #55 two-step page colours, #56 admin
-# two-step reset and recovery codes page, #57 no organisation box and IDENTITY_OIDC_CLIENT_SECRETS_EXTRA),
-# Docs api and web at 4f7cb2e (run 46649624721: docs#198 one-click Munaxa sign-in), Work api and admin
-# at e777115 (run 46648182781: work#88, #89), School api and admin (-nonprod) at e587509 (run
-# 46642822432: school#47 abyssal teal). No migration since the current migrate pins. All listed in
-# dssl-exception.tf.
-# Bus tracking School at 87f4936 (report 2026-12-01-bus-tracking) is HELD BACK: owner chose "Not yet"
-# (1 Dec 16:40 UTC). Its digests stay listed in dssl-exception.tf for when the owner says go.
+# History until 1 Dec 2026: every Alpine product image pinned here from 23 Nov to 1 Dec 2026 was
+# published under the TEMPORARY Testing-only OpenSSL exception D-SSL-2026-11 (owner decision 22 Nov
+# 2026, OpenSSL 3.5.9). Those digests are now in withdrawn-images.tf and can never be pinned again
+# (reports 2026-11-22-testing-temporary-openssl-acceptance to 2026-12-01-openssl-exception-renewal).
+# Latest versions re-pin (2 Dec 2026, owner "Yes" 05:57 UTC; report 2026-12-02-testing-latest-versions):
+# every product at its main head, all built with OpenSSL 3.5.10-r0 and passing the permanent scan gate
+# with no exception, from publish-images-testing.yml:
+#   Identity api and migrate at c4a8d62 (run 46753489038: identity#58-#61 native sign-in, School app
+#     token exchange, OpenSSL 3.5.10, optional two-step);
+#   Control api, migrate and portal at 0a60dcf (run 46718999919: control#28 OpenSSL 3.5.10);
+#   Docs api, web, migrate and antivirus at dcb4c91 (run 46757399279: docs#199 OpenSSL 3.5.10, #200
+#     optional two-step);
+#   Work api, admin and migrate at 00899c3 (run 46755721249: work#91-#93 app sign-in, OpenSSL 3.5.10,
+#     optional two-step);
+#   School api, admin (-nonprod) and migrate at ccba295 (run 46755923593: school#48 bus tracking,
+#     #49 OpenSSL 3.5.10, #51 app sign-in, #52 optional two-step).
 images = {
-  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806"
-  identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e"
-  control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:e1371aeba6c5a3c06fc8845a827bd699acc40af7a893daba70f31b14b0202fd0"
-  control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:ce0cbec22cdefc8d715bb68be3bb6b17da4c4fd7107371a00cc604c92ab1e05d"
-  control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:8f5b8d26169840773405ac02e7e45d4e9708d523b0c7e0d9b84d3b0aa3e89029"
-  docs_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921"
-  docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:1cf57420d86e81cd81efdc6f7e2008b38bced22c35982d2960a7f3840c9221f3"
-  docs_antivirus   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:8366e26c56e36f07dfa00e94d84f04360dc9aceffb71a0e7de4e97fbff6e3911"
-  docs_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:0b224ce02da77fecc58639632b00ea788d72e9150a09d610f1c78ddbcfc59ba6"
-  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:6e7431982263deadf8d30ec8c5ed2e77f1aa09d11eb977da00b5769987dcca82"
-  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:75e858ddaaf8e12d1fea531e873d534b743e0b7626f9459e1798ed7cf2a371d8"
-  work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635"
-  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96"
-  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:c6b8df0147cbf5e03185b4d4e7015455c5c3f06171d58128d8d63c34856efdf6"
-  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3"
+  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:27a190afafa6b68913b30ce008ed108984e3c439bb293cac3ec29fd27714e973"
+  identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:432b0e3303bd97b4112d6aa4f616de24601338c103f3c7fd9e6c910360c4731e"
+  control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:2cb7a52203286a74ccde1f1a34a1a16607c85bc648cdf28cb3d5baec1b9aea7d"
+  control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:6e798a28f9f71bce3f55e8f0b14b5104110f5ce94500d9b4e36574f4fae3d299"
+  control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:fc4eb9175c5c67de31bfab8b0900f0e09444e30ddd03b2f698196ac51ff21a6a"
+  docs_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:3663490119bda342fc588de2f0c162deb2b89427a05def40d2c9e2eac51a323a"
+  docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:03834bbdc234c7f76e5fa3269090ba171ff2b8ff5767b6118c1955441b65813e"
+  docs_antivirus   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:ccf6f8b371e105a0e58cceef3e244e24975b10a7166fd55ed312a32cea030d7e"
+  docs_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:3c5ab0c0f3460900e7a2dafe4f0e025d02dc3621e5d2d44215536d078a9b04e6"
+  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:b6a80f7f0166cf2fdaa6008b2ebda69e0e1b9ba93d9165633a450ec228fe4d0a"
+  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:f11c5859ec3dfe2a74c3fe0a9e044512601b3eb50c96a4b2444725de6a2efabd"
+  work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:6dd1ad6de3889f14cba1004405aa674f323027712e3af9e9734fdca6337d1f7e"
+  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:cfe3dafc0ad2954ed4c2d4e8044f649ff3956e8a506f3377819cf0e62af66e38"
+  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:efad5fa54ca0e573e4247064490e7d465077162de521dcde889f054a784e0801"
+  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:9e49d4a857e498ba94332dd5cf25e82ba4993877cc86331a20602f164b268d54"
 }
 
 # Hardened Identity (AW-01; report 2026-11-11-identity-aw01-remediation). Required by the 2db6ed9
@@ -245,6 +188,15 @@ identity_oidc_clients = [{
 }]
 identity_oidc_invite_clients = ["school-munaxa-demo"]
 school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
+
+# The Munaxa Teacher and Munaxa Driver phone apps' browser sign-in fallback (Microsoft or Google, and
+# first-time two-step setup) returns through School to the app (munaxa-school#48,
+# IDENTITY_APP_REDIRECT_URI; owner yes 2 Dec 2026 for bus tracking). Testing builds use app schemes;
+# test_schemes is refused in prod (variables.tf), where only verified https links count.
+school_app_sign_in = {
+  returns      = ["com.munaxa.teacher://signed-in", "com.munaxa.driver://signed-in"]
+  test_schemes = true
+}
 
 # The Testing school and its first SchoolAdmin (ops.tf school-provision, munaxa-school#34). The
 # administrator's address is only in the one-run secret munaxa-nonprod/school-provision/munaxa-demo.
@@ -357,8 +309,14 @@ control_credential_delivery = {
 # publishes the Testing APK's signing key (apps/mobile/android/testing-signing in munaxa-work) in
 # /.well-known/assetlinks.json, so Android hands that link to the app and to nothing else.
 identity_native_sign_in = "enabled"
+#
+# The Munaxa Teacher and Munaxa Driver apps (2 Dec 2026, munaxa-identity#60 ADR-0013, munaxa-school#51,
+# report 2026-12-02-testing-latest-versions): school-mobile signs in on the app's own screen, and
+# School's server (its confidential client school-munaxa-demo) exchanges that sign-in once for its own
+# School session. Same claimed https return link pattern on the School host.
 identity_native_clients = [
   { id = "work-mobile", redirect_uris = ["https://work.test.munaxa.com/app/signed-in"] },
+  { id = "school-mobile", redirect_uris = ["https://school.test.munaxa.com/app/signed-in"], exchange_clients = ["school-munaxa-demo"] },
 ]
 work_mobile_android_sha256 = [
   "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F",

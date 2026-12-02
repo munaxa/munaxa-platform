@@ -243,7 +243,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "identity-migrate": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:432b0e3303bd97b4112d6aa4f616de24601338c103f3c7fd9e6c910360c4731e",
                     "secrets": {
                         "DATABASE_MIGRATION_URL": {
                             "form": "full",
@@ -300,7 +300,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "identity-bootstrap": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:27a190afafa6b68913b30ce008ed108984e3c439bb293cac3ec29fd27714e973",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -418,7 +418,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "throwaway-account": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:27a190afafa6b68913b30ce008ed108984e3c439bb293cac3ec29fd27714e973",
                     "secrets": {
                         "DIRECT_DATABASE_URL": {
                             "form": "full",
@@ -473,7 +473,7 @@ MANIFEST = {
                     }
                 },
                 "identity-probe": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:27a190afafa6b68913b30ce008ed108984e3c439bb293cac3ec29fd27714e973",
                     "secrets": {},
                     "environmentNames": [
                         "NODE_ENV",
@@ -578,7 +578,7 @@ MANIFEST = {
             "service": True,
             "containers": {
                 "identity": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:27a190afafa6b68913b30ce008ed108984e3c439bb293cac3ec29fd27714e973",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",
@@ -655,6 +655,8 @@ MANIFEST = {
                         "IDENTITY_EMAIL_FROM",
                         "IDENTITY_EMAIL_FROM_NAME",
                         "IDENTITY_EMAIL_TRANSPORT",
+                        "IDENTITY_NATIVE_CLIENTS",
+                        "IDENTITY_NATIVE_SIGN_IN",
                         "IDENTITY_OIDC_ACCOUNT_INVITES",
                         "IDENTITY_OIDC_CLIENTS",
                         "IDENTITY_OIDC_INVITE_CLIENTS",
@@ -722,6 +724,8 @@ MANIFEST = {
                         "IDENTITY_EMAIL_FROM": "no-reply@mail.munaxa.com",
                         "IDENTITY_EMAIL_FROM_NAME": "Munaxa",
                         "IDENTITY_EMAIL_TRANSPORT": "resend",
+                        "IDENTITY_NATIVE_CLIENTS": "work-mobile|https://work.test.munaxa.com/app/signed-in;school-mobile|https://school.test.munaxa.com/app/signed-in|school-munaxa-demo",
+                        "IDENTITY_NATIVE_SIGN_IN": "enabled",
                         "IDENTITY_OIDC_ACCOUNT_INVITES": "enabled",
                         "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-group|https://school.test.munaxa.com/api/v1/auth/identity/callback;docs-munaxa-group|munaxa-group|https://docs.test.munaxa.com/auth/federation/callback",
                         "IDENTITY_OIDC_INVITE_CLIENTS": "school-munaxa-demo",
@@ -915,7 +919,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "work-migrate": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:6dd1ad6de3889f14cba1004405aa674f323027712e3af9e9734fdca6337d1f7e",
                     "secrets": {
                         "DATABASE_MIGRATION_URL": {
                             "form": "full",
@@ -1007,7 +1011,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "school-migrate": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:9e49d4a857e498ba94332dd5cf25e82ba4993877cc86331a20602f164b268d54",
                     "secrets": {
                         "DATABASE_MIGRATION_URL": {
                             "form": "full",
@@ -1064,7 +1068,7 @@ MANIFEST = {
             "service": False,
             "containers": {
                 "school-provision": {
-                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96",
+                    "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:cfe3dafc0ad2954ed4c2d4e8044f649ff3956e8a506f3377819cf0e62af66e38",
                     "secrets": {
                         "DATABASE_URL": {
                             "form": "full",
