@@ -37,3 +37,10 @@ The busybox fix thread (report folder `2026-12-02-busybox-cve-2026-140044`, plat
 - Docs unchanged.
 
 Expected plan: 16 task definitions replaced, no create, no destroy.
+
+## Applied (2 Dec 2026)
+
+- Owner chose "Restart Testing now" (09:25 UTC), then "Dont bring the test after finish until i say so" (09:26 UTC).
+- Testing taken down by run 46851011045 (services deleted, database stopped). The armed H-20 schedules `munaxa-nonprod-session-cleanup-p-20261202t1310` and `-s-20261202t1340` were deleted, since no session is running; the daily backstop stays.
+- platform#299 squash-merged `d91d6af`. Apply run 46868109217, owner approved the aws-nonprod gate: plan 0 to add, 0 to change, 16 to replace, 0 to destroy, matching the declared changes exactly; "Applied the saved plan of commit d91d6af".
+- **Testing stays down until the owner asks.** At the next start: arm H-20, up, update the 6 DNS records; no migration is needed.
