@@ -394,6 +394,58 @@ run "withdrawn_identity_migrate_2db6ed9_is_refused" {
   expect_failures = [var.images]
 }
 
+# D-SSL-2026-11 retired (2 Dec 2026): the last D-SSL digest each product had pinned or prepared is
+# refused; the rest of the 89 are in the same withdrawn-images.tf block.
+run "withdrawn_dssl_identity_api_24f8650_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_4bdcf7a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:e1371aeba6c5a3c06fc8845a827bd699acc40af7a893daba70f31b14b0202fd0"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_4f7cb2e_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_e777115_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:6e7431982263deadf8d30ec8c5ed2e77f1aa09d11eb977da00b5769987dcca82"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_87f4936_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:6c36e786398970b605eaf3f2ecde152e5856f59a5a9f7b0090cf522f4468a15f"
+    }
+  }
+  expect_failures = [var.images]
+}
+
 # Matched by digest, not path: a withdrawn digest under another repository name is still refused.
 run "a_withdrawn_digest_under_another_repository_is_refused" {
   command = plan
