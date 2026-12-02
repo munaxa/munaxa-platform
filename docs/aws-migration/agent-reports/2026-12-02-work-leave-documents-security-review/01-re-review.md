@@ -19,3 +19,5 @@
 - **N-3** The bytes are read before the module's permission check, so any signed-in member can make the API read 5 MB once before the 403. Bounded by the slots and the per-person limit.
 
 Verdict: clear to merge work#104 once CI passes.
+
+**Follow-up (work `7314cde`):** N-1 and N-2 are fixed: a `close` handler and a 60 s read timeout settle the read once (guarded) and free the slot. N-3 stays, bounded.
