@@ -1,6 +1,6 @@
 {
   "root": "stack-nonprod",
-  "intent": "WORK ROLES AND ACCESS FIX + BUSYBOX CVE-2026-140044 (2 Dec 2026; owner asked \"Why the work is empty?\" in Testing; report 2026-12-02-testing-latest-versions file 02, CVE report 2026-12-02-busybox-cve-2026-140044; the apply needs the owner's approval click, while Testing is down). Work api, admin and migrate at 1d6ea3a (run 46848936792: munaxa-work#94 fixes the Roles and access member list 400). BusyBox 1.37.0-r32 (CVE-2026-140044 HIGH) only, no other code change: Identity api and migrate 4d53e0a (run 46849002714), Control api, migrate and portal 0aec28d (run 46849549362), School api, migrate and admin (-nonprod) 54b2752 (run 46849188540). Docs unchanged (no busybox in its runtime). No new database migration. No setting, secret, IAM, service or ALB change. = 16 task definitions replaced, no create, no destroy.",
+  "intent": "OWNER TEST OF 3 DEC 2026 (owner \"Update everything now\", 2 Dec 20:13 UTC; report 2026-12-02-testing-update-for-owner-test; the apply needs the owner's approval click, while Testing is down). Identity api and migrate ca6c973 (run 46952310338), Work api, admin and migrate 622d81f (run 46956027920), School api, migrate and admin (-nonprod) 8254cd5 (run 46940199859). Control and Docs unchanged (already at main). New database migrations run by the migrate tasks after the next up. No setting, secret, IAM, service or ALB change. = 13 task definitions replaced, no create, no destroy.",
   "changes": [
     {
       "address": "aws_ecs_task_definition.identity_bootstrap[0]",
@@ -20,18 +20,6 @@
     },
     {
       "address": "aws_ecs_task_definition.work_demo_loader[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_migrate[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.control_portal[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
