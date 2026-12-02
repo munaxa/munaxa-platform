@@ -55,3 +55,15 @@ Identity's audit for the client path has no `actor` (only `via: oidc-client:scho
 ## Not covered
 
 No tests were run. The School mobile and admin UI changes were skimmed for secrets in storage or URLs only.
+
+## Follow-up check (identity `b626071`, school `72ef88c`)
+
+All five addendum Lows were fixed. I checked each in the code [V]:
+
+- **L-6:** the cap is now `floor(LOGIN_MAX_ATTEMPTS / 2)` and the counter lives `max(LOGIN_LOCKOUT, 15 min)`.
+- **L-7:** an exact `createdBy === 'oidc-client:<id>'` check (`madeByClient`).
+- **L-8:** the administrator's `lastLoginAt` must be within 15 minutes. This checks the account, not the session, so it is weaker than Work's per-session confirmation (a stolen session passes if the real administrator signed in recently). Accepted as Low.
+- **L-9:** `ADMINISTERS` now covers the finance, payroll and HR permissions. A role permission change is rolled back when a holder has no email and the role would become privileged. Tests were added.
+- **L-10:** School sends an optional `requested_by`, and Identity records it in the audit event.
+
+**Final: 0 Critical, 0 High, 0 Medium open.**
