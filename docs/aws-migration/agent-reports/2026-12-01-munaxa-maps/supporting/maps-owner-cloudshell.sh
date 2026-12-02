@@ -51,12 +51,13 @@ terraform plan -input=false -lock-timeout=60s -no-color "${VARS[@]}" -out="$W/ma
 grep -E '^Plan:|No changes|changed outside of Terraform|Error' "$W/plan.txt"
 [ $P = 0 ] || stop "plan exit $P"
 terraform show -json "$W/maps.tfplan" > "$W/plan.json"
-# Drift is allowed only on the certificate (PENDING_VALIDATION -> ISSUED after the DNS record).
+# Drift is allowed only on the map's own resources: AWS updates their status after step 1 (the
+# certificate is issued, the distribution is deployed). What the plan changes is checked below.
 jq -r '(.resource_drift // [])[]|.address' "$W/plan.json" | LC_ALL=C sort -u > "$W/drift.txt"
 if [ -s "$W/drift.txt" ]; then
   cat "$W/drift.txt"
-  [ "$(cat "$W/drift.txt")" = 'aws_acm_certificate.maps[0]' ] || stop "drift outside the map certificate"
-  ok "only the certificate changed outside Terraform (it was issued)"
+  grep -vE '^aws_[a-z0-9_]+\.maps(_publisher)?\[0\]$' "$W/drift.txt" && stop "drift outside the map"
+  ok "only map resources changed outside Terraform (status after step 1)"
 fi
 jq -r '.resource_changes[]|select(.change.actions!=["no-op"])|"\(.address) \(.change.actions|join("+"))"' "$W/plan.json" | LC_ALL=C sort > "$W/actual.txt"
 if [ "$STEP" = 1 ]; then
