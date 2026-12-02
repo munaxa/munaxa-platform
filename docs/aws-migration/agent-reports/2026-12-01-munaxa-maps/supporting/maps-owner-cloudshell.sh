@@ -50,8 +50,15 @@ fi
 terraform plan -input=false -lock-timeout=60s -no-color "${VARS[@]}" -out="$W/maps.tfplan" > "$W/plan.txt" 2>&1; P=$?
 grep -E '^Plan:|No changes|changed outside of Terraform|Error' "$W/plan.txt"
 [ $P = 0 ] || stop "plan exit $P"
-grep -q 'changed outside of Terraform' "$W/plan.txt" && stop "drift reported"
 terraform show -json "$W/maps.tfplan" > "$W/plan.json"
+# Drift is allowed only on the map's own resources: AWS updates their status after step 1 (the
+# certificate is issued, the distribution is deployed). What the plan changes is checked below.
+jq -r '(.resource_drift // [])[]|.address' "$W/plan.json" | LC_ALL=C sort -u > "$W/drift.txt"
+if [ -s "$W/drift.txt" ]; then
+  cat "$W/drift.txt"
+  grep -vE '^aws_[a-z0-9_]+\.maps(_publisher)?\[0\]$' "$W/drift.txt" && stop "drift outside the map"
+  ok "only map resources changed outside Terraform (status after step 1)"
+fi
 jq -r '.resource_changes[]|select(.change.actions!=["no-op"])|"\(.address) \(.change.actions|join("+"))"' "$W/plan.json" | LC_ALL=C sort > "$W/actual.txt"
 if [ "$STEP" = 1 ]; then
   printf '%s create\n' aws_acm_certificate.maps[0] aws_budgets_budget.maps[0] aws_cloudfront_distribution.maps[0] \
