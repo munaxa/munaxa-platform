@@ -24,14 +24,18 @@ A gap list was made (P1, P2, P3). On 2 Dec the owner picked **P1, items 1 to 6**
 
 ## Pull requests
 
-- **munaxa-work#96**: server (people, letters, attendance evidence) and the Flutter app. 61 Flutter
+- **munaxa-work#96** (MERGED `ee97034`): server (people, letters, attendance evidence) and the Flutter app. 61 Flutter
   tests, new `hr_features_test.dart` (16 tests), API tests for every new route. 14 design
   screenshots in English and Arabic.
-- **munaxa-identity#62**: native account routes `account/sessions`, sign-out-others,
+- **munaxa-identity#62** (MERGED `0d0c0d5`): native account routes `account/sessions`, sign-out-others,
   `account/password`.
 
 Both also carry the BusyBox 1.37.0-r32 pin for the new HIGH CVE-2026-140044 (main had it already
 by merge time, so the merges keep main's version).
+
+Two build changes came with it: the Android release build now uses Java 21 (MapLibre's Android
+library needs it; the app still targets Java 17), and the OpenAPI check prints a diff when the
+committed file is out of date.
 
 ## Security review
 
