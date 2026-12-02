@@ -55,3 +55,13 @@ work, use a customer account (for example a demo employee login).
 ## 3. Steps and evidence
 
 Filled in as they happen (times UTC).
+
+- 20:26 The AWS connector was signed in again by the owner. ECR `DescribeImages` by tag confirms all 8
+  new digests equal the pins (`testing-ca6c973`, `testing-622d81f`, `testing-8254cd5`,
+  `testing-8254cd5-nonprod` for School admin) **[V]**. Testing down: 0 ECS services, database
+  `stopped` **[V]**.
+- 20:31 platform#322 merged (`133eab7`) after green CI.
+- 20:31 Apply run [46964263481](https://github.com/munaxa/munaxa-platform/actions/runs/46964263481),
+  approved by the owner: plan **0 to add, 0 to change, 13 to replace, 0 to destroy**, matching
+  `nonprod.expected-changes.json`; 20:48 "Applied the saved plan of commit 133eab7" **[V]**. Testing
+  stays down until the morning start.
