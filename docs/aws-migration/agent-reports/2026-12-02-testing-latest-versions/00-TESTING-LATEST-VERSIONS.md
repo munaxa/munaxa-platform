@@ -82,3 +82,14 @@ registration is needed for this update [I: the apps' email-first sign-in sends c
 Identity].
 
 From 2026-12-08 no D-SSL guard exists any more, so nothing in Testing expires on that date.
+
+## Applied (2 Dec 2026) [V]
+
+- platform#292 merged as 9303c62 after all checks passed (one CI fix on the way: the withdrawn-list
+  count test asked for one refusal run per new digest, so 89 runs were added and the count set to 101).
+- AWS Terraform run [46824330420](https://github.com/munaxa/munaxa-platform/actions/runs/46824330420),
+  nonprod, action apply. Plan job: "0 to add, 0 to change, 21 to replace, 0 to destroy", and "The plan
+  matches the declared changes exactly (21 resource action(s))". Tamer approved the environment gate.
+  Apply job: "Applied the saved plan of commit 9303c62", 06:46 UTC.
+- Testing stays down (no up was run). Next start: arm the cleanup schedule, up, the six Cloudflare
+  records, `school-migrate` (bus trips), bus demo data and APKs.
