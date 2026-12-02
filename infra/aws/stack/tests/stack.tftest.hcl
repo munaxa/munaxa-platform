@@ -394,19 +394,659 @@ run "withdrawn_identity_migrate_2db6ed9_is_refused" {
   expect_failures = [var.images]
 }
 
-# D-SSL-2026-11 retired (2 Dec 2026): the last D-SSL digest each product had pinned or prepared is
-# refused; the rest of the 89 are in the same withdrawn-images.tf block.
-run "withdrawn_dssl_identity_api_24f8650_is_refused" {
+# D-SSL-2026-11 retired (2 Dec 2026, report 2026-12-02-testing-latest-versions): every digest of the
+# withdrawn-images.tf D-SSL block is refused, one run each.
+run "withdrawn_dssl_identity_api_0b94951_b69d9481_is_refused" {
   command = plan
   variables {
     images = {
-      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806"
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:b69d9481e43269b5061e3f70a421a41b007bac0d3a0e17b49f8906fe78fd4caa"
     }
   }
   expect_failures = [var.images]
 }
 
-run "withdrawn_dssl_control_api_4bdcf7a_is_refused" {
+run "withdrawn_dssl_identity_migrate_0b94951_f44593fa_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:f44593fa3f0021eb301f9270849cc7498012247b50cbf8a5e8dc586f14616462"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_6dbf35d_98d494ed_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:98d494ed016e6702e2bd4fee1533be0d672fcb322a14ea8cc6b4287d8324de1f"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_6dbf35d_726ace44_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:726ace441fd4a520c01ef3a92162059c92fc6ac267c83e627c62eb85990cc032"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_c721a8e_d24ee375_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:d24ee375e3fced5f354b471548ee70ba686085cb90becd0e941545c60dce7277"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_c721a8e_05487060_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:05487060aed34395fd0e32958d01b1382b38c63cd4ee2ef1e0a8ed95b2370eef"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_7641300_cd3b3180_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:cd3b3180a75778d04b1564f74eed8eea7e1622bbc21e72bae9ec4c66af7f09d9"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_7641300_760e16b3_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:760e16b3e28cf8eb89827988d39b7ebc1c81db8f9d3a33d8336b49eed27b295c"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_101ef90_53cadf04_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:53cadf045e8522fae6a9e70f683b9c5b6cebd352466ccdcaac8bca3ac83b5073"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_ab390ae_979d5964_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:979d5964d430fae9555f44e3a766dce17b3b82c211a81e10dd2eb8b889b0db30"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_c75c3f3_4f2d9a3c_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:4f2d9a3c08e21555cfa39bd25a6be58c988a39705f0f0d21e1c3c4f66893f03f"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_101ef90_9d11e0ce_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:9d11e0ceddc8d210a497a5c390a81fd93997c083906bec8ef8eba7a8ccfbe196"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_4ba5568_6c13e5df_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:6c13e5df90f3f8ecb4923c62c0858229f9f0a7b9deb49d28c7edb2781050f0e1"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_4ba5568_301bda7a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:301bda7a790683b157017af165f66de516cddb0446cd0afa6ce74b6dec34e951"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_744765d_6c79f98e_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:6c79f98ede5159aabae316ad2f29c5e85b99e6bc011265a16da4d75fb44f88f0"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_migrate_744765d_0ae0db81_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:0ae0db81a6c1eb07068f8bb330379664f15ec3d4cbcadc519cf968082da723a9"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_portal_744765d_752fea31_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_portal = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:752fea31c1f0ac6dbcdffc0d5d1bfcd0348eb84e5f7008aad77f645275f64ca6"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_659c8b8_885e694f_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:885e694f175a4b7b4fd320b96188422f425ebba66fe49eccdc8d67d9fc57e0e7"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_migrate_659c8b8_b871492f_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:b871492f32224fabd144f5aeb38aab4c099b88415dd5319c0ddf4d3440a065f9"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_portal_659c8b8_030be812_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_portal = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:030be8122e190c83eb5d085d55ab823880ee092e26465509f6baa29ec42df2b9"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_5c88e86_77607fbf_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:77607fbfc950e9c7ca1d1e6ca55b8f1652ed6f766eca09820e94a1c5d60feac1"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_portal_5c88e86_21f11652_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_portal = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:21f116527971e18fecc048fe329f7ac82b18fed7eb03f6362091503ffc7d9392"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_9348aab_febeaca7_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:febeaca7bb1e58b261677c30cc4aabeec7d00896b40155f89ead903597be073d"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_web_9348aab_28e22b96_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_web = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:28e22b96ada6237abef4f53470c1d13723bb70931ae8dfa774df8d536cbb48cd"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_migrate_9348aab_4d00650b_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:4d00650b9759a64889cf2c95a3c10cb508787737af2d69aff64c23ba56e66ae8"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_cec7bcc_9f8f474a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:9f8f474ae77f6655da697dddaa8cd18fec80ab592fa5d45105ed168192bbcedf"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_web_cec7bcc_b01dd006_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_web = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:b01dd00693778ca361f29e1e14ed31c387e3f8602ebcd6c1a5b6797f8293a061"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_migrate_cec7bcc_e174393d_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:e174393d907f6202fe8457970ad2997601043033cffe1b01367c316fdf7d3f07"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_75cdcc3_62a563cb_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:62a563cb84a020372ddc3370693c6f8556e16a635641276de949f15ba45dd693"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_web_75cdcc3_224bc621_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_web = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:224bc621630dbc678b76439f6c3398245b2cdc9b2b5f3617c40e9f586a5153ee"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_migrate_75cdcc3_b5afba10_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:b5afba103ac07e7786ac92df6fc2e7a67941f5e54a53a05d968deec183c8c5c5"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_ad96f98_2ea32201_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:2ea322011ab46b4d041ac3c4f35803835f39d1dfa7be282639f81f1485cb6be7"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_60065ed_3462ef54_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:3462ef5486a7e158b0c5188d8b483214e54c32b68a792b35b53bbf3770bf4f3d"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_admin_ad96f98_6aee624d_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:6aee624db2573255b92f487d1e923dd2f3befa1c8266aaab8fac878c10f99517"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_migrate_ad96f98_ac693b02_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:ac693b0280c0a82a6923eea417817c70392e204daed3f7669ee13ee47fc1041a"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_c51dd62_a6541698_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:a6541698a5f58777c8f91464a1bca47be22669e0d2591845d6b3175693c94d03"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_admin_c51dd62_b0ed1eff_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:b0ed1eff0fd914c04f1d2d5532599d0d9641305d39cab85f4fb49e0f9ef3dbe3"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_migrate_c51dd62_7aa8a73e_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:7aa8a73e581dccefacef01875bf4b85aafd3acb21738c3a59e7ba601d1c2e14a"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_5f90e49_39caff7e_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:39caff7ef9215d827c55b336df368f1736b9727fd18bc38e651e638de94ec597"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_admin_5f90e49_3d6705e0_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:3d6705e0333d9d66afa18ca60bb6e4c63c6da9f270c9bfceced4cc6ee18e856d"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_migrate_5f90e49_bdb7958a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:bdb7958a920a30c5e4b84879988a3ccfd1dabef819585f077fa8c08d24014597"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_e86abe9_769cc600_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:769cc60056b3c41f5b51651d1d55d2089f8cde90e2e796f4fff747f652ae4e4c"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_e86abe9_3065c906_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:3065c90619fddb9e9512b689c78793f577b3342d6d4d79d13bbcf87282a626a9"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_b4733e7_fd6fa601_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:fd6fa601e7e36a42c53d58026b60085fb0b78e39758ac37101c3711e9be9055b"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_migrate_b4733e7_de9130f1_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:de9130f11a8146163c3ddc1704bf18bb2be8d90ae4731689f9934a51b291f606"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_portal_b4733e7_89fbe7ff_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_portal = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:89fbe7ffef20081844741e441cc535cd728971d4e78465f8e4cd83a4ad925f4c"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_0fdb7af_5774e55e_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:5774e55e1eca355306742909be1de05d79bfeeeb2dd3eab2e8f7748527d4af83"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_web_0fdb7af_f76af7eb_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_web = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:f76af7ebecb509b0b138bfc2575b82d77ead4f255c4c20fe3d4a001ebde375e5"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_migrate_0fdb7af_be45ad72_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:be45ad728b7792ee82e821f6f95a7af5dba0ab7a9caf7e0b7b0fa22374621daf"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_b7764d1_870b9c11_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:870b9c112c4ab54d214eff4ca7f031e68a5f9088c3d9b6b9f0cf96ecb29c8121"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_admin_b7764d1_a434bb70_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:a434bb70e8d53de259e442fbccc99b4c9a39964c7e0a5b39036c2f648d769bad"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_migrate_b7764d1_aa317504_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:aa31750479bb036c7806430de6182b96ef6c4185b11298c3fe901799522669c2"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_d581fd2_49d06d95_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:49d06d959b29b1719113635279b1c9b7ca7511198b8a51615f9291f9ba53af58"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_admin_d581fd2_97802a3b_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:97802a3b5c85001649ee6b63d60ebf01a6590df6e46c0dfd228e85fac2e4aa52"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_migrate_d581fd2_f5ba2308_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:f5ba23089fdb2f280cd5b786e5ec36212741c41584fc17f65b2f2936c29daca1"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_b770a4e_b00b7372_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:b00b7372d6e705f17faa5929b8e0d19d6471b659883fcd1fafccd7b6f38e6b52"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_b770a4e_47a71abb_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:47a71abbebc1b7dfef95d9d12f4d316173b20b66c91404bf57fd20d85f381f16"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_3fe205f_5691aa7a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:5691aa7a9fee50d33c514059652ba1ab3208cdcf6cb0e533f40b8ab2ed8ad691"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_migrate_3fe205f_41602911_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:4160291176fe5bc70d8d6a6a5bc063251e0e710310fd0da36818e145c4f77244"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_portal_3fe205f_c7edbc9a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_portal = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:c7edbc9a3e51f8554d7b93502b299d6ee626a2faf864d56ba7d579c9f8b2b985"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_346ca8b_ff872236_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:ff8722364227afc8446f04dc96591cc02da652336d6db7b42d9ee94efccb59d3"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_admin_346ca8b_c80ca3d4_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:c80ca3d422461ae97f7e53132c61ac858ecc75303a2fbc229183022c10182af0"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_migrate_346ca8b_45480160_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:45480160eea07234c925056c1056e561fdb0cf210252775dc108e9f6665ac832"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_02e8463_bfcc55a6_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:bfcc55a68320c414696ae0f8bd2f45fb7e9edea22d6cc2b7c2e47219405cd9f6"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_migrate_02e8463_34e0d9a3_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:34e0d9a3d813e7bfcdfeb0a85d99714334797bd72146165c8a7db4e02b6dbd1e"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_control_api_4bdcf7a_e1371aeb_is_refused" {
   command = plan
   variables {
     images = {
@@ -416,17 +1056,167 @@ run "withdrawn_dssl_control_api_4bdcf7a_is_refused" {
   expect_failures = [var.images]
 }
 
-run "withdrawn_dssl_docs_api_4f7cb2e_is_refused" {
+run "withdrawn_dssl_control_migrate_4bdcf7a_ce0cbec2_is_refused" {
   command = plan
   variables {
     images = {
-      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921"
+      control_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:ce0cbec22cdefc8d715bb68be3bb6b17da4c4fd7107371a00cc604c92ab1e05d"
     }
   }
   expect_failures = [var.images]
 }
 
-run "withdrawn_dssl_work_api_e777115_is_refused" {
+run "withdrawn_dssl_control_portal_4bdcf7a_8f5b8d26_is_refused" {
+  command = plan
+  variables {
+    images = {
+      control_portal = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:8f5b8d26169840773405ac02e7e45d4e9708d523b0c7e0d9b84d3b0aa3e89029"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_12b6e07_5ca41c56_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:5ca41c5687760564e2476fa2d78a88fd8b12d06859bc8e007d9bf02871661411"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_web_12b6e07_1ef0a9ec_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_web = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:1ef0a9ec86e53a9e01e6c0423289f32c51db3689929c4278eef77e04634f87ad"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_migrate_12b6e07_0b224ce0_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:0b224ce02da77fecc58639632b00ea788d72e9150a09d610f1c78ddbcfc59ba6"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_ba47826_88c78d11_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:88c78d11338044492b2801bf82e70747e61b41dc8ff086c02f217aa241b008b5"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_migrate_ba47826_78cbb750_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:78cbb75055223d44725aa17b24bde7ed36d8019f86087b2489c6c646b03c8635"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_admin_ba47826_6f4bee3a_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:6f4bee3aa3b90cb8fafe78d10fe72e24e2a9f9a2dfe1c3f3806d331d61d06f09"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_a01a663_d503fbb7_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:d503fbb759210fbb2e9776849324dabf6c95b464adf42fd51ca8f64bfe71042e"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_admin_a01a663_65d3d3b9_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:65d3d3b9e6cf4470585aded5d42d98bd7376e752a2494f35e36619d4064a32e1"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_7106ec9_112eb226_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:112eb2268fca80c86965bb976d3ea226119020471555cfff64707a83c3d53b24"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_admin_7106ec9_4f215b1e_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:4f215b1e6e1688bfefb39d4419c950863e6d07644e4746f1b8e4f012b9922d6b"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_migrate_46940f2_a41c55e4_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:a41c55e467ae26e795bdecf778692e3b7d4bf7a6532ec72b43ca8b28e19d13a3"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_identity_api_24f8650_17bf77be_is_refused" {
+  command = plan
+  variables {
+    images = {
+      identity_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:17bf77be09339057cfd594921b35d495509133d9be4c429525db732d7363a806"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_e587509_15353fbb_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:15353fbbafe3503bf3c51af8a4753d74f22a1e835ff7b7f3e98881b2b5f1cd96"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_admin_e587509_c6b8df01_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:c6b8df0147cbf5e03185b4d4e7015455c5c3f06171d58128d8d63c34856efdf6"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_work_api_e777115_6e743198_is_refused" {
   command = plan
   variables {
     images = {
@@ -436,11 +1226,61 @@ run "withdrawn_dssl_work_api_e777115_is_refused" {
   expect_failures = [var.images]
 }
 
-run "withdrawn_dssl_school_api_87f4936_is_refused" {
+run "withdrawn_dssl_work_admin_e777115_75e858dd_is_refused" {
+  command = plan
+  variables {
+    images = {
+      work_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:75e858ddaaf8e12d1fea531e873d534b743e0b7626f9459e1798ed7cf2a371d8"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_api_4f7cb2e_1cb99628_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:1cb99628fec9d90d6c4550ee13feb5823b46c7649534f39806029267dc172921"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_docs_web_4f7cb2e_1cf57420_is_refused" {
+  command = plan
+  variables {
+    images = {
+      docs_web = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:1cf57420d86e81cd81efdc6f7e2008b38bced22c35982d2960a7f3840c9221f3"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_api_87f4936_6c36e786_is_refused" {
   command = plan
   variables {
     images = {
       school_api = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:6c36e786398970b605eaf3f2ecde152e5856f59a5a9f7b0090cf522f4468a15f"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_admin_87f4936_bfd3cae5_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_admin = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:bfd3cae55230a7d892c4c623f8d9f293a9a8f9c184e7929d8081701afffed492"
+    }
+  }
+  expect_failures = [var.images]
+}
+
+run "withdrawn_dssl_school_migrate_87f4936_fa6a7307_is_refused" {
+  command = plan
+  variables {
+    images = {
+      school_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:fa6a7307b59ff0ed0d840b97fe954820b7a72f3dd554054282c624e2fad9ded1"
     }
   }
   expect_failures = [var.images]
@@ -457,11 +1297,11 @@ run "a_withdrawn_digest_under_another_repository_is_refused" {
   expect_failures = [var.images]
 }
 
-# The list is exactly the twelve withdrawn digests, so an edit to it is a reviewed, tested change.
-run "the_withdrawn_list_is_the_twelve_known_digests" {
+# The list is exactly the 101 withdrawn digests (12 before 2 Dec 2026, plus the 89 D-SSL ones), so an edit to it is a reviewed, tested change.
+run "the_withdrawn_list_is_the_101_known_digests" {
   command = plan
   assert {
-    condition     = length(local.withdrawn_image_digests) == 12
+    condition     = length(local.withdrawn_image_digests) == 101
     error_message = "withdrawn-images.tf changed: update this count and add a refusal run for each new digest."
   }
 }

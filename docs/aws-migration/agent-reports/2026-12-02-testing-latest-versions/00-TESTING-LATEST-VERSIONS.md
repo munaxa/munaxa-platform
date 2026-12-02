@@ -53,8 +53,8 @@ new migration since its current Testing migrate pin.
 - D-SSL retired: `infra/aws/stack/dssl-exception.tf`, `infra/aws/modules/image-exception-guard/` and
   `infra/aws/stack/tests/test_dssl_exception.py` deleted, and their two CI steps removed from
   `aws-terraform.yml`. All 89 D-SSL digests moved to `withdrawn-images.tf`, so `var.images` refuses
-  them in Testing and production alike. Five new `stack.tftest.hcl` runs prove a D-SSL digest of each
-  product is refused.
+  them in Testing and production alike. One new `stack.tftest.hcl` run per D-SSL digest (89) proves each is
+  refused, and the withdrawn-list count test now expects 101.
 - Stage E manifest (`envs/nonprod.stage-e-tasks.json`) and the guard script's embedded copy
   (`scripts/aws/connector/e1-task-guard.py`): the new digests, plus `IDENTITY_NATIVE_SIGN_IN` and
   `IDENTITY_NATIVE_CLIENTS` on the Identity family. platform#281 turned native sign-in on without
