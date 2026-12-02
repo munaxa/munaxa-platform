@@ -285,6 +285,17 @@ class Manifest(unittest.TestCase):
         self.assertEqual(probe["PROBE_OPERATOR_HOST"], hosts["operator"])
         self.assertEqual(probe["PROBE_CONTROL_API_HOST"], hosts["control_api"])
         self.assertEqual(probe["PROBE_UNKNOWN_HOST"], "unknown." + hosts["identity"].split(".", 1)[1])
+        # Native app sign-in (identity-native-sign-in.tf): id|redirect URIs[|exchange clients], ';'-joined.
+        self.assertEqual(identity.get("IDENTITY_NATIVE_SIGN_IN", "disabled"), value("identity_native_sign_in"))
+        clients = re.search(r"^identity_native_clients\s*=\s*\[(.*?)^\]", tfvars, re.M | re.S).group(1)
+        rendered = []
+        for entry in re.findall(r"\{(.*?)\}", clients, re.S):
+            cid = re.search(r'id\s*=\s*"([^"]+)"', entry).group(1)
+            uris = re.findall(r'"([^"]+)"', re.search(r"redirect_uris\s*=\s*\[(.*?)\]", entry, re.S).group(1))
+            exchange = re.search(r"exchange_clients\s*=\s*\[(.*?)\]", entry, re.S)
+            parts = [cid, " ".join(uris)] + ([" ".join(re.findall(r'"([^"]+)"', exchange.group(1)))] if exchange else [])
+            rendered.append("|".join(parts))
+        self.assertEqual(identity["IDENTITY_NATIVE_CLIENTS"], ";".join(rendered))
         if re.search(r"^\s*identity_default_organisation\s*=", tfvars, re.M):
             self.assertEqual(identity["IDENTITY_DEFAULT_ORGANISATION"], value("identity_default_organisation"))
         else:

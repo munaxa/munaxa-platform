@@ -202,7 +202,7 @@ variable "images" {
     condition = alltrue([
       for v in values(var.images) : !contains(keys(local.withdrawn_image_digests), try(regex("sha256:[0-9a-f]{64}$", v), ""))
     ])
-    error_message = "An image is a withdrawn digest (withdrawn-images.tf: Control a24c568, Work b490b25, Identity 5a5994f or 5277d71). Release a new image, verified and scanned, and pin its digest."
+    error_message = "An image is a withdrawn digest (withdrawn-images.tf: Control a24c568, Work b490b25, Identity 5a5994f or 5277d71, or a D-SSL OpenSSL 3.5.9 image). Release a new image, verified and scanned, and pin its digest."
   }
 }
 
