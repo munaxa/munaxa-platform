@@ -50,8 +50,14 @@ fi
 terraform plan -input=false -lock-timeout=60s -no-color "${VARS[@]}" -out="$W/maps.tfplan" > "$W/plan.txt" 2>&1; P=$?
 grep -E '^Plan:|No changes|changed outside of Terraform|Error' "$W/plan.txt"
 [ $P = 0 ] || stop "plan exit $P"
-grep -q 'changed outside of Terraform' "$W/plan.txt" && stop "drift reported"
 terraform show -json "$W/maps.tfplan" > "$W/plan.json"
+# Drift is allowed only on the certificate (PENDING_VALIDATION -> ISSUED after the DNS record).
+jq -r '(.resource_drift // [])[]|.address' "$W/plan.json" | LC_ALL=C sort -u > "$W/drift.txt"
+if [ -s "$W/drift.txt" ]; then
+  cat "$W/drift.txt"
+  [ "$(cat "$W/drift.txt")" = 'aws_acm_certificate.maps[0]' ] || stop "drift outside the map certificate"
+  ok "only the certificate changed outside Terraform (it was issued)"
+fi
 jq -r '.resource_changes[]|select(.change.actions!=["no-op"])|"\(.address) \(.change.actions|join("+"))"' "$W/plan.json" | LC_ALL=C sort > "$W/actual.txt"
 if [ "$STEP" = 1 ]; then
   printf '%s create\n' aws_acm_certificate.maps[0] aws_budgets_budget.maps[0] aws_cloudfront_distribution.maps[0] \
