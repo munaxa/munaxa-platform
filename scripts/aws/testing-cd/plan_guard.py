@@ -71,7 +71,8 @@ def check_task_definition(rc, allowed_images):
             if k in TD_PROVIDER_DEFAULTS and k not in after and before.get(k) in TD_PROVIDER_DEFAULTS[k]:
                 continue
             problems.append(f"attribute {k} becomes unknown")
-        elif before.get(k) != after.get(k):
+        elif _norm({"v": before.get(k)}) != _norm({"v": after.get(k)}):
+            # Empty and unset are the same (state "" / {} against a planned null: first real runs).
             problems.append(f"attribute {k} changes")
     if problems:
         return "; ".join(problems)
