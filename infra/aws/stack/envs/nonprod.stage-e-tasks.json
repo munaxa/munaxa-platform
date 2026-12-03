@@ -133,7 +133,7 @@
       "service": false,
       "containers": {
         "identity-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:4c09dcc47dc3fec2c85ff6f7ef61feefe02a94b89f5ad698e38d8fb6262275b7",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:b0eb30ee57d315e4eed164cf981514a8eeb7c9476dc0b6b0d169387d4e1d8f0c",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",
@@ -186,7 +186,7 @@
       "service": false,
       "containers": {
         "identity-bootstrap": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:c105e7f545a86d5d214d527fb50affc8b9e8b2876a4f7c6028b84da6af7db862",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:ca09057ee5904bd1dc10467c24c1de664254da0f8c08bda6c4661f6a8c8f311e",
           "secrets": {
             "DIRECT_DATABASE_URL": {
               "form": "full",
@@ -295,7 +295,7 @@
       "service": false,
       "containers": {
         "throwaway-account": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:c105e7f545a86d5d214d527fb50affc8b9e8b2876a4f7c6028b84da6af7db862",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:ca09057ee5904bd1dc10467c24c1de664254da0f8c08bda6c4661f6a8c8f311e",
           "secrets": {
             "DIRECT_DATABASE_URL": {
               "form": "full",
@@ -343,7 +343,7 @@
           }
         },
         "identity-probe": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:c105e7f545a86d5d214d527fb50affc8b9e8b2876a4f7c6028b84da6af7db862",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:ca09057ee5904bd1dc10467c24c1de664254da0f8c08bda6c4661f6a8c8f311e",
           "secrets": {},
           "environmentNames": [
             "NODE_ENV",
@@ -442,7 +442,7 @@
       "service": true,
       "containers": {
         "identity": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:c105e7f545a86d5d214d527fb50affc8b9e8b2876a4f7c6028b84da6af7db862",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:ca09057ee5904bd1dc10467c24c1de664254da0f8c08bda6c4661f6a8c8f311e",
           "secrets": {
             "DATABASE_URL": {
               "form": "full",
@@ -782,7 +782,7 @@
       "service": false,
       "containers": {
         "work-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:2dc62396908ade09a94043be322704870d8ab3bab2d877e64f7e17dbd279e297",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:1358080e96b4ec6e91bd48a898ccd8084dec71e94728e8a8bf6b98702a5e1171",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",
@@ -869,7 +869,7 @@
       "service": false,
       "containers": {
         "school-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:0d8cf6b50ff53a0bb77f8517044b213ca367684f58cf71bb5f3bcd49fa2e8822",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:d2cecd19bdab172634e24043ce03d4830dfb74768ca346beb45398c28228181b",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",
@@ -922,7 +922,7 @@
       "service": false,
       "containers": {
         "school-provision": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:94e9721e0e4af1c63f66f14e093b2a87cd79f0a509f2666b2ddd699e4b6340f1",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:5db774be57c793a06b948146d7eaaf5628c38688282d317f95901bd9e8341328",
           "secrets": {
             "DATABASE_URL": {
               "form": "full",

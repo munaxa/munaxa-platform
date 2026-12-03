@@ -94,14 +94,14 @@ docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61db
 #   staff without email, hand-ins, class pages and lesson plans, absence alert). Control (0aec28d)
 #   and Docs (dcb4c91) are already at their main heads.
 # Owner test of 3 Dec 2026 afternoon (owner "merge all PRs and make sure all fixes and features will be
-#   in Testing, also the map view", 13:09 UTC): Work api, admin and migrate at a680fbf (run 47121775736:
-#   work#106 people search, names instead of IDs, searchable manager, employee photo and list, #107
-#   photo review fixes, #108 New employee in three steps, #110 map shown); School api, admin (-nonprod)
-#   and migrate at 8850a24 (run 47118632035: school#60 bus map shown). Identity, Control and Docs
-#   unchanged (already at main).
+#   in Testing, also the map view", 13:09 UTC): Work api, admin and migrate at 2f5d5c8 (work#106 people
+#   search, names instead of IDs, searchable manager, employee photo and list, #107 photo review fixes,
+#   #108 New employee in three steps, #109 salary viewer role, #110 map shown); Identity api and migrate
+#   at d5e2c0a (identity#68 work-salary-viewer role); School api, admin (-nonprod) and migrate at
+#   14c8125 (school#59 SalaryViewer role, #60 bus map shown). Control and Docs unchanged.
 images = {
-  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:c105e7f545a86d5d214d527fb50affc8b9e8b2876a4f7c6028b84da6af7db862"
-  identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:4c09dcc47dc3fec2c85ff6f7ef61feefe02a94b89f5ad698e38d8fb6262275b7"
+  identity_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:ca09057ee5904bd1dc10467c24c1de664254da0f8c08bda6c4661f6a8c8f311e"
+  identity_migrate = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/migrate@sha256:b0eb30ee57d315e4eed164cf981514a8eeb7c9476dc0b6b0d169387d4e1d8f0c"
   control_api      = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/api@sha256:4e128f56dafedbe216a51ac7add23263d914242394e501f6ba25726a46ef0edb"
   control_migrate  = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/migrate@sha256:31439e489b75dd182715ab148956de5e8cf566792e6b01c1b93b8815a2af786a"
   control_portal   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-control/portal@sha256:df1f4f9d414799363efb91aa377a58737b74d9ce1de2be5202d6223d69f48eb1"
@@ -109,12 +109,12 @@ images = {
   docs_web         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:03834bbdc234c7f76e5fa3269090ba171ff2b8ff5767b6118c1955441b65813e"
   docs_antivirus   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:ccf6f8b371e105a0e58cceef3e244e24975b10a7166fd55ed312a32cea030d7e"
   docs_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:3c5ab0c0f3460900e7a2dafe4f0e025d02dc3621e5d2d44215536d078a9b04e6"
-  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:5673f7230a488548bc645c1de3f6cccb244bea1ac7cacdc5ee50bd70ae4da819"
-  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:d3cdab29b58cfa466686572712b31b3b75b0ba646fd7f7d2e39e4046d59bed26"
-  work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:2dc62396908ade09a94043be322704870d8ab3bab2d877e64f7e17dbd279e297"
-  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:94e9721e0e4af1c63f66f14e093b2a87cd79f0a509f2666b2ddd699e4b6340f1"
-  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:3c06022dcacd4d129718479faf5f971831b2db4f92b75de9f187906304a420cc"
-  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:0d8cf6b50ff53a0bb77f8517044b213ca367684f58cf71bb5f3bcd49fa2e8822"
+  work_api         = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:061328b349c6578c1e0e260d4545200a9d652ed5c47818c2cf206f9fb63c7097"
+  work_admin       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/admin@sha256:e23634e7d92caa7036d662fda42987fd2c98691409bb67145e0b2a8cee0e083e"
+  work_migrate     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:1358080e96b4ec6e91bd48a898ccd8084dec71e94728e8a8bf6b98702a5e1171"
+  school_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:5db774be57c793a06b948146d7eaaf5628c38688282d317f95901bd9e8341328"
+  school_admin     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/admin@sha256:efb2de9481150b4394c2eb75677a6e35f13ea4fd667aa56da888af912e969d6e"
+  school_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:d2cecd19bdab172634e24043ce03d4830dfb74768ca346beb45398c28228181b"
 }
 
 # Hardened Identity (AW-01; report 2026-11-11-identity-aw01-remediation). Required by the 2db6ed9
