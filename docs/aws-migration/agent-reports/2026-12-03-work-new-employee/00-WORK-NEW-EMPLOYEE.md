@@ -1,7 +1,7 @@
 # Work: New employee in three steps, and why Recruitment and Onboarding showed nothing
 
 **Date:** 3 Dec 2026 · **Thread:** Design the Work hiring flow · **Owner:** Tamer
-**Code:** [munaxa-work#108](https://github.com/munaxa/munaxa-work/pull/108) · **Deployed:** no (Testing update is another thread's job)
+**Code:** [munaxa-work#108](https://github.com/munaxa/munaxa-work/pull/108), MERGED `022183f` (after #106) · **Deployed:** by the Testing thread's update
 
 ## 1. What the owner reported (3 Dec, 15:26 Amman)
 
@@ -35,7 +35,7 @@ Screenshots (English and Arabic, mock data): `/mnt/project-files/designs/2026-12
 ## 5. Verification
 
 - Local: Work admin installed against `@munaxa/platform` 1.6.1 built from source. Admin typecheck and lint are clean, and **81 test files / 951 tests pass**. New tests: `hire/actions.test.ts` (9) and `hire/position-actions.test.ts` (4).
-- CI on the PR: see the PR checks.
+- CI on the merged head `f36ccb5`: all five checks green (lint, typecheck, test, build; images; mobile; standards; product isolation).
 
 ## 6. Open items
 
