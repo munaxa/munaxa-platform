@@ -202,12 +202,19 @@ resource "aws_lb_listener_rule" "operator_refused" {
 # the six CNAMEs point at that name once, and while edge_enabled the zone apex is an alias of the
 # current ALB. The zone is persistent (US$0.50 a month); the record exists only during a session, so
 # between sessions the name does not resolve, as the hosts did not before. The session deployer may
-# change records of this one name only (bootstrap iam_session_cd.tf).
+# change records of this one name only (bootstrap iam_testing_cd.tf).
 resource "aws_route53_zone" "edge" {
   count = var.edge_dns_name != "" ? 1 : 0
 
   name    = var.edge_dns_name
   comment = "Testing ALB stable name (munaxa-platform infra/aws/stack edge.tf)"
+
+  # Review M-2: deleting the zone while Cloudflare still delegates the name to its name servers would
+  # leave a dangling delegation that someone else could claim (a new Route 53 zone of the same name
+  # can land on the same servers). Remove the four NS records in Cloudflare first, then this line.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_route53_record" "edge" {

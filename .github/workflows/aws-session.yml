@@ -324,13 +324,13 @@ jobs:
           "$GITHUB_WORKSPACE/scripts/terraform/plan-summary.sh" plan.json | tee -a "$GITHUB_STEP_SUMMARY"
           # Anything beyond the session's own resource types stops the job before the apply. Every
           # security-group rule is persistent (R10), so none may change in a session. The Route 53
-          # record is the stable ALB name's alias (edge.tf; the session deployer may change only
-          # that one name, type A: bootstrap iam_session_cd.tf).
+          # record aws_route53_record.edge[0] is the stable ALB name's alias (edge.tf; the session
+          # deployer may change only that one name, type A: bootstrap iam_testing_cd.tf).
           unexpected=$(jq -r '[.resource_changes[]
             | select(.change.actions != ["no-op"] and .change.actions != ["read"])
-            | select(.type | IN("aws_lb","aws_lb_listener","aws_lb_listener_rule","aws_lb_target_group",
+            | select((.type | IN("aws_lb","aws_lb_listener","aws_lb_listener_rule","aws_lb_target_group",
                                  "aws_acm_certificate_validation","aws_ecs_service",
-                                 "aws_service_discovery_service","aws_route53_record") | not)
+                                 "aws_service_discovery_service")) or .address == "aws_route53_record.edge[0]" | not)
             | .address] | join(", ")' plan.json)
           # P4: the allowed types must also keep their network placement. IAM cannot pin which
           # groups and subnets an ALB or a service names (elasticloadbalancing:* and
@@ -385,7 +385,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.session == 'up' && needs.session.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: aws-nonprod-session
+    environment: aws-nonprod-cd # the deployment role (review H-1): RunTask is not the session's
     permissions:
       contents: read
       id-token: write
@@ -404,7 +404,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-ci-nonprod-cd
           role-session-name: gha-run-${{ github.run_id }}-migrate
           role-duration-seconds: 3600
           role-skip-session-tagging: true
@@ -414,7 +414,7 @@ jobs:
 
       - name: Run the migrations
         env:
-          DEPLOYER_ROLE_ARN: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+          DEPLOYER_ROLE_ARN: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd
         run: |
           set -euo pipefail
           terraform init -input=false \

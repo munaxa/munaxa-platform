@@ -131,10 +131,16 @@ def newer_than(repo, current, candidate, gh):
 
 
 def published(repo, commit, gh):
+    """A successful run of the product's own publish-images-testing.yml, on main, for this commit,
+    started by its CI (workflow_run) or by hand (workflow_dispatch), in the product's repository
+    (review L-4)."""
     r = gh(f"/repos/{OWNER}/{repo}/actions/workflows/{WORKFLOW}/runs?head_sha={commit}&status=success&per_page=20")
     return bool(r) and any(
         run.get("head_sha") == commit and run.get("conclusion") == "success" and run.get("head_branch") == "main"
-        and run.get("path", "").endswith(WORKFLOW)
+        and run.get("path") == f".github/workflows/{WORKFLOW}"
+        and run.get("event") in ("workflow_run", "workflow_dispatch")
+        and (run.get("head_repository") or {}).get("full_name") == f"{OWNER}/{repo}"
+        and (run.get("repository") or {}).get("full_name") == f"{OWNER}/{repo}"
         for run in r.get("workflow_runs", []))
 
 

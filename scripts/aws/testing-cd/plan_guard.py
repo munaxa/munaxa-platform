@@ -4,11 +4,12 @@
 Report 2026-12-03-testing-continuous-deployment. testing-deploy.yml applies without the owner's
 approval click, so the plan it applies must be nothing but new images:
 
-    plan_guard.py <plan.json> [--services]
+    plan_guard.py <plan.json> --pins <pins.json> [--services]
 
   - aws_ecs_task_definition replaced (delete + create): every attribute Terraform knows before the
     apply is unchanged, and in container_definitions only `image` may differ; every image that
-    changes becomes an ECR digest of this account's munaxa-* repositories.
+    changes becomes an ECR digest of this account's munaxa-* repositories, of the SAME repository
+    as before, and one of the pins being deployed (review L-1).
   - with --services (Testing is up): aws_ecs_service updated in place, and only its task_definition.
   - nothing else at all: no create, no destroy, no IAM, network, secret, database, ALB or any other
     resource. Such a change goes through the reviewed aws-terraform.yml path and its approval.
@@ -49,7 +50,11 @@ def _containers(text):
     return cs if isinstance(cs, list) and all(isinstance(c, dict) for c in cs) else None
 
 
-def check_task_definition(rc):
+def _repo(image):
+    return str(image).split("@", 1)[0]
+
+
+def check_task_definition(rc, allowed_images):
     ch = rc["change"]
     if ch["actions"] not in REPLACE:
         return "not a replacement"
@@ -78,6 +83,10 @@ def check_task_definition(rc):
         if ac.get("image") != bc.get("image"):
             if not PIN_RE.match(str(ac.get("image", ""))):
                 return f"container {name} gets an image that is not an ECR digest of this account"
+            if _repo(ac.get("image")) != _repo(bc.get("image")):
+                return f"container {name} moves to another image repository"
+            if ac.get("image") not in allowed_images:
+                return f"container {name} gets an image that is not one of the pins being deployed"
             images_changed += 1
     if images_changed == 0:
         return "replaced without an image change"
@@ -97,7 +106,7 @@ def check_service(rc):
     return ""
 
 
-def guard(plan, services):
+def guard(plan, services, allowed_images):
     refusals, allowed = [], []
     for rc in plan.get("resource_changes", []):
         actions = rc["change"]["actions"]
@@ -108,7 +117,7 @@ def guard(plan, services):
             refusals.append((addr, "not a managed resource"))
             continue
         if rc["type"] == "aws_ecs_task_definition":
-            why = check_task_definition(rc)
+            why = check_task_definition(rc, allowed_images)
         elif rc["type"] == "aws_ecs_service" and services:
             why = check_service(rc)
         else:
@@ -118,12 +127,17 @@ def guard(plan, services):
 
 
 def main(argv):
-    if len(argv) not in (2, 3) or (len(argv) == 3 and argv[2] != "--services"):
+    args = argv[1:]
+    services = "--services" in args
+    args = [a for a in args if a != "--services"]
+    if len(args) != 3 or args[1] != "--pins":
         print(__doc__.split("\n\n")[2], file=sys.stderr)
         return 2
-    with open(argv[1], encoding="utf-8") as f:
+    with open(args[0], encoding="utf-8") as f:
         plan = json.load(f)
-    allowed, refusals = guard(plan, len(argv) == 3)
+    with open(args[2], encoding="utf-8") as f:
+        allowed_images = set(json.load(f)["images"].values()) - {""}
+    allowed, refusals = guard(plan, services, allowed_images)
     for addr, _ in allowed:
         print(f"allowed   {addr}")
     for addr, why in refusals:

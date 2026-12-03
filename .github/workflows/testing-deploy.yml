@@ -19,9 +19,12 @@
 # The pins Testing runs are recorded in the state bucket (nonprod/testing-images.json) after each
 # apply; aws-session.yml and aws-terraform.yml read the same file, so no plan reverts a deployment.
 #
-# Same GitHub environment, CI role and session deployer as aws-session.yml (aws-nonprod-session, no
-# required reviewer, main only), plus the narrow bootstrap policy iam_session_cd.tf (task
-# definitions, the five migrate tasks, the stable ALB record). Production is never touched.
+# Its own GitHub environment aws-nonprod-cd (no required reviewer: owner decision 3 Dec 2026 18:36
+# UTC) and its own CI role and deployer (bootstrap iam_testing_cd.tf; security review
+# 2026-12-03-testing-cd-security-review H-1): trusted only for this file and aws-session.yml on main,
+# allowed only task definitions, service moves, the five migrate tasks and the exact task roles.
+# The role ARNs are not secret; they are written here (an environment variable could be changed in
+# the repository settings). Production is never touched.
 
 name: Testing deploy
 
@@ -38,6 +41,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  CD_CI_ROLE_ARN: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-ci-nonprod-cd
+  CD_DEPLOYER_ROLE_ARN: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd
   TERRAFORM_VERSION: 1.16.5
   AWS_REGION: eu-central-1
   AWS_ACCOUNT_ID: '229251310592'
@@ -45,10 +50,10 @@ env:
 jobs:
   resolve:
     name: Newer images on main
-    if: github.ref == 'refs/heads/main' && vars.AWS_CI_ROLE_ARN != ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: aws-nonprod-session
+    environment: aws-nonprod-cd
     permissions:
       contents: read
       actions: read # the session and Terraform runs of this repository (busy check below)
@@ -62,7 +67,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+          role-to-assume: ${{ env.CD_CI_ROLE_ARN }}
           role-session-name: gha-run-${{ github.run_id }}-cd
           role-duration-seconds: 900
           role-skip-session-tagging: true
@@ -72,7 +77,7 @@ jobs:
 
       - name: Resolve the images Testing should run
         env:
-          DEPLOYER_ROLE_ARN: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+          DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -132,7 +137,7 @@ jobs:
     if: needs.resolve.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50 # inside the one-hour role session
-    environment: aws-nonprod-session
+    environment: aws-nonprod-cd
     concurrency:
       group: aws-terraform-nonprod # shared with aws-terraform.yml and aws-session.yml
       cancel-in-progress: false
@@ -143,7 +148,7 @@ jobs:
       run:
         working-directory: infra/aws/stack
     env:
-      TF_VAR_deployer_role_arn: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+      TF_VAR_deployer_role_arn: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd
       TF_VAR_deployer_session_name: gha-run-${{ github.run_id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -162,7 +167,7 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: ${{ vars.AWS_CI_ROLE_ARN }}
+          role-to-assume: ${{ env.CD_CI_ROLE_ARN }}
           role-session-name: gha-run-${{ github.run_id }}
           role-duration-seconds: 3600
           role-skip-session-tagging: true
@@ -170,9 +175,9 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
 
-      - name: Assume the session deployer
+      - name: Assume the deployment deployer
         env:
-          DEPLOYER_ROLE_ARN: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+          DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
         run: |
           set -euo pipefail
           creds=$(aws sts assume-role --role-arn "$DEPLOYER_ROLE_ARN" --role-session-name "gha-run-$GITHUB_RUN_ID" --source-identity github-actions --query Credentials --output json)
@@ -192,7 +197,7 @@ jobs:
       - name: terraform init, and is Testing up
         id: live
         env:
-          DEPLOYER_ROLE_ARN: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+          DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
         run: |
           set -euo pipefail
           export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
@@ -212,11 +217,12 @@ jobs:
           echo "Testing is $state." | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Testing up: the new migrate images first, then their migrations, so no service runs code
-      # whose schema is not there yet for longer than the migration takes.
+      # whose schema is not there yet for longer than the migration takes. The pins are recorded
+      # only after every migration exited 0 (review M-1); on a failure the migrate task definitions
+      # go back to the recorded pins and the job fails, so the next round tries again and the
+      # services never roll past a failed migration.
       - name: New migrate images and their migrations
         if: steps.live.outputs.state == 'up'
-        env:
-          OPERATOR_CIDRS: ${{ secrets.OPERATOR_CIDRS }}
         run: |
           set -euo pipefail
           export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
@@ -225,17 +231,25 @@ jobs:
           jq --slurpfile next cd/next.json '.images |= with_entries(if (.key | endswith("_migrate")) then .value = $next[0].images[.key] else . end)' cd/current.json > cd/step1.json
           "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/step1.json up
           terraform output -json run_task_network > cd/network.json
-          python3 -I "$GITHUB_WORKSPACE/scripts/aws/testing-cd/run_migrations.py" cd/network.json cd/step1.json "${products[@]}"
-          rm -f cd/network.json
+          if python3 -I "$GITHUB_WORKSPACE/scripts/aws/testing-cd/run_migrations.py" cd/network.json cd/step1.json "${products[@]}"; then
+            rm -f cd/network.json
+            "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/step1.json
+          else
+            rm -f cd/network.json
+            echo "::error::a migration failed: the migrate task definitions go back to the recorded pins; the services keep their images"
+            "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/current.json up
+            exit 1
+          fi
 
       - name: Deploy the new images
         env:
           STATE: ${{ steps.live.outputs.state }}
-          OPERATOR_CIDRS: ${{ secrets.OPERATOR_CIDRS }}
         run: |
           set -euo pipefail
           export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
           "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/next.json "$STATE"
+          # Applied: the state names the new task definitions, so the pins are recorded now.
+          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/next.json
           if [ "$STATE" = down ] && [ "$(jq '.migrate_changed | length' cd/next.json)" -gt 0 ]; then
             echo "Testing is down: the new migrations run at the next session up." | tee -a "$GITHUB_STEP_SUMMARY"
           fi

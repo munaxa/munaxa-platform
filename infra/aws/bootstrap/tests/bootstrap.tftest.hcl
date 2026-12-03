@@ -35,14 +35,57 @@ mock_provider "aws" {
     override_during = plan
     values          = { arn = "arn:aws:s3:::munaxa-shared-maps-229251310592", id = "munaxa-shared-maps-229251310592", bucket_regional_domain_name = "munaxa-shared-maps-229251310592.s3.eu-central-1.amazonaws.com" }
   }
-  # iam_session_cd.tf imports these two (applied through the connector first); a mock provider
-  # cannot import, so they are overridden instead.
   override_resource {
-    target = aws_iam_policy.deployer_session_cd["nonprod"]
-    values = { arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-cd" }
+    target          = aws_iam_policy.deployer_read
+    override_during = plan
+    values          = { arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-read" }
   }
   override_resource {
-    target = aws_iam_role_policy_attachment.deployer_session_cd["nonprod"]
+    target          = aws_iam_policy.deployer_session_read["nonprod"]
+    override_during = plan
+    values          = { arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-read" }
+  }
+  # iam_testing_cd.tf imports these (applied through the connector first); a mock provider cannot
+  # import, so they are overridden instead.
+  override_resource {
+    target          = aws_iam_role.ci_testing_cd
+    override_during = plan
+    values          = { arn = "arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-ci-nonprod-cd", id = "munaxa-shared-ci-nonprod-cd", name = "munaxa-shared-ci-nonprod-cd" }
+  }
+  override_resource {
+    target          = aws_iam_role.deployer_testing_cd
+    override_during = plan
+    values          = { arn = "arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd", id = "munaxa-shared-deployer-nonprod-cd", name = "munaxa-shared-deployer-nonprod-cd" }
+  }
+  override_resource {
+    target          = aws_iam_policy.deployer_testing_cd
+    override_during = plan
+    values          = { arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd", id = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd", policy = "{}" }
+  }
+  override_resource {
+    target          = aws_iam_policy.deployer_session_edge
+    override_during = plan
+    values          = { arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-edge", id = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-edge", policy = "{}" }
+  }
+  override_resource {
+    target          = aws_iam_role_policy_attachment.deployer_testing_cd["cd"]
+    override_during = plan
+    values          = { id = "munaxa-shared-deployer-nonprod-cd/cd", role = "munaxa-shared-deployer-nonprod-cd", policy_arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/cd" }
+  }
+  override_resource {
+    target          = aws_iam_role_policy_attachment.deployer_testing_cd["read"]
+    override_during = plan
+    values          = { id = "munaxa-shared-deployer-nonprod-cd/read", role = "munaxa-shared-deployer-nonprod-cd", policy_arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/read" }
+  }
+  override_resource {
+    target          = aws_iam_role_policy_attachment.deployer_testing_cd["refresh"]
+    override_during = plan
+    values          = { id = "munaxa-shared-deployer-nonprod-cd/refresh", role = "munaxa-shared-deployer-nonprod-cd", policy_arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/refresh" }
+  }
+  override_resource {
+    target          = aws_iam_role_policy_attachment.deployer_session_edge
+    override_during = plan
+    values          = { id = "munaxa-shared-deployer-nonprod-session/arn", role = "munaxa-shared-deployer-nonprod-session", policy_arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-edge" }
   }
   mock_data "aws_iam_policy_document" {
     defaults = {
@@ -1338,30 +1381,41 @@ run "maps_origins_are_exact_https_hosts" {
   expect_failures = [var.maps_allowed_origins]
 }
 
-# Testing continuous deployment (iam_session_cd.tf, report 2026-12-03-testing-continuous-deployment):
-# the extra policy of the session deployer allows only task definitions of this environment, its
-# five migrate tasks in its own cluster, and the one record of the stable ALB name. Nothing of IAM
-# (beyond the session's PassRole), KMS, secrets, S3, logs, EC2 or RDS.
-run "testing_cd_is_narrow" {
+# Testing continuous deployment (iam_testing_cd.tf; review 2026-12-03-testing-cd-security-review H-1):
+# its own CI role and deployer, trusted only from aws-nonprod-cd on main for two workflow files; the
+# deployer writes only task definitions, service moves, migrate tasks and passes only exact roles.
+# The session deployer gains only the stable ALB record.
+run "testing_cd_has_its_own_narrow_role" {
   command = plan
 
   assert {
-    condition = toset(flatten([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement : s.actions])) == toset([
-      "ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition", "ecs:TagResource", "ecs:RunTask", "route53:ChangeResourceRecordSets",
-    ])
-    error_message = "Testing CD: task definitions, migrate tasks and the edge record only."
+    condition = length([for s in data.aws_iam_policy_document.ci_testing_cd_trust.statement : s if
+      length([for c in s.condition : c if c.variable == "token.actions.githubusercontent.com:job_workflow_ref" && toset(c.values) == toset([
+        "munaxa/munaxa-platform/.github/workflows/testing-deploy.yml@refs/heads/main",
+        "munaxa/munaxa-platform/.github/workflows/aws-session.yml@refs/heads/main",
+      ])]) == 1
+      && length([for c in s.condition : c if c.variable == "token.actions.githubusercontent.com:ref" && toset(c.values) == toset(["refs/heads/main"])]) == 1
+      && length([for c in s.condition : c if c.variable == "token.actions.githubusercontent.com:sub" && length(c.values) == 1 && endswith(c.values[0], ":environment:aws-nonprod-cd")]) == 1
+    ]) == 1
+    error_message = "H-1: the CD CI role trusts only aws-nonprod-cd, main and the two workflow files."
   }
 
   assert {
-    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
-      s.effect != "Deny" && alltrue([for r in s.resources : r == "*" || strcontains(r, "munaxa-nonprod-") || r == "arn:aws:route53:::hostedzone/*"])
+    condition = toset(flatten([for s in data.aws_iam_policy_document.deployer_testing_cd.statement : s.actions])) == toset([
+      "ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition", "ecs:TagResource", "ecs:UpdateService", "ecs:RunTask", "iam:PassRole",
+    ])
+    error_message = "Testing CD writes task definitions, service moves and migrate tasks only."
+  }
+
+  assert {
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_testing_cd.statement :
+      alltrue([for r in s.resources : r == "*" || strcontains(r, "munaxa-nonprod-") || strcontains(r, "cluster/munaxa-nonprod") || strcontains(r, "service/munaxa-nonprod/")])
     ])
     error_message = "Testing CD: nonprod resources only."
   }
 
-  # Allowed on "*" only with this environment's request tags.
   assert {
-    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_testing_cd.statement :
       length([for c in s.condition : c if c.variable == "aws:RequestTag/Environment" && toset(c.values) == toset(["nonprod"])]) == 1
       if contains(s.resources, "*")
     ])
@@ -1369,7 +1423,7 @@ run "testing_cd_is_narrow" {
   }
 
   assert {
-    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_testing_cd.statement :
       toset(s.resources) == toset([for p in ["identity", "control", "docs", "work", "school"] : "arn:aws:ecs:eu-central-1:229251310592:task-definition/munaxa-nonprod-${p}-migrate:*"])
       && length([for c in s.condition : c if c.variable == "ecs:cluster" && toset(c.values) == toset(["arn:aws:ecs:eu-central-1:229251310592:cluster/munaxa-nonprod"])]) == 1
       if contains(s.actions, "ecs:RunTask")
@@ -1377,18 +1431,31 @@ run "testing_cd_is_narrow" {
     error_message = "Testing CD: RunTask only on the five migrate families, in the nonprod cluster."
   }
 
+  # H-1: PassRole names exact roles, never a wildcard, and only to ECS tasks.
   assert {
-    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
-      length([for c in s.condition : c if c.test == "ForAllValues:StringEquals" && c.variable == "route53:ChangeResourceRecordSetsNormalizedRecordNames" && toset(c.values) == toset(["testing-edge.munaxa.com"])]) == 1
-      && length([for c in s.condition : c if c.test == "ForAllValues:StringEquals" && c.variable == "route53:ChangeResourceRecordSetsRecordTypes" && toset(c.values) == toset(["A"])]) == 1
-      && length([for c in s.condition : c if c.test == "Null" && toset(c.values) == toset(["false"])]) == 2
-      if contains(s.actions, "route53:ChangeResourceRecordSets")
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_testing_cd.statement :
+      alltrue([for r in s.resources : !strcontains(r, "*") && startswith(r, "arn:aws:iam::229251310592:role/munaxa-shared/munaxa-nonprod-")])
+      && length([for c in s.condition : c if c.variable == "iam:PassedToService" && toset(c.values) == toset(["ecs-tasks.amazonaws.com"])]) == 1
+      if contains(s.actions, "iam:PassRole")
     ])
-    error_message = "Testing CD: Route 53 changes only the stable ALB name, type A, and never a request without those keys."
+    error_message = "H-1: PassRole only of exact nonprod task roles, to ECS tasks."
   }
 
   assert {
-    condition     = !contains(keys(aws_iam_policy.deployer_session_cd), "prod")
-    error_message = "Testing CD exists for nonprod only."
+    condition = length(data.aws_iam_policy_document.deployer_testing_cd_guardrails.source_policy_documents) == 1 && length([
+      for s in data.aws_iam_policy_document.deployer_testing_cd_guardrails.statement : s if s.effect == "Deny"
+    ]) == 2 && length([for s in data.aws_iam_policy_document.deployer_testing_cd_guardrails.statement : s if s.effect != "Deny"]) == 0
+    error_message = "Testing CD carries the nonprod deployer's guardrails and the session's denies, and its inline policy allows nothing more."
+  }
+
+  # The session deployer gains only the edge record (and its inline policy is unchanged: h3 run).
+  assert {
+    condition = toset(flatten([for s in data.aws_iam_policy_document.deployer_session_edge.statement : s.actions])) == toset(["route53:ChangeResourceRecordSets"]) && alltrue([
+      for s in data.aws_iam_policy_document.deployer_session_edge.statement :
+      length([for c in s.condition : c if c.test == "ForAllValues:StringEquals" && c.variable == "route53:ChangeResourceRecordSetsNormalizedRecordNames" && toset(c.values) == toset(["testing-edge.munaxa.com"])]) == 1
+      && length([for c in s.condition : c if c.test == "ForAllValues:StringEquals" && c.variable == "route53:ChangeResourceRecordSetsRecordTypes" && toset(c.values) == toset(["A"])]) == 1
+      && length([for c in s.condition : c if c.test == "Null" && toset(c.values) == toset(["false"])]) == 2
+    ])
+    error_message = "The session changes only the stable ALB name, type A, and never a request without those keys."
   }
 }

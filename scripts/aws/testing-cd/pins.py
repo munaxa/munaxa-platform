@@ -17,11 +17,17 @@ import re
 import sys
 
 PIN_RE = re.compile(r"^229251310592\.dkr\.ecr\.eu-central-1\.amazonaws\.com/munaxa-[a-z]+/[a-z-]+@sha256:[0-9a-f]{64}$")
-KEYS = [
-    "identity_api", "identity_migrate", "control_api", "control_migrate", "control_portal",
-    "docs_api", "docs_web", "docs_antivirus", "docs_migrate",
-    "work_api", "work_admin", "work_migrate", "school_api", "school_admin", "school_migrate",
-]
+# Each key and the one ECR repository its digest must come from (review L-2).
+REPOS = {
+    "identity_api": "munaxa-identity/api", "identity_migrate": "munaxa-identity/migrate",
+    "control_api": "munaxa-control/api", "control_migrate": "munaxa-control/migrate", "control_portal": "munaxa-control/portal",
+    "docs_api": "munaxa-docs/api", "docs_web": "munaxa-docs/web", "docs_antivirus": "munaxa-docs/antivirus",
+    "docs_migrate": "munaxa-docs/migrate",
+    "work_api": "munaxa-work/api", "work_admin": "munaxa-work/admin", "work_migrate": "munaxa-work/migrate",
+    "school_api": "munaxa-school/api", "school_admin": "munaxa-school/admin", "school_migrate": "munaxa-school/migrate",
+}
+KEYS = list(REPOS)
+REGISTRY = "229251310592.dkr.ecr.eu-central-1.amazonaws.com"
 
 
 def seed(tfvars_text):
@@ -44,9 +50,10 @@ def check(pins):
     images = pins.get("images")
     if not isinstance(images, dict) or sorted(images) != sorted(KEYS):
         return "the pins file must hold exactly the stack's 15 image keys"
-    bad = [k for k, v in images.items() if not isinstance(v, str) or (v and not PIN_RE.match(v))]
+    bad = [k for k, v in images.items()
+           if not isinstance(v, str) or (v and (not PIN_RE.match(v) or not v.startswith(f"{REGISTRY}/{REPOS[k]}@")))]
     if bad:
-        return "not an ECR digest of this account: " + ", ".join(sorted(bad))
+        return "not a digest of its own ECR repository: " + ", ".join(sorted(bad))
     return ""
 
 

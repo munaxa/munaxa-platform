@@ -40,6 +40,7 @@ class FakeWorld:
     def __init__(self, builds, main, published, partial=()):
         self.builds, self.main, self.published, self.partial = builds, main, published, set(partial)
         self.calls = []
+        self.event, self.head_repo = "workflow_run", None
 
     def images(self, repository):
         out = []
@@ -64,8 +65,11 @@ class FakeWorld:
             return {"status": "identical" if h == b else ("ahead" if h > b else "behind")}
         if "/runs?" in path:
             sha = path.split("head_sha=")[1].split("&")[0]
-            runs = [{"head_sha": sha, "conclusion": "success", "head_branch": "main",
-                     "path": ".github/workflows/publish-images-testing.yml"}] if sha in self.published else []
+            repo = path.split("/repos/munaxa/")[1].split("/")[0]
+            runs = [{"head_sha": sha, "conclusion": "success", "head_branch": "main", "event": self.event,
+                     "path": ".github/workflows/publish-images-testing.yml",
+                     "head_repository": {"full_name": self.head_repo or f"munaxa/{repo}"},
+                     "repository": {"full_name": f"munaxa/{repo}"}}] if sha in self.published else []
             return {"workflow_runs": runs}
         raise AssertionError(path)
 
@@ -105,6 +109,12 @@ class Resolve(unittest.TestCase):
 
     def test_without_a_successful_publish_run_it_stays(self):
         self.world.published = {self.old}
+        self.assertEqual(self.run_()["changed"], {})
+
+    def test_a_run_from_another_event_or_repository_does_not_count(self):
+        self.world.event = "push"
+        self.assertEqual(self.run_()["changed"], {})
+        self.world.event, self.world.head_repo = "workflow_run", "someone/fork"
         self.assertEqual(self.run_()["changed"], {})
 
     def test_a_commit_not_on_main_is_never_deployed(self):
@@ -165,26 +175,33 @@ class Guard(unittest.TestCase):
     A, B = f"{REG}/munaxa-work/api@{d(1)}", f"{REG}/munaxa-work/api@{d(2)}"
 
     def test_an_image_only_replacement_is_allowed(self):
-        allowed, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B)]}, services=False)
+        allowed, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B)]}, False, {self.B})
         self.assertEqual(refused, [])
         self.assertEqual(len(allowed), 1)
 
     def test_an_environment_change_is_refused(self):
-        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B, {"environment": [{"name": "A", "value": "evil"}]})]}, False)
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B, {"environment": [{"name": "A", "value": "evil"}]})]}, False, {self.B})
         self.assertEqual(len(refused), 1)
 
     def test_a_foreign_image_is_refused(self):
-        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, "docker.io/evil/api:latest")]}, False)
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, "docker.io/evil/api:latest")]}, False, {self.B})
         self.assertIn("not an ECR digest", refused[0][1])
+
+    def test_another_repository_or_an_unlisted_digest_is_refused(self):
+        other = f"{REG}/munaxa-work/admin@{d(2)}"
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, other)]}, False, {other})
+        self.assertIn("another image repository", refused[0][1])
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B)]}, False, {self.A})
+        self.assertIn("not one of the pins", refused[0][1])
 
     def test_a_task_attribute_change_is_refused(self):
         rc = td_change(self.A, self.B)
         rc["change"]["after"]["task_role_arn"] = "arn:aws:iam::229251310592:role/other"
-        _, refused = plan_guard.guard({"resource_changes": [rc]}, False)
+        _, refused = plan_guard.guard({"resource_changes": [rc]}, False, {self.B})
         self.assertEqual(len(refused), 1)
 
     def test_a_replacement_without_an_image_change_is_refused(self):
-        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.A)]}, False)
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.A)]}, False, {self.B})
         self.assertEqual(len(refused), 1)
 
     def service(self, changes):
@@ -195,9 +212,9 @@ class Guard(unittest.TestCase):
 
     def test_services_change_only_their_task_definition_and_only_when_up(self):
         plan = {"resource_changes": [self.service({})]}
-        self.assertEqual(plan_guard.guard(plan, services=True)[1], [])
-        self.assertEqual(len(plan_guard.guard(plan, services=False)[1]), 1)
-        self.assertEqual(len(plan_guard.guard({"resource_changes": [self.service({"desired_count": 5})]}, True)[1]), 1)
+        self.assertEqual(plan_guard.guard(plan, True, {self.B})[1], [])
+        self.assertEqual(len(plan_guard.guard(plan, False, {self.B})[1]), 1)
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [self.service({"desired_count": 5})]}, True, {self.B})[1]), 1)
 
     def test_anything_else_is_refused(self):
         for typ, actions in (("aws_iam_role", ["update"]), ("aws_security_group", ["create"]), ("aws_lb", ["delete"]),
@@ -205,12 +222,12 @@ class Guard(unittest.TestCase):
             with self.subTest(type=typ, actions=actions):
                 rc = {"address": f"{typ}.x", "mode": "managed", "type": typ,
                       "change": {"actions": actions, "before": {}, "after": {}, "after_unknown": {}}}
-                self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, True)[1]), 1)
+                self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, True, {self.B})[1]), 1)
 
     def test_no_ops_and_reads_are_ignored(self):
         rcs = [{"address": "a", "mode": "managed", "type": "aws_lb", "change": {"actions": ["no-op"]}},
                {"address": "b", "mode": "data", "type": "aws_x", "change": {"actions": ["read"]}}]
-        self.assertEqual(plan_guard.guard({"resource_changes": rcs}, False), ([], []))
+        self.assertEqual(plan_guard.guard({"resource_changes": rcs}, False, {self.B}), ([], []))
 
 
 class Pins(unittest.TestCase):
@@ -224,8 +241,11 @@ class Pins(unittest.TestCase):
         self.assertEqual(sorted(pins.KEYS), sorted(ri.PIN_KEYS))
 
     def test_check_refuses_foreign_or_missing(self):
-        p = {"images": {k: f"{REG}/munaxa-x/y@{d(1)}" for k in pins.KEYS}}
+        p = {"images": {k: f"{REG}/{pins.REPOS[k]}@{d(1)}" for k in pins.KEYS}}
         self.assertEqual(pins.check(p), "")
+        p["images"]["work_api"] = f"{REG}/munaxa-work/admin@{d(1)}"  # review L-2: bound to its repository
+        self.assertNotEqual(pins.check(p), "")
+        p["images"]["work_api"] = f"{REG}/munaxa-work/api@{d(1)}"
         p["images"]["work_api"] = "public.ecr.aws/x/y@" + d(1)
         self.assertNotEqual(pins.check(p), "")
         del p["images"]["work_api"]
@@ -287,6 +307,52 @@ class Migrations(unittest.TestCase):
     def test_no_group_no_run(self):
         self.assertEqual(self.main("school"), 1)
         self.assertFalse([a for a in self.calls if a[1] == "run-task"])
+
+
+ROOT = os.path.join(HERE, "..", "..", "..")
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+class Structure(unittest.TestCase):
+    """Order and placement the workflows must keep (security review 2026-12-03-testing-cd-security-review)."""
+
+    def test_m1_pins_of_new_migrate_images_are_recorded_only_after_the_migrations(self):
+        wf = read(".github", "workflows", "testing-deploy.yml")
+        step = wf[wf.index("- name: New migrate images and their migrations"):wf.index("- name: Deploy the new images")]
+        run = step.index("run_migrations.py")
+        put = step.index("put-pins.sh\" . cd/step1.json")
+        self.assertLess(run, put)
+        self.assertEqual(step.count("put-pins.sh"), 1)
+        self.assertLess(step.index("if python3"), run)
+        self.assertLess(put, step.index("\n          else\n"))
+        self.assertIn("plan-and-apply.sh\" cd/current.json up", step[step.index("\n          else\n"):])
+        self.assertNotIn("put-pins", read("scripts", "aws", "testing-cd", "plan-and-apply.sh").split("# The caller records", 1)[0])
+
+    def test_h1_both_workflows_use_the_deployment_role_in_its_own_environment(self):
+        wf = read(".github", "workflows", "testing-deploy.yml")
+        self.assertNotIn("aws-nonprod-session", wf)
+        self.assertNotIn("vars.AWS_", wf)
+        self.assertIn("munaxa-shared-ci-nonprod-cd", wf)
+        session = read(".github", "workflows", "aws-session.yml")
+        migrate = session[session.index("\n  migrate:\n"):]
+        self.assertIn("environment: aws-nonprod-cd", migrate)
+        self.assertIn("munaxa-shared-deployer-nonprod-cd", migrate)
+        self.assertNotIn("ecs run-task", session[:session.index("\n  migrate:\n")])
+
+    def test_m2_the_zone_cannot_be_destroyed_by_terraform(self):
+        edge = read("infra", "aws", "stack", "edge.tf")
+        zone = edge[edge.index('resource "aws_route53_zone" "edge"'):]
+        zone = zone[:zone.index("\n}\n")]
+        self.assertRegex(zone, r"lifecycle \{\s*prevent_destroy = true\s*\}")
+
+    def test_l3_the_session_allows_only_the_edge_record(self):
+        session = read(".github", "workflows", "aws-session.yml")
+        self.assertIn('.address == "aws_route53_record.edge[0]"', session)
+        self.assertNotIn('"aws_route53_record"', session)
 
 
 if __name__ == "__main__":

@@ -90,29 +90,29 @@ A persistent public Route 53 zone `testing-edge.munaxa.com` (US$0.50 a month [E]
 `edge_enabled`, its apex is an A alias of the ALB. The session may now create or delete that record
 (added to its allowed types). The certificate and the six host names are unchanged.
 
-### 3.6 Permissions (`infra/aws/bootstrap/iam_session_cd.tf`)
+### 3.6 Permissions (`infra/aws/bootstrap/iam_testing_cd.tf`, after review H-1)
 
-The pipeline runs in `aws-nonprod-session` with the existing session CI role and deployer (main only,
-OIDC). One new managed policy on the session deployer, nonprod only:
+The pipeline has **its own** GitHub environment `aws-nonprod-cd` (no required reviewer, owner
+decision) and **its own** CI role and deployer, separate from the Testing session's:
 
-| Allowed | Scope |
+| Role | Trust or permission |
 | --- | --- |
-| `ecs:RegisterTaskDefinition`, `ecs:DeregisterTaskDefinition` | `task-definition/munaxa-nonprod-*`; Register and `ecs:TagResource` also on `*` only with request tags Project = munaxa and Environment = nonprod |
-| `ecs:RunTask` | the five `munaxa-nonprod-{identity,control,docs,work,school}-migrate` families, condition `ecs:cluster` = `munaxa-nonprod` |
-| `route53:ChangeResourceRecordSets` | name `testing-edge.munaxa.com` and type A only (ForAllValues with Null guards) |
+| `munaxa-shared-ci-nonprod-cd` | GitHub OIDC: munaxa-platform (immutable ids), environment `aws-nonprod-cd`, `refs/heads/main`, and `job_workflow_ref` only `testing-deploy.yml` or `aws-session.yml` on main. May only assume the deployer below. |
+| `munaxa-shared-deployer-nonprod-cd` | Inline: the nonprod deployer's whole document (state, every guardrail) plus denies on security-group rules, network placement, ELB writes and service create/delete. Managed: plan reads (`deployer-read`, `deployer-nonprod-session-read`); `ecs:RegisterTaskDefinition`/`DeregisterTaskDefinition` on `task-definition/munaxa-nonprod-*` (and on `*` only with request tags Project = munaxa, Environment = nonprod); `ecs:UpdateService` on `service/munaxa-nonprod/*`; `ecs:RunTask` on the five migrate families in the nonprod cluster; `iam:PassRole` of the **24 exact** execution and task roles the nonprod task definitions name, to ECS tasks only. |
+| `munaxa-shared-deployer-nonprod-session` (unchanged otherwise) | One new managed policy `...-session-edge`: `route53:ChangeResourceRecordSets` for the name `testing-edge.munaxa.com`, type A only. No task-definition, RunTask or PassRole change. |
 
-Every deny of the session deployer still applies (no security-group rules, no network placement, no
-secret values, no IAM beyond its PassRole of `munaxa-nonprod-*` roles to ECS). Applied through the
-AWS connector after review, with `import` blocks so the next CloudShell bootstrap apply adopts them.
-Terraform test `testing_cd_is_narrow` pins these limits.
+The role ARNs are written in the workflows (not repository variables, which settings could change).
+Applied through the AWS connector after the re-review, with `import` blocks so the next CloudShell
+bootstrap apply adopts the roles, managed policies and attachments (inline policies are rewritten by
+PutRolePolicy). Terraform test `testing_cd_has_its_own_narrow_role` pins these limits.
 
 ## 4. Tests
 
 | Check | Result |
 | --- | --- |
-| `terraform test` bootstrap (mock provider) | 34/34 pass (new: `testing_cd_is_narrow`) |
+| `terraform test` bootstrap (mock provider) | 34/34 pass (new: `testing_cd_has_its_own_narrow_role`) |
 | `terraform test` stack | 254/254 pass before; new `tests/edge-dns.tftest.hcl` 5/5 |
-| `scripts/aws/testing-cd` unit tests (fake ECR, GitHub, ECS) | 25/25 pass: newest build chosen; no run, not on main, older or incomplete builds skipped; foreign images and any non-image change refused; services only when up; migrations in order, pinned image only, stop on failure |
+| `scripts/aws/testing-cd` unit and structure tests (fake ECR, GitHub, ECS) | 31/31 pass: newest build chosen; no run, not on main, older or incomplete builds skipped; foreign images and any non-image change refused; services only when up; migrations in order, pinned image only, stop on failure |
 | `scripts/aws/connector` tests (workflow structure, H-20) | 164/164 pass |
 | `actionlint`, `shellcheck` | clean |
 | Declared intent `nonprod.expected-changes.json` | valid, 15 changes |
@@ -125,6 +125,13 @@ Terraform test `testing_cd_is_narrow` pins these limits.
    `testing-edge` with the four Route 53 name servers, then change the six Testing CNAMEs (`id.test`,
    `docs.test`, `work.test`, `school.test`, `control-api.test`, `operator-test`) to
    `testing-edge.munaxa.com`. DNS only (grey cloud), as today.
+3. **Recommended (review M-2):** a CAA record on `munaxa.com` naming the certificate authorities in
+   use (`amazon.com` for AWS certificates, plus the ones Cloudflare lists for its own certificates),
+   so no other authority can issue a certificate for a Munaxa name. Claude prepares the exact values.
+
+**Runbook, removing the stable name (review M-2):** delete the four `testing-edge` NS records in
+Cloudflare FIRST, then remove `lifecycle { prevent_destroy = true }` from `aws_route53_zone.edge` and
+apply. In the other order the name stays delegated to name servers nobody controls.
 
 ## 6. Known limits and follow-ups
 
