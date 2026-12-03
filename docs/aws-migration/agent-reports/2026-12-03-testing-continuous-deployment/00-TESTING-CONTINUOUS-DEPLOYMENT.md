@@ -17,7 +17,10 @@ for the owner's Approve on the reviewed `aws-terraform.yml` path.
   (it creates the DNS zone and applies the update already on main), and one Cloudflare edit (four NS
   records, then point the six Testing hosts at `testing-edge.munaxa.com`). After that, no DNS change
   and no click per update.
-- **[U] Not yet run against AWS.** The first real run happens after merge and the owner's Approve.
+- **[V] Running against AWS since 3 Dec 22:40 UTC.** The owner approved the reviewed apply (zone and
+  14 task definitions), added the Cloudflare records, and run
+  [47217631228](https://github.com/munaxa/munaxa-platform/actions/runs/47217631228) deployed Docs
+  `cd02199` and Work `5776467` while Testing was down (section 7).
 
 ## 2. How Testing was updated until now
 
@@ -157,3 +160,20 @@ apply. In the other order the name stays delegated to name servers nobody contro
   E tasks (bootstrap, probe, School provision, Work demo) need that manifest refreshed first.
 - The scheduled resolve runs every 15 minutes; GitHub may start scheduled runs late. A run can be
   started by hand (Actions, Testing deploy, Run workflow).
+
+## 7. First real runs (3 Dec 2026, 20:30 to 22:40 UTC)
+
+Each failed run stopped before any apply; no AWS resource changed until the green run.
+
+| Run | Stopped at | Fix (each re-reviewed, review folder files 02 and 03) |
+| --- | --- | --- |
+| 47197332440 | `ecr:DescribeImages` on `munaxa-docs/*` denied: those repositories carry Docs Production tags and every deployer guardrail refuses them | Kept the deny. Docs digests and source commits come from its publish runs' `digest-<target>` artifacts (#341, munaxa-docs#201) |
+| 47200818115 | `terraform init`: the step held the deployer's keys, and the backend tried to assume the deployer from itself | Terraform runs as the CI role; the deployer's keys reach only AWS CLI steps (#343) |
+| 47203731428 | Guard: `enable_fault_injection` unknown on replacement (provider optional and computed) | Unknown allowed only while at the AWS default (#344) |
+| 47211373659 | Guard: `ipc_mode`, `pid_mode`, `tags`, `task_role_arn` empty in state, null in plan | Empty equals unset, as for container definitions (#346) |
+| 47217631228 | Green: 9 task definitions replaced (Docs `cd02199`, Work `5776467`), pins recorded | |
+
+The IAM roles were created through the AWS connector at 20:00 UTC exactly as `iam_testing_cd.tf`
+(both roles, two inline and two managed policies, four attachments; read back). The stable name's
+delegation could not be checked from the agent environment (public DNS lookups are blocked there);
+it is exercised at the next `aws-session.yml up`.
