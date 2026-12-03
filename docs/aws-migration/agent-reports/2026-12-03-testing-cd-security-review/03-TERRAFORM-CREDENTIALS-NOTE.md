@@ -26,3 +26,11 @@ Setting it in configuration produces a known change, which is still refused, and
 fault-injection endpoints anyway. The attribute loop now also visits keys that exist only in `after_unknown`. Before,
 an attribute that appeared only there was skipped, so this closes a small gap in the guard. Listing every refused
 attribute at once changes no decision.
+
+## Plan guard: empty equals unset (munaxa-platform#346, `4299f3a`), about 22:00 UTC: no findings
+
+`ipc_mode`, `pid_mode`, `tags` and (with no task role) `task_role_arn` are `""` or `{}` in state and null in the plan,
+so every image-only replacement was refused. #346 compares task definition attributes through `_norm`, which drops
+only `None`, `""`, `[]` and `{}`. `false` and `0` stay real values. A real value that becomes empty, or the reverse,
+is still a change, at the top level and inside nested blocks. The name-keyed sort only makes order-free lists such as
+volumes order-insensitive. A real task role, network, IPC or PID mode, or tag still cannot change through CD.
