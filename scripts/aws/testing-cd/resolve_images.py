@@ -22,18 +22,23 @@ A product moves to a new commit only when ALL of these hold, else it keeps its c
   4. The commit is newer than the one Testing runs (main has moved forward from it): Testing never
      goes back to an older build, even if an older publish finishes last.
 
-The newest commit (by push time) that passes wins. Reads only: `aws ecr describe-images` (the session
-deployer may, deployer_read ImageMetadata) and the public GitHub REST API with the job's token.
+The newest commit (by push time) that passes wins. Reads only: `aws ecr describe-images` (the CD
+deployer may, deployer_read ImageMetadata) and the public GitHub REST API with the job's token. Docs is
+the exception: its ECR repositories carry Docs Production tags, which every deployer guardrail refuses,
+so its digests come from the digest-<target> artifacts of its successful publish runs (DOCS_ARTIFACTS).
 Never prints a credential; digests and commits are public (they were in envs/nonprod.tfvars).
 """
 
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
+import zipfile
 
 REGISTRY = "229251310592.dkr.ecr.eu-central-1.amazonaws.com"
 OWNER = "munaxa"
@@ -98,12 +103,15 @@ def ecr_images(repository):
     return [(t or [], d, str(p)) for t, d, p in json.loads(out or "[]")]
 
 
-def github(path):
-    req = urllib.request.Request("https://api.github.com" + path, headers={
+def _gh_request(path):
+    return urllib.request.Request("https://api.github.com" + path, headers={
         "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
         "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "munaxa-testing-cd"})
+
+
+def github(path):
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(_gh_request(path), timeout=30) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         if e.code == 404:
@@ -111,9 +119,107 @@ def github(path):
         raise
 
 
+# Where GitHub redirects an artifact download (review 02 L-2).
+ARTIFACT_HOSTS = (".blob.core.windows.net", ".actions.githubusercontent.com")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def artifact_file(repo, artifact_id, name):
+    """The text of one file in a workflow artifact (the zip GitHub redirects to; the token is sent
+    to api.github.com only, never to the storage URL it redirects to)."""
+    try:
+        urllib.request.build_opener(_NoRedirect).open(
+            _gh_request(f"/repos/{OWNER}/{repo}/actions/artifacts/{artifact_id}/zip"), timeout=30)
+        raise Refuse(f"artifact {artifact_id} of {repo}: no download redirect")
+    except urllib.error.HTTPError as e:
+        if e.code not in (302, 303, 307):
+            raise
+        location = e.headers["Location"]
+    host = urllib.parse.urlsplit(location).hostname or ""
+    if not (location.startswith("https://") and host.endswith(ARTIFACT_HOSTS)):
+        raise Refuse(f"artifact {artifact_id} of {repo}: unexpected download location")
+    with urllib.request.urlopen(urllib.request.Request(location, headers={"User-Agent": "munaxa-testing-cd"}),
+                                timeout=30) as r:
+        data = r.read(1 << 20)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        try:
+            info = z.getinfo(name)
+        except KeyError:
+            return None
+        if info.file_size > 4096:
+            raise Refuse(f"artifact {artifact_id} of {repo}: {name} is too large")
+        return z.read(info).decode("utf-8")
+
+
+# --- Docs: digests from its publish runs, not from ECR ---------------------------------------------
+# The munaxa-docs/* ECR repositories were created by the Docs Terraform and carry Project =
+# MunaxaDocs, Environment = Production. Every deployer's guardrails refuse any action on such a
+# resource (NeverMunaxaDocsProductionByTag, NeverAnotherProjectByTag), DescribeImages included, and
+# that control stays. So for Docs the digest of each testing-sha-<commit> image is read from the
+# digest-<target> artifact that the same successful publish-images-testing.yml run on main wrote
+# right after it pushed and verified the image (file <target>: "<registry>/<repository>@sha256:..",
+# file <target>.sha: the source commit the image was built from). The commit is read from that file,
+# never from the run's head_sha: a dispatched run builds its `sha` input while its head_sha is main's
+# head (review 02 M-1). An artifact without the .sha file (before munaxa-docs recorded it) is skipped.
+DOCS_ARTIFACTS = {
+    "munaxa-docs/api": ("digest-api", "api"),
+    "munaxa-docs/web": ("digest-web", "web"),
+    "munaxa-docs/migrate": ("digest-migrate", "migrate"),
+    "munaxa-docs/antivirus": ("digest-antivirus", "antivirus"),
+}
+DOCS_RUNS = 10  # newest successful publish runs read; older builds are never newer than these
+
+
+def _publish_run_ok(repo, run):
+    return (run.get("conclusion") == "success" and run.get("head_branch") == "main"
+            and SHA_RE.match(run.get("head_sha") or "")
+            and run.get("path") == f".github/workflows/{WORKFLOW}"
+            and run.get("event") in PUBLISH_EVENTS.get(repo, ())
+            and (run.get("head_repository") or {}).get("full_name") == f"{OWNER}/{repo}"
+            and (run.get("repository") or {}).get("full_name") == f"{OWNER}/{repo}")
+
+
+def artifact_images(repository, gh=github, read=artifact_file, _runs={}):
+    """[(tags, digest, pushed_at_text)] like ecr_images, for a Docs repository, from the artifacts
+    of munaxa-docs' successful publish runs on main."""
+    repo = "munaxa-docs"
+    name, member = DOCS_ARTIFACTS[repository]
+    if repo not in _runs:
+        r = gh(f"/repos/{OWNER}/{repo}/actions/workflows/{WORKFLOW}/runs?branch=main&status=success&per_page={DOCS_RUNS}")
+        _runs[repo] = [run for run in (r or {}).get("workflow_runs", []) if _publish_run_ok(repo, run)]
+    out = []
+    for run in _runs[repo]:
+        a = gh(f"/repos/{OWNER}/{repo}/actions/runs/{run['id']}/artifacts?name={name}")
+        arts = [x for x in (a or {}).get("artifacts", []) if x.get("name") == name and not x.get("expired")
+                and (x.get("workflow_run") or {}).get("id") == run["id"]]
+        if len(arts) != 1:
+            continue  # a run that published nothing (documentation only) or lost its artifact
+        commit = (read(repo, arts[0]["id"], member + ".sha") or "").strip()
+        if not commit:
+            continue  # recorded before the source commit was written: never guess it
+        if not SHA_RE.match(commit):
+            raise Refuse(f"{name} of run {run['id']}: not a commit")
+        line = (read(repo, arts[0]["id"], member) or "").strip()
+        prefix = f"{REGISTRY}/{repository}@"
+        if not (line.startswith(prefix) and PIN_RE.match(line)):
+            raise Refuse(f"{name} of run {run['id']}: not a digest of {repository}")
+        out.append(([f"testing-sha-{commit}"], line[len(prefix):], str(run.get("updated_at") or "")))
+    return out
+
+
+def registry_images(repository):
+    if repository in DOCS_ARTIFACTS:
+        return artifact_images(repository)
+    return ecr_images(repository)
+
+
 # --- Logic ---------------------------------------------------------------------------------------
 
-def tagged_commits(repository, suffix, images=ecr_images):
+def tagged_commits(repository, suffix, images=registry_images):
     """{commit: (digest, pushed_at)} for testing-sha-<commit><suffix> tags, and {digest: commit}."""
     tag_re = re.compile(r"^testing-sha-([0-9a-f]{40})" + re.escape(suffix) + r"$")
     by_commit, by_digest = {}, {}
@@ -153,7 +259,7 @@ def published(repo, commit, gh):
         for run in r.get("workflow_runs", []))
 
 
-def resolve(current, images=ecr_images, gh=github, log=print):
+def resolve(current, images=registry_images, gh=github, log=print):
     cur = current.get("images", {})
     missing = [k for k in PIN_KEYS if k not in cur]
     if missing:
