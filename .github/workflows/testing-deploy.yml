@@ -30,7 +30,7 @@ name: Testing deploy
 
 on:
   schedule:
-    - cron: '4,19,34,49 * * * *' # off the hour; GitHub may start scheduled runs late
+    - cron: '4,19,34,49 * * * *' # off the hour; GitHub may start scheduled runs late, or drop them under load
   workflow_dispatch: {}
 
 permissions:
