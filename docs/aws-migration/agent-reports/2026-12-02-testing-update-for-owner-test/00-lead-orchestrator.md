@@ -110,3 +110,50 @@ Testing stops by itself at P (10:30 UTC) and S (11:00 UTC) unless the owner asks
 
 Lesson: each start makes a new ALB address, so the DNS change must come after the start and before the
 hard stop; a later DNS change needs a new start.
+
+### 3 Dec 2026, employee login, "merge everything" and the paused update (UTC)
+
+**Employee login (owner chose "Set it up now").** Work's Employee login and Roles and access screens
+answered "Role administration is not set up for this deployment" because Testing ran Identity with
+`IDENTITY_ORGANISATION_API=disabled` (no Work product credential).
+
+- platform#325 (merged): owner script `scripts/aws/owner/work-product-credential.sh` (`add|status`), same
+  custody harness as `identity-sso-secrets.sh`; 4 tests.
+- 12:00 the owner ran it in CloudShell **[O]**: `munaxa-nonprod/identity` ee802a9a (6619f4e2 plus
+  `IDENTITY_PRODUCT_CREDENTIAL_WORK`) and `munaxa-nonprod/work-api` a027bba0 (54859853 plus
+  `IDENTITY_PRODUCT_CREDENTIAL`); both AWSCURRENT, old pins AWSPREVIOUS (`ListSecretVersionIds`,
+  metadata only) **[V]**. No value entered this session.
+- platform#326 (merged) pinned both and set `identity_organisation_api = "enabled"`.
+
+**Order mistake and recovery.** #326 was merged while Testing was still up, and `aws-session down` refuses
+a plan with non-session changes (run 47105081941: the only extra changes were the 3 expected task
+definitions). Recovery: 12:25 the independent cleanup state machine was started by hand with P's input
+(`manual-stop-20261203t1226-employee-login`, SUCCEEDED: ALB deleted, 10 services to 0) **[V]**; #327
+reverted #326; `down` run 47107780792 success; #328 re-landed #326 unchanged. P/S 16:30/17:00 disarmed
+and 18:00/18:30 armed. Lesson: merge a stack pin PR only after `down`.
+
+**Owner 13:09: "merge all PRs and make sure all fixes and features will be in Testing, also the map
+view".** Merged by their threads or here: work#106 (search, names instead of IDs, searchable manager,
+employee photo and list), #107, #108 (New employee in three steps), #109 + identity#68 + school#59
+(salary viewer role, after security review platform#332), and the map fix below.
+
+**Blank map (Work sites and School bus map).** Root cause: MapLibre adds `.maplibregl-map
+{position: relative}` to the map element and its stylesheet loads after the app's, so the element's
+Tailwind `absolute inset-0` lost and it was 0 px tall. The map data loaded (CloudFront: 27 requests,
+0 % errors, 11:43-11:58) but drew into an empty box. Evidence: the deployed admin image's CSS has
+`.absolute` in the layout sheet and `.maplibregl-map{…position:relative…}` in the page sheet; reproduced
+in headless Chromium with the real map files from the bucket, the app's CSP and MapLibre 6.19.0: blank
+with `absolute inset-0`, map drawn with `h-full w-full` **[V]**. Fixed in work#110 (a680fbf) and
+school#60 (8850a24).
+
+**Prepared update, not applied.** platform#333 (merged 68f8ed1) pins Work 2f5d5c8, Identity d5e2c0a,
+School 14c8125 (digests read from ECR by tag), with the pending Employee login change: 14 task definitions
+replaced. Apply run 47134919354 was dispatched; at 16:40 the owner said "We will not run test now", so the
+run was cancelled before approval and P/S 18:00/18:30 were disarmed. Testing is DOWN: 0 ECS services, no
+ALB **[V]**.
+
+Next start (when the owner says): apply nonprod (owner Approve), H-20 arm, up; migrations (Identity,
+Work `20261203120000_person_photo`, School `20261203140000_salary_viewer_role`); re-run seed-work-roles
+(work-salary-viewer); School SalaryViewer for admin.tamer by the idempotent SQL from the salary role
+thread, run through the School migrate task; send the owner the new DNS value for the 6 CNAMEs; check
+Employee login, the new Work screens and both maps.
