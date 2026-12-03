@@ -200,8 +200,10 @@ jobs:
           DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
         run: |
           set -euo pipefail
-          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
-          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/fetch-pins.sh" . cd/now.json cd/now.tfvars.json
+          # Terraform runs as the CI role and assumes the deployer itself (the provider and backend
+          # assume_role); the deployer cannot assume itself, so only the AWS CLI steps use its keys.
+          deployer() { env AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN" "$@"; }
+          deployer "$GITHUB_WORKSPACE/scripts/aws/testing-cd/fetch-pins.sh" . cd/now.json cd/now.tfvars.json
           cmp -s <(jq -S .images cd/now.json) <(jq -S .images cd/current.json) || { echo "::error::the recorded pins changed since this run resolved; the next round resolves again"; exit 1; }
           terraform init -input=false \
             -backend-config=envs/nonprod.backend.hcl \
@@ -225,15 +227,17 @@ jobs:
         if: steps.live.outputs.state == 'up'
         run: |
           set -euo pipefail
-          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
+          # Terraform runs as the CI role and assumes the deployer itself (the provider and backend
+          # assume_role); the deployer cannot assume itself, so only the AWS CLI steps use its keys.
+          deployer() { env AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN" "$@"; }
           mapfile -t products < <(jq -r '.migrate_changed[]' cd/next.json)
           if [ "${#products[@]}" -eq 0 ]; then echo "No new migrate image."; exit 0; fi
           jq --slurpfile next cd/next.json '.images |= with_entries(if (.key | endswith("_migrate")) then .value = $next[0].images[.key] else . end)' cd/current.json > cd/step1.json
           "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/step1.json up
           terraform output -json run_task_network > cd/network.json
-          if python3 -I "$GITHUB_WORKSPACE/scripts/aws/testing-cd/run_migrations.py" cd/network.json cd/step1.json "${products[@]}"; then
+          if deployer python3 -I "$GITHUB_WORKSPACE/scripts/aws/testing-cd/run_migrations.py" cd/network.json cd/step1.json "${products[@]}"; then
             rm -f cd/network.json
-            "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/step1.json
+            deployer "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/step1.json
           else
             rm -f cd/network.json
             echo "::error::a migration failed: the migrate task definitions go back to the recorded pins; the services keep their images"
@@ -246,10 +250,12 @@ jobs:
           STATE: ${{ steps.live.outputs.state }}
         run: |
           set -euo pipefail
-          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
+          # Terraform runs as the CI role and assumes the deployer itself (the provider and backend
+          # assume_role); the deployer cannot assume itself, so only the AWS CLI steps use its keys.
+          deployer() { env AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN" "$@"; }
           "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/next.json "$STATE"
           # Applied: the state names the new task definitions, so the pins are recorded now.
-          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/next.json
+          deployer "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/next.json
           if [ "$STATE" = down ] && [ "$(jq '.migrate_changed | length' cd/next.json)" -gt 0 ]; then
             echo "Testing is down: the new migrations run at the next session up." | tee -a "$GITHUB_STEP_SUMMARY"
           fi

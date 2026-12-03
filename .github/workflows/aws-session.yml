@@ -420,6 +420,9 @@ jobs:
           terraform init -input=false \
             -backend-config=envs/nonprod.backend.hcl \
             -backend-config="assume_role={role_arn=\"$DEPLOYER_ROLE_ARN\",session_name=\"gha-run-$GITHUB_RUN_ID-migrate\",source_identity=\"github-actions\"}" > /dev/null
+          # Terraform reads the outputs as the CI role (its backend assumes the deployer, which cannot
+          # assume itself); the AWS CLI steps below use the deployer's keys.
+          terraform output -json run_task_network > network.json
           creds=$(aws sts assume-role --role-arn "$DEPLOYER_ROLE_ARN" --role-session-name "gha-run-$GITHUB_RUN_ID-migrate" --source-identity github-actions --query Credentials --output json)
           echo "::add-mask::$(jq -r .AccessKeyId <<<"$creds")"
           echo "::add-mask::$(jq -r .SecretAccessKey <<<"$creds")"
@@ -430,7 +433,6 @@ jobs:
           export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
           unset creds
           "$GITHUB_WORKSPACE/scripts/aws/testing-cd/fetch-pins.sh" . pins.json images.tfvars.json
-          terraform output -json run_task_network > network.json
           mapfile -t products < <(jq -r '.images | to_entries[] | select(.key | endswith("_migrate")) | select(.value != "") | .key | sub("_migrate$"; "")' pins.json)
           python3 -I "$GITHUB_WORKSPACE/scripts/aws/testing-cd/run_migrations.py" network.json pins.json "${products[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f network.json
