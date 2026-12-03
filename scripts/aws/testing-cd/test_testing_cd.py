@@ -175,6 +175,7 @@ class DocsArtifacts(unittest.TestCase):
                      self.run_doc(c(7), 7, event="pull_request"), self.run_doc(c(8), 8, repo="evil/munaxa-docs")]
         self.files = {3: f"{REG}/munaxa-docs/api@{d(3)}\n", 1: f"{REG}/munaxa-docs/api@{d(1)}\n",
                       7: f"{REG}/munaxa-docs/api@{d(7)}\n", 8: f"{REG}/munaxa-docs/api@{d(8)}\n"}
+        self.shas = {}
 
     def gh(self, path):
         if "/workflows/publish-images-testing.yml/runs?" in path:
@@ -185,8 +186,12 @@ class DocsArtifacts(unittest.TestCase):
         return {"artifacts": [{"id": 100 + rid, "name": "digest-api", "expired": False, "workflow_run": {"id": rid}}]}
 
     def read(self, repo, artifact_id, member):
-        self.assertEqual((repo, member), ("munaxa-docs", "api"))
-        return self.files[artifact_id - 100]
+        self.assertEqual(repo, "munaxa-docs")
+        rid = artifact_id - 100
+        if member == "api.sha":
+            return self.shas.get(rid, f"{c(rid)}\n")
+        self.assertEqual(member, "api")
+        return self.files[rid]
 
     def images(self):
         return ri.artifact_images("munaxa-docs/api", gh=self.gh, read=self.read, _runs={})
@@ -202,6 +207,21 @@ class DocsArtifacts(unittest.TestCase):
         self.files[3] = f"docker.io/evil/api@{d(3)}\n"
         with self.assertRaises(ri.Refuse):
             self.images()
+
+    def test_the_commit_comes_from_the_artifact_not_the_run(self):
+        # A dispatched run builds its sha input while its head_sha is main's head (review 02 M-1).
+        self.shas[3] = f"{c(9)}\n"
+        self.assertEqual(self.images()[0][0], [f"testing-sha-{c(9)}"])
+
+    def test_an_artifact_without_its_commit_is_skipped_and_a_bad_one_refused(self):
+        self.shas[3] = None
+        self.assertEqual([t for t, _, _ in self.images()], [[f"testing-sha-{c(1)}"]])
+        self.shas[3] = "main\n"
+        with self.assertRaises(ri.Refuse):
+            self.images()
+
+    def test_downloads_only_from_github_artifact_storage(self):
+        self.assertEqual(ri.ARTIFACT_HOSTS, (".blob.core.windows.net", ".actions.githubusercontent.com"))
 
     def test_only_docs_repositories_use_artifacts(self):
         self.assertEqual(set(ri.DOCS_ARTIFACTS), {ecr for ecr, _ in ri.PRODUCTS["docs"][1].values()})

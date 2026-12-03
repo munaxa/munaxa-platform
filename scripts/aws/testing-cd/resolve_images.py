@@ -36,6 +36,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 
@@ -118,6 +119,10 @@ def github(path):
         raise
 
 
+# Where GitHub redirects an artifact download (review 02 L-2).
+ARTIFACT_HOSTS = (".blob.core.windows.net", ".actions.githubusercontent.com")
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
@@ -134,13 +139,20 @@ def artifact_file(repo, artifact_id, name):
         if e.code not in (302, 303, 307):
             raise
         location = e.headers["Location"]
-    if not location.startswith("https://"):
+    host = urllib.parse.urlsplit(location).hostname or ""
+    if not (location.startswith("https://") and host.endswith(ARTIFACT_HOSTS)):
         raise Refuse(f"artifact {artifact_id} of {repo}: unexpected download location")
     with urllib.request.urlopen(urllib.request.Request(location, headers={"User-Agent": "munaxa-testing-cd"}),
                                 timeout=30) as r:
         data = r.read(1 << 20)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        return z.read(name).decode("utf-8")
+        try:
+            info = z.getinfo(name)
+        except KeyError:
+            return None
+        if info.file_size > 4096:
+            raise Refuse(f"artifact {artifact_id} of {repo}: {name} is too large")
+        return z.read(info).decode("utf-8")
 
 
 # --- Docs: digests from its publish runs, not from ECR ---------------------------------------------
@@ -149,7 +161,10 @@ def artifact_file(repo, artifact_id, name):
 # resource (NeverMunaxaDocsProductionByTag, NeverAnotherProjectByTag), DescribeImages included, and
 # that control stays. So for Docs the digest of each testing-sha-<commit> image is read from the
 # digest-<target> artifact that the same successful publish-images-testing.yml run on main wrote
-# right after it pushed and verified the image (file <target>: "<registry>/<repository>@sha256:..").
+# right after it pushed and verified the image (file <target>: "<registry>/<repository>@sha256:..",
+# file <target>.sha: the source commit the image was built from). The commit is read from that file,
+# never from the run's head_sha: a dispatched run builds its `sha` input while its head_sha is main's
+# head (review 02 M-1). An artifact without the .sha file (before munaxa-docs recorded it) is skipped.
 DOCS_ARTIFACTS = {
     "munaxa-docs/api": ("digest-api", "api"),
     "munaxa-docs/web": ("digest-web", "web"),
@@ -183,11 +198,16 @@ def artifact_images(repository, gh=github, read=artifact_file, _runs={}):
                 and (x.get("workflow_run") or {}).get("id") == run["id"]]
         if len(arts) != 1:
             continue  # a run that published nothing (documentation only) or lost its artifact
-        line = read(repo, arts[0]["id"], member).strip()
+        commit = (read(repo, arts[0]["id"], member + ".sha") or "").strip()
+        if not commit:
+            continue  # recorded before the source commit was written: never guess it
+        if not SHA_RE.match(commit):
+            raise Refuse(f"{name} of run {run['id']}: not a commit")
+        line = (read(repo, arts[0]["id"], member) or "").strip()
         prefix = f"{REGISTRY}/{repository}@"
         if not (line.startswith(prefix) and PIN_RE.match(line)):
             raise Refuse(f"{name} of run {run['id']}: not a digest of {repository}")
-        out.append(([f"testing-sha-{run['head_sha']}"], line[len(prefix):], str(run.get("updated_at") or "")))
+        out.append(([f"testing-sha-{commit}"], line[len(prefix):], str(run.get("updated_at") or "")))
     return out
 
 

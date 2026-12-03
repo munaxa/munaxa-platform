@@ -67,8 +67,11 @@ reads included (confirmed with the IAM policy simulator: explicit deny). That co
 Docs, the resolver instead reads each image's digest from the `digest-<target>` artifact that the
 same successful `publish-images-testing.yml` run on main writes after pushing and verifying the
 image; the line must be `<registry>/munaxa-docs/<image>@sha256:..` of that exact repository or the
-run is refused. The GitHub token is sent to api.github.com only, never to the storage URL the
-artifact download redirects to. The plan guard and the four rules above are unchanged.
+run is refused. The commit comes from the artifact's `<target>.sha` file (munaxa-docs records it),
+never from the run's head_sha, which for a dispatched run is main's head rather than the built commit
+(review 02 M-1); artifacts without it are skipped. The GitHub token is sent to api.github.com only,
+never to the storage URL the artifact download redirects to, and only GitHub's artifact storage
+hosts are accepted, with each file capped at 4 KiB (review 02 L-2). The plan guard and the four rules above are unchanged.
 
 ### 3.2 What the pipeline may change (`scripts/aws/testing-cd/plan_guard.py`)
 
