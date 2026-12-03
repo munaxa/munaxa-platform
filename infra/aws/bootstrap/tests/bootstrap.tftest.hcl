@@ -35,6 +35,15 @@ mock_provider "aws" {
     override_during = plan
     values          = { arn = "arn:aws:s3:::munaxa-shared-maps-229251310592", id = "munaxa-shared-maps-229251310592", bucket_regional_domain_name = "munaxa-shared-maps-229251310592.s3.eu-central-1.amazonaws.com" }
   }
+  # iam_session_cd.tf imports these two (applied through the connector first); a mock provider
+  # cannot import, so they are overridden instead.
+  override_resource {
+    target = aws_iam_policy.deployer_session_cd["nonprod"]
+    values = { arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-cd" }
+  }
+  override_resource {
+    target = aws_iam_role_policy_attachment.deployer_session_cd["nonprod"]
+  }
   mock_data "aws_iam_policy_document" {
     defaults = {
       json = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRole\",\"Principal\":{\"Service\":\"ecs-tasks.amazonaws.com\"}}]}"
@@ -1327,4 +1336,59 @@ run "maps_origins_are_exact_https_hosts" {
   }
 
   expect_failures = [var.maps_allowed_origins]
+}
+
+# Testing continuous deployment (iam_session_cd.tf, report 2026-12-03-testing-continuous-deployment):
+# the extra policy of the session deployer allows only task definitions of this environment, its
+# five migrate tasks in its own cluster, and the one record of the stable ALB name. Nothing of IAM
+# (beyond the session's PassRole), KMS, secrets, S3, logs, EC2 or RDS.
+run "testing_cd_is_narrow" {
+  command = plan
+
+  assert {
+    condition = toset(flatten([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement : s.actions])) == toset([
+      "ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition", "ecs:TagResource", "ecs:RunTask", "route53:ChangeResourceRecordSets",
+    ])
+    error_message = "Testing CD: task definitions, migrate tasks and the edge record only."
+  }
+
+  assert {
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
+      s.effect != "Deny" && alltrue([for r in s.resources : r == "*" || strcontains(r, "munaxa-nonprod-") || r == "arn:aws:route53:::hostedzone/*"])
+    ])
+    error_message = "Testing CD: nonprod resources only."
+  }
+
+  # Allowed on "*" only with this environment's request tags.
+  assert {
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
+      length([for c in s.condition : c if c.variable == "aws:RequestTag/Environment" && toset(c.values) == toset(["nonprod"])]) == 1
+      if contains(s.resources, "*")
+    ])
+    error_message = "Testing CD: a statement on * needs Environment = nonprod in the request tags."
+  }
+
+  assert {
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
+      toset(s.resources) == toset([for p in ["identity", "control", "docs", "work", "school"] : "arn:aws:ecs:eu-central-1:229251310592:task-definition/munaxa-nonprod-${p}-migrate:*"])
+      && length([for c in s.condition : c if c.variable == "ecs:cluster" && toset(c.values) == toset(["arn:aws:ecs:eu-central-1:229251310592:cluster/munaxa-nonprod"])]) == 1
+      if contains(s.actions, "ecs:RunTask")
+    ])
+    error_message = "Testing CD: RunTask only on the five migrate families, in the nonprod cluster."
+  }
+
+  assert {
+    condition = alltrue([for s in data.aws_iam_policy_document.deployer_session_cd["nonprod"].statement :
+      length([for c in s.condition : c if c.test == "ForAllValues:StringEquals" && c.variable == "route53:ChangeResourceRecordSetsNormalizedRecordNames" && toset(c.values) == toset(["testing-edge.munaxa.com"])]) == 1
+      && length([for c in s.condition : c if c.test == "ForAllValues:StringEquals" && c.variable == "route53:ChangeResourceRecordSetsRecordTypes" && toset(c.values) == toset(["A"])]) == 1
+      && length([for c in s.condition : c if c.test == "Null" && toset(c.values) == toset(["false"])]) == 2
+      if contains(s.actions, "route53:ChangeResourceRecordSets")
+    ])
+    error_message = "Testing CD: Route 53 changes only the stable ALB name, type A, and never a request without those keys."
+  }
+
+  assert {
+    condition     = !contains(keys(aws_iam_policy.deployer_session_cd), "prod")
+    error_message = "Testing CD exists for nonprod only."
+  }
 }

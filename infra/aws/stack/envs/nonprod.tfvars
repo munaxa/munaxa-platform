@@ -25,6 +25,11 @@ hosts = {
 }
 certificate_domains = ["*.test.munaxa.com", "operator-test.munaxa.com"]
 
+# The Testing ALB's stable name (edge.tf; continuous deployment, 3 Dec 2026). Cloudflare delegates
+# it once (four NS records) and the six hosts above are CNAMEs to it, so a session start never needs
+# a DNS change again.
+edge_dns_name = "testing-edge.munaxa.com"
+
 # The operator network (Control ADR-0006; ../../OPERATOR-ACCESS.md §5). Empty here, and with
 # operator_access unset, refuses every request to the operator host. Never commit an operator's
 # address: the session workflow passes the aws-nonprod-session variable OPERATOR_CIDRS at up.
@@ -59,7 +64,12 @@ desired_counts = {
 # Docs' API Redis sidecar, the digest Docs Production runs (munaxa-docs launch.auto.tfvars).
 docs_redis_image = "public.ecr.aws/docker/library/redis@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f"
 
-# Images are set by reviewed PRs after each product's "Publish image" run, by digest only.
+# CONTINUOUS DEPLOYMENT (3 Dec 2026, report 2026-12-03-testing-continuous-deployment): after its first
+# run, Testing's images are NOT set here any more. .github/workflows/testing-deploy.yml moves each
+# product to its newest published main build and records the pins in the state bucket
+# (nonprod/testing-images.json); every nonprod plan passes that file after this one, so it wins.
+# The map below is the starting point before the first deployment and the history of earlier pins.
+# Until then: images are set by reviewed PRs after each product's "Publish image" run, by digest only.
 # History until 1 Dec 2026: every Alpine product image pinned here from 23 Nov to 1 Dec 2026 was
 # published under the TEMPORARY Testing-only OpenSSL exception D-SSL-2026-11 (owner decision 22 Nov
 # 2026, OpenSSL 3.5.9). Those digests are now in withdrawn-images.tf and can never be pinned again

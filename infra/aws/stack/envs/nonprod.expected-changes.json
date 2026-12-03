@@ -1,6 +1,6 @@
 {
   "root": "stack-nonprod",
-  "intent": "OWNER TEST OF 3 DEC 2026 AFTERNOON (owner 13:09 UTC: merge all PRs and put every fix and feature in Testing, also the map view; report 2026-12-02-testing-update-for-owner-test; the apply needs the owner's approval click, while Testing is down). Work api, admin and migrate 2f5d5c8, Identity api and migrate d5e2c0a, School api, migrate and admin (-nonprod) 14c8125 (publish-images-testing runs on those commits). Also applies the Employee login change merged in #328 and not yet applied (identity_organisation_api = enabled; identity ee802a9a and work-api a027bba0 pins), which also replaces db-admin. Control and Docs unchanged. New migrations (Work person_photo, School salary_viewer_role) run after the next up. No IAM, service or ALB change. = 14 task definitions replaced, no create, no destroy.",
+  "intent": "TESTING CONTINUOUS DEPLOYMENT (owner 3 Dec 2026 18:13 UTC: \"Start building CD for testing\"; report 2026-12-03-testing-continuous-deployment). Creates the persistent public Route 53 zone testing-edge.munaxa.com (edge.tf, US$0.50 a month): the stable ALB name the six Testing CNAMEs point at once, so a session start needs no DNS change. Also still applies the owner test update of 3 Dec afternoon, merged and not yet applied (Work 2f5d5c8, Identity d5e2c0a, School 14c8125, Employee login: identity_organisation_api enabled; report 2026-12-02-testing-update-for-owner-test). The apply needs the owner's approval click, while Testing is down. After it, image updates reach Testing through testing-deploy.yml. = 1 create (the zone), 14 task definitions replaced, no destroy. No IAM, service or ALB change.",
   "changes": [
     {
       "address": "aws_ecs_task_definition.db_admin[0]",
@@ -25,6 +25,10 @@
     {
       "address": "aws_ecs_task_definition.work_demo_loader[0]",
       "actions": ["delete", "create"]
+    },
+    {
+      "address": "aws_route53_zone.edge[0]",
+      "actions": ["create"]
     },
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",

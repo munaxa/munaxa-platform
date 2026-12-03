@@ -112,6 +112,15 @@ jobs:
           python3 -I -m unittest discover -s infra/aws/stack/rds-restart-stop -p 'test_*.py' -v
           python3 -I -m unittest discover -s scripts/aws/connector -p 'test_*.py' -v
 
+      # Testing continuous deployment (testing-deploy.yml, report 2026-12-03-testing-continuous-
+      # deployment): the image resolver, the image-only plan guard, the pins file and the migration
+      # runner against fake ECR, GitHub and ECS. Standard library only, no network, no credentials.
+      - name: Testing continuous deployment tests
+        run: |
+          set -euo pipefail
+          shellcheck scripts/aws/testing-cd/*.sh
+          python3 -I -W error -m unittest discover -s scripts/aws/testing-cd -p 'test_*.py' -v
+
       # The owner's Docs, Control, Work, School and Identity company sign-in custody scripts (report
       # 2026-11-19-docs-first-testing-deployment-program; Work: gap W-3): the unchanged script, through
       # a fake AWS CLI, with every value checked out of the output, the CLI's arguments and its environment.
@@ -235,6 +244,27 @@ jobs:
             -backend-config="envs/$ENVIRONMENT.backend.hcl" \
             -backend-config="assume_role={role_arn=\"$DEPLOYER_ROLE_ARN\",session_name=\"gha-run-$GITHUB_RUN_ID\",source_identity=\"github-actions\"}"
 
+      # Testing (nonprod) runs the image pins its continuous deployment recorded (testing-deploy.yml,
+      # report 2026-12-03-testing-continuous-deployment), so a reviewed apply never reverts a
+      # deployment and its declared intent never lists image changes. Before the first deployment,
+      # the images map of envs/nonprod.tfvars. Production keeps its reviewed pins in envs/prod.tfvars.
+      - name: Testing image pins
+        if: inputs.environment == 'nonprod'
+        env:
+          DEPLOYER_ROLE_ARN: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          creds=$(aws sts assume-role --role-arn "$DEPLOYER_ROLE_ARN" --role-session-name "gha-run-$GITHUB_RUN_ID-pins" --source-identity github-actions --query Credentials --output json)
+          echo "::add-mask::$(jq -r .AccessKeyId <<<"$creds")"
+          echo "::add-mask::$(jq -r .SecretAccessKey <<<"$creds")"
+          echo "::add-mask::$(jq -r .SessionToken <<<"$creds")"
+          AWS_ACCESS_KEY_ID=$(jq -r .AccessKeyId <<<"$creds")
+          AWS_SECRET_ACCESS_KEY=$(jq -r .SecretAccessKey <<<"$creds")
+          AWS_SESSION_TOKEN=$(jq -r .SessionToken <<<"$creds")
+          export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+          unset creds
+          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/fetch-pins.sh" . pins.json images.tfvars.json
+
       - name: terraform plan
         id: plan
         env:
@@ -242,9 +272,11 @@ jobs:
           TF_VAR_deployer_role_arn: ${{ vars.AWS_DEPLOYER_ROLE_ARN }}
         run: |
           set +e
+          images=()
+          if [ "$ENVIRONMENT" = nonprod ]; then images=(-var-file=images.tfvars.json); fi
           # The human-readable plan stays out of the public log; errors go to stderr. Warnings go to
           # stdout with the plan, so only their headings are printed.
-          terraform plan -input=false -no-color -lock-timeout=5m -detailed-exitcode -var-file="envs/$ENVIRONMENT.tfvars" -out=tfplan > plan.stdout
+          terraform plan -input=false -no-color -lock-timeout=5m -detailed-exitcode -var-file="envs/$ENVIRONMENT.tfvars" "${images[@]}" -out=tfplan > plan.stdout
           code=$?
           set -e
           grep -E '^Warning: ' plan.stdout | sort -u | sed 's/^/::warning::/' || true

@@ -1,0 +1,293 @@
+"""Offline tests for Testing continuous deployment (report 2026-12-03-testing-continuous-deployment).
+
+Standard library only, no network, no AWS: ECR, GitHub and ECS are fakes.
+
+    python3 -I -m unittest discover -s scripts/aws/testing-cd -p 'test_*.py' -v
+"""
+
+import json
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import pins  # noqa: E402
+import plan_guard  # noqa: E402
+import resolve_images as ri  # noqa: E402
+import run_migrations as rm  # noqa: E402
+
+REG = "229251310592.dkr.ecr.eu-central-1.amazonaws.com"
+
+
+def d(n):
+    return "sha256:" + format(n, "064x")
+
+
+def c(n):
+    return format(n, "040x")
+
+
+def current_pins(digest_of):
+    return {"images": {k: f"{REG}/{ecr}@{digest_of(k)}" for _, (_, imgs) in ri.PRODUCTS.items() for k, (ecr, _) in imgs.items()}}
+
+
+class FakeWorld:
+    """ECR: every repository has the images of `builds` [(commit, digest base, pushed)];
+    GitHub: commits in `main` order (oldest first), `published` commits had a successful run."""
+
+    def __init__(self, builds, main, published, partial=()):
+        self.builds, self.main, self.published, self.partial = builds, main, published, set(partial)
+        self.calls = []
+
+    def images(self, repository):
+        out = []
+        for i, (commit, base, pushed) in enumerate(self.builds):
+            if (repository, commit) in self.partial:
+                continue
+            suffix = "-nonprod" if repository == "munaxa-school/admin" else ""
+            out.append(([f"testing-{commit[:7]}{suffix}", f"testing-sha-{commit}{suffix}"], d(base + hash(repository) % 997), pushed))
+        return out
+
+    def gh(self, path):
+        self.calls.append(path)
+        if "/compare/" in path:
+            base, head = path.rsplit("/compare/", 1)[1].split("...")
+            idx = {x: i for i, x in enumerate(self.main)}
+            if base not in idx and base != "main":
+                return None
+            h = len(self.main) - 1 if head == "main" else idx.get(head)
+            if h is None:
+                return None
+            b = idx[base]
+            return {"status": "identical" if h == b else ("ahead" if h > b else "behind")}
+        if "/runs?" in path:
+            sha = path.split("head_sha=")[1].split("&")[0]
+            runs = [{"head_sha": sha, "conclusion": "success", "head_branch": "main",
+                     "path": ".github/workflows/publish-images-testing.yml"}] if sha in self.published else []
+            return {"workflow_runs": runs}
+        raise AssertionError(path)
+
+
+def world_pins(world, commit):
+    """Pins of every product at `commit` in `world`."""
+    table = {}
+    for _, (_, imgs) in ri.PRODUCTS.items():
+        for k, (ecr, suffix) in imgs.items():
+            for tags, digest, _ in world.images(ecr):
+                if f"testing-sha-{commit}{suffix}" in tags:
+                    table[k] = f"{REG}/{ecr}@{digest}"
+    return {"images": table}
+
+
+class Resolve(unittest.TestCase):
+    def setUp(self):
+        self.old, self.new = c(1), c(2)
+        self.world = FakeWorld([(self.old, 100, "2026-12-01T10:00:00+00:00"), (self.new, 200, "2026-12-03T10:00:00+00:00")],
+                               main=[self.old, self.new], published={self.old, self.new})
+        self.cur = world_pins(self.world, self.old)
+
+    def run_(self):
+        return ri.resolve(self.cur, images=self.world.images, gh=self.world.gh, log=lambda *_: None)
+
+    def test_a_newer_published_build_on_main_is_chosen_for_every_product(self):
+        out = self.run_()
+        self.assertEqual(set(out["changed"]), set(ri.PRODUCTS))
+        self.assertEqual(out["images"], world_pins(self.world, self.new)["images"])
+        self.assertEqual(out["migrate_changed"], sorted(ri.PRODUCTS))
+
+    def test_nothing_newer_changes_nothing(self):
+        self.cur = world_pins(self.world, self.new)
+        out = self.run_()
+        self.assertEqual(out["changed"], {})
+        self.assertEqual(out["images"], self.cur["images"])
+
+    def test_without_a_successful_publish_run_it_stays(self):
+        self.world.published = {self.old}
+        self.assertEqual(self.run_()["changed"], {})
+
+    def test_a_commit_not_on_main_is_never_deployed(self):
+        self.world.main = [self.old]
+        self.assertEqual(self.run_()["changed"], {})
+
+    def test_never_back_to_an_older_build_pushed_last(self):
+        # The older commit's publish finished last: it is first by push time but behind Testing.
+        self.world.builds = [(self.old, 100, "2026-12-04T10:00:00+00:00"), (self.new, 200, "2026-12-03T10:00:00+00:00")]
+        self.cur = world_pins(self.world, self.new)
+        self.assertEqual(self.run_()["changed"], {})
+
+    def test_an_incomplete_set_of_images_is_skipped(self):
+        self.world.partial = {("munaxa-work/admin", self.new)}
+        out = self.run_()
+        self.assertNotIn("work", out["changed"])
+        self.assertIn("identity", out["changed"])
+        for k in ("work_api", "work_admin", "work_migrate"):
+            self.assertEqual(out["images"][k], self.cur["images"][k])
+
+    def test_school_admin_uses_the_nonprod_build(self):
+        out = self.run_()
+        self.assertIn("munaxa-school/admin@", out["images"]["school_admin"])
+        self.assertEqual(out["images"]["school_admin"], world_pins(self.world, self.new)["images"]["school_admin"])
+
+    def test_malformed_current_pins_are_refused(self):
+        self.cur["images"]["work_api"] = "docker.io/evil/api:latest"
+        with self.assertRaises(ri.Refuse):
+            self.run_()
+        del self.cur["images"]["work_api"]
+        with self.assertRaises(ri.Refuse):
+            self.run_()
+
+    def test_an_unknown_current_commit_still_requires_main_and_a_run(self):
+        self.cur = {"images": {k: f"{REG}/{v.split('/', 1)[1].split('@')[0]}@{d(9)}" for k, v in self.cur["images"].items()}}
+        out = self.run_()
+        self.assertEqual(set(out["changed"]), set(ri.PRODUCTS))
+        self.assertTrue(all(v["from"] is None for v in out["changed"].values()))
+
+
+def td_change(before_image, after_image, extra_after=None, actions=("delete", "create")):
+    def defs(img, extra=None):
+        cdef = {"name": "api", "image": img, "environment": [{"name": "B", "value": "2"}, {"name": "A", "value": "1"}],
+                "essential": True, "mountPoints": []}
+        if extra:
+            cdef.update(extra)
+        return json.dumps([cdef])
+    return {"address": "module.work_api[0].aws_ecs_task_definition.this", "mode": "managed", "type": "aws_ecs_task_definition",
+            "change": {"actions": list(actions),
+                       "before": {"family": "munaxa-nonprod-work-api", "cpu": "256", "arn": "x:1", "revision": 1,
+                                  "container_definitions": defs(before_image)},
+                       "after": {"family": "munaxa-nonprod-work-api", "cpu": "256",
+                                 "container_definitions": defs(after_image, extra_after).replace('{"name": "B", "value": "2"}, {"name": "A", "value": "1"}', '{"name": "A", "value": "1"}, {"name": "B", "value": "2"}')},
+                       "after_unknown": {"arn": True, "revision": True, "id": True}}}
+
+
+class Guard(unittest.TestCase):
+    A, B = f"{REG}/munaxa-work/api@{d(1)}", f"{REG}/munaxa-work/api@{d(2)}"
+
+    def test_an_image_only_replacement_is_allowed(self):
+        allowed, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B)]}, services=False)
+        self.assertEqual(refused, [])
+        self.assertEqual(len(allowed), 1)
+
+    def test_an_environment_change_is_refused(self):
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.B, {"environment": [{"name": "A", "value": "evil"}]})]}, False)
+        self.assertEqual(len(refused), 1)
+
+    def test_a_foreign_image_is_refused(self):
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, "docker.io/evil/api:latest")]}, False)
+        self.assertIn("not an ECR digest", refused[0][1])
+
+    def test_a_task_attribute_change_is_refused(self):
+        rc = td_change(self.A, self.B)
+        rc["change"]["after"]["task_role_arn"] = "arn:aws:iam::229251310592:role/other"
+        _, refused = plan_guard.guard({"resource_changes": [rc]}, False)
+        self.assertEqual(len(refused), 1)
+
+    def test_a_replacement_without_an_image_change_is_refused(self):
+        _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.A)]}, False)
+        self.assertEqual(len(refused), 1)
+
+    def service(self, changes):
+        before = {"name": "work-api", "task_definition": "x:1", "desired_count": 1}
+        after = dict(before, task_definition=None, **changes)
+        return {"address": "module.work_api[0].aws_ecs_service.this[0]", "mode": "managed", "type": "aws_ecs_service",
+                "change": {"actions": ["update"], "before": before, "after": after, "after_unknown": {"task_definition": True}}}
+
+    def test_services_change_only_their_task_definition_and_only_when_up(self):
+        plan = {"resource_changes": [self.service({})]}
+        self.assertEqual(plan_guard.guard(plan, services=True)[1], [])
+        self.assertEqual(len(plan_guard.guard(plan, services=False)[1]), 1)
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [self.service({"desired_count": 5})]}, True)[1]), 1)
+
+    def test_anything_else_is_refused(self):
+        for typ, actions in (("aws_iam_role", ["update"]), ("aws_security_group", ["create"]), ("aws_lb", ["delete"]),
+                             ("aws_ecs_task_definition", ["delete"]), ("aws_ecs_task_definition", ["create"])):
+            with self.subTest(type=typ, actions=actions):
+                rc = {"address": f"{typ}.x", "mode": "managed", "type": typ,
+                      "change": {"actions": actions, "before": {}, "after": {}, "after_unknown": {}}}
+                self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, True)[1]), 1)
+
+    def test_no_ops_and_reads_are_ignored(self):
+        rcs = [{"address": "a", "mode": "managed", "type": "aws_lb", "change": {"actions": ["no-op"]}},
+               {"address": "b", "mode": "data", "type": "aws_x", "change": {"actions": ["read"]}}]
+        self.assertEqual(plan_guard.guard({"resource_changes": rcs}, False), ([], []))
+
+
+class Pins(unittest.TestCase):
+    def test_seed_reads_the_tfvars_map(self):
+        with open(os.path.join(HERE, "..", "..", "..", "infra", "aws", "stack", "envs", "nonprod.tfvars"), encoding="utf-8") as f:
+            p = pins.seed(f.read())
+        self.assertEqual(pins.check(p), "")
+        self.assertEqual(sorted(p["images"]), sorted(pins.KEYS))
+
+    def test_the_key_lists_agree(self):
+        self.assertEqual(sorted(pins.KEYS), sorted(ri.PIN_KEYS))
+
+    def test_check_refuses_foreign_or_missing(self):
+        p = {"images": {k: f"{REG}/munaxa-x/y@{d(1)}" for k in pins.KEYS}}
+        self.assertEqual(pins.check(p), "")
+        p["images"]["work_api"] = "public.ecr.aws/x/y@" + d(1)
+        self.assertNotEqual(pins.check(p), "")
+        del p["images"]["work_api"]
+        self.assertNotEqual(pins.check(p), "")
+
+
+class Migrations(unittest.TestCase):
+    def setUp(self):
+        self.network = {"subnets": ["subnet-a", "subnet-b"], "migrate_groups": {"identity": "sg-i", "work": "sg-w"}, "docs_migrate_group": "sg-d"}
+        self.pins = {"images": {"identity_migrate": f"{REG}/munaxa-identity/migrate@{d(1)}", "work_migrate": f"{REG}/munaxa-work/migrate@{d(2)}",
+                                "docs_migrate": f"{REG}/munaxa-docs/migrate@{d(3)}"}}
+        self.calls, self.exit = [], 0
+        self.image = None
+
+    def call(self, *args):
+        self.calls.append(args)
+        if args[1] == "describe-task-definition":
+            fam = args[3]
+            prod = fam.split("-")[2]
+            return {"taskDefinition": {"status": "ACTIVE", "revision": 7, "taskDefinitionArn": f"arn:td/{fam}:7",
+                                       "containerDefinitions": [{"image": self.image or self.pins["images"][f"{prod}_migrate"]}]}}
+        if args[1] == "run-task":
+            return {"tasks": [{"taskArn": "arn:aws:ecs:eu-central-1:229251310592:task/munaxa-nonprod/abcdef0123"}], "failures": []}
+        if args[1] == "describe-tasks":
+            return {"tasks": [{"lastStatus": "STOPPED", "containers": [{"exitCode": self.exit}]}]}
+        raise AssertionError(args)
+
+    def main(self, *products):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            n, p = os.path.join(t, "n.json"), os.path.join(t, "p.json")
+            for path, value in ((n, self.network), (p, self.pins)):
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(value, f)
+            return rm.main(["x", n, p, *products], call=self.call, sleep=lambda _: None)
+
+    def test_runs_in_order_in_the_cluster_with_the_product_group(self):
+        self.assertEqual(self.main("work", "identity"), 0)
+        runs = [a for a in self.calls if a[1] == "run-task"]
+        self.assertEqual([a[a.index("--task-definition") + 1] for a in runs], [f"arn:td/munaxa-nonprod-{p}-migrate:7" for p in ("identity", "work")])
+        self.assertTrue(all(a[a.index("--cluster") + 1] == "munaxa-nonprod" for a in runs))
+        self.assertIn('"sg-w"', runs[1][runs[1].index("--network-configuration") + 1])
+
+    def test_docs_uses_its_own_group(self):
+        self.assertEqual(self.main("docs"), 0)
+        run = [a for a in self.calls if a[1] == "run-task"][0]
+        self.assertIn('"sg-d"', run[run.index("--network-configuration") + 1])
+
+    def test_a_revision_with_another_image_is_never_run(self):
+        self.image = f"{REG}/munaxa-work/migrate@{d(9)}"
+        self.assertEqual(self.main("work"), 1)
+        self.assertFalse([a for a in self.calls if a[1] == "run-task"])
+
+    def test_a_failed_migration_fails_and_stops(self):
+        self.exit = 1
+        self.assertEqual(self.main("identity", "work"), 1)
+        self.assertEqual(len([a for a in self.calls if a[1] == "run-task"]), 1)
+
+    def test_no_group_no_run(self):
+        self.assertEqual(self.main("school"), 1)
+        self.assertFalse([a for a in self.calls if a[1] == "run-task"])
+
+
+if __name__ == "__main__":
+    unittest.main()

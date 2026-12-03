@@ -67,6 +67,22 @@ variable "edge_enabled" {
   default     = false
 }
 
+variable "edge_dns_name" {
+  description = "Testing only: a stable DNS name for the ALB (a public Route 53 zone of that name, delegated once from Cloudflare). While edge_enabled, its apex is an alias of the current ALB, so the Cloudflare CNAMEs point here once and never change at a session start. Empty: no zone, no record."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.edge_dns_name == "" || can(regex("^[a-z0-9-]+\\.munaxa\\.com$", var.edge_dns_name))
+    error_message = "edge_dns_name is empty or one label under munaxa.com (for example testing-edge.munaxa.com)."
+  }
+
+  validation {
+    condition     = var.edge_dns_name == "" || var.environment == "nonprod"
+    error_message = "edge_dns_name is for Testing (nonprod) only; production DNS points at its own ALB."
+  }
+}
+
 variable "services_enabled" {
   description = "Create the ECS services (desired counts below). Off between Testing sessions."
   type        = bool
