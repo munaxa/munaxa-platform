@@ -60,6 +60,22 @@ The redirect target is checked only for `https://`. Allow only GitHub's artifact
 capped at 1 MiB, but `z.read(name)` decompresses the member with no limit. Check `ZipInfo.file_size` (a few KB)
 before reading.
 
+## Re-review (platform#341 `97f9ddb`, munaxa-docs#201), about 20:50 UTC
+
+- **M-1 fixed.** munaxa-docs#201 writes `digests/<target>.sha` (and `antivirus.sha`) from the job's `SHA`. That is
+  the `source` job's resolved commit, meaning the `sha` input on a dispatch. It uploads the file in the same
+  `digest-<target>` artifact; both files sit at the zip root. The resolver now takes the commit only from that file
+  and skips artifacts without it. A malformed commit is refused. In addition, `published()` still needs a
+  successful run whose `head_sha` equals the commit, so a dispatched publish of an older commit is skipped, not
+  mislabelled (fails safe).
+- **L-2 fixed.** The download host must end in `.blob.core.windows.net` or `.actions.githubusercontent.com` (the
+  `Location` comes from api.github.com over TLS), and each member is capped at 4 KiB through `ZipInfo.file_size`
+  before it is read.
+- **L-1** is a residual (Low), as proposed.
+
+**Result after re-review: 0 Critical, 0 High, 0 Medium open; L-1 residual.** munaxa-docs#201 must merge for Docs to
+deploy automatically; until it does, Docs artifacts carry no `.sha` file and Docs keeps its current images.
+
 ## Hand-off
 
 Findings were sent to the builder thread "Build continuous deployment to Testing". M-1 should be fixed (or Docs limited
