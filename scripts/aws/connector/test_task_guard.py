@@ -273,17 +273,12 @@ class Manifest(unittest.TestCase):
         self.assertEqual(identity["MFA_POLICY"], value("mfa_policy"))
         roles = re.search(r"mfa_privileged_roles\s*=\s*\[(.*?)\]", tfvars, re.S).group(1)
         self.assertEqual(identity["MFA_PRIVILEGED_ROLES"], ",".join(re.findall(r'"([^"]+)"', roles)))
-        # Work grants by introspection while the images move. The organisation role API is on since
-        # 3 Dec 2026, when the owner created Work's product credential (work-grant-transport.tf, review
-        # M-4, M-6): Identity reads it from its own pinned bundle, never as a plain environment value.
+        # Work grants by introspection while the images move, and the organisation role API off until
+        # the owner creates Work's product credential (work-grant-transport.tf, review M-4, M-6).
         self.assertEqual(identity["IDENTITY_TOKEN_PRODUCT_GRANTS"], value("identity_token_product_grants"))
         self.assertEqual(identity["IDENTITY_ORGANISATION_API"], value("identity_organisation_api"))
-        self.assertEqual(identity["IDENTITY_ORGANISATION_API"], "enabled")
-        credential = FAMILIES["munaxa-nonprod-identity"]["containers"]["identity"]["secrets"]["IDENTITY_PRODUCT_CREDENTIAL_WORK"]
-        self.assertEqual(credential["secret"], "munaxa-nonprod/identity")
-        self.assertEqual(credential["key"], "IDENTITY_PRODUCT_CREDENTIAL_WORK")
-        self.assertIn('identity         = "' + credential["version"] + '"', tfvars)
-        self.assertNotIn("IDENTITY_PRODUCT_CREDENTIAL_WORK", identity)
+        self.assertEqual(identity["IDENTITY_ORGANISATION_API"], "disabled")
+        self.assertNotIn("IDENTITY_PRODUCT_CREDENTIAL_WORK", FAMILIES["munaxa-nonprod-identity"]["containers"]["identity"]["secrets"])
         self.assertEqual(identity["IDENTITY_BASE_URL"], "https://" + hosts["identity"])
         self.assertEqual(identity["CSRF_TRUSTED_ORIGINS"], ",".join("https://" + hosts[k] for k in ("identity", "work", "operator")))
         self.assertEqual(probe["PROBE_HOST"], hosts["identity"])

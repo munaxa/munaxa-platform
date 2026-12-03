@@ -142,13 +142,13 @@ identity_security_config = {
 # loader with four Testing personas was refused with session-too-large; report
 # 2026-12-01-work-demo-loader-two-step-sign-in). work_token_grants = "refuse" follows separately;
 # Work refuses "accept" after the day below. The organisation role API stays disabled until the owner has created Work's product
-# credential (owner steps at the top of work-grant-transport.tf); enabled 3 Dec 2026 (pins below).
+# credential (owner steps at the top of work-grant-transport.tf).
 work_grant_transport = {
   identity_token_product_grants = "omit"
   work_token_grants             = "accept"
   work_token_grants_until       = "2027-01-31"
 }
-identity_organisation_api = "enabled"
+identity_organisation_api = "disabled"
 
 # Testing only: every app shares the organisation munaxa-group (report 2026-12-01-one-test-company),
 # so Identity's own sign-in page needs no "Organisation" box. munaxa-identity#53 review (Low): a
@@ -250,11 +250,6 @@ identity_signing_kid = "identity-nonprod-2026-11"
 identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]"
 
 # Bundle version pins (metadata, not secrets). identity-migrate: supplied by the owner on 10 Nov 2026.
-# identity and work-api: 3 Dec 2026, ee802a9a = 6619f4e2 plus IDENTITY_PRODUCT_CREDENTIAL_WORK, and
-# a027bba0 = 54859853 plus IDENTITY_PRODUCT_CREDENTIAL (the same generated value; work-product-credential.sh
-# add, owner, CloudShell 11:59 UTC; only the version ids were sent). With identity_organisation_api =
-# "enabled" this turns on Work's Employee login and Roles and access (report
-# 2026-12-02-testing-update-for-owner-test).
 # identity: 29 Nov 2026, 6619f4e2 = 3a9814de plus IDENTITY_EMAIL_RESEND_API_KEY (a sending-only Resend
 # key for mail.munaxa.com, identity-resend-secret.sh add-key, owner, CloudShell 12:33 UTC).
 # identity: 29 Nov 2026, 3a9814de = the stage C version plus IDENTITY_SSO_MICROSOFT_CLIENT_SECRET and
@@ -277,14 +272,14 @@ identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-
 # CONTROL_PLANE_TOKEN is still the marked placeholder pending-control-credential-<hex>: the owner
 # issues the Work credential in the Control portal during a session, and a re-pin to that version follows.
 secret_version_ids = {
-  identity         = "ee802a9a-4f60-465c-8b86-c17f283474d6"
+  identity         = "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
   identity-migrate = "a3cc6622-df66-4787-bae7-83ccfec56ff4"
   control-api      = "655501d8-19f2-4190-9460-960b6464a1a2"
   control-migrate  = "ee66de8e-9ab8-4f72-8db8-11c631c1e0e0"
   docs-api         = "43690bf5-5c66-4e83-8b21-9263f523816c"
   docs-operator    = "85c17e64-1cec-4edd-80a2-59c5c06306d5"
   docs-migrate     = "b9b569c4-c9d7-49ae-935f-a59ee4da6a14"
-  work-api         = "a027bba0-12d1-4795-b111-19d4173bb042"
+  work-api         = "54859853-5a73-45af-be2d-f84ccb3bfc29"
   work-migrate     = "7e14f855-452c-44b1-98e1-78c5c8b77d50"
   # School (26 Nov 2026, owner approval 21:30 UTC): written by the root connector like Work, values
   # generated in AWS and never returned. school-api's CONTROL_PLANE_TOKEN is the marked placeholder
