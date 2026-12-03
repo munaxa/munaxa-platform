@@ -38,7 +38,16 @@ import urllib.request
 REGISTRY = "229251310592.dkr.ecr.eu-central-1.amazonaws.com"
 OWNER = "munaxa"
 WORKFLOW = "publish-images-testing.yml"
-MAX_CANDIDATES = 5  # newest commits tried per product; older ones wait for the next run
+MAX_CANDIDATES = 5
+# How each product's publish-images-testing.yml starts (re-review N-1): after its CI (workflow_run),
+# or on push to main for School, whose workflow runs its own checks; by hand from main in all.
+PUBLISH_EVENTS = {
+    "munaxa-identity": ("workflow_run", "workflow_dispatch"),
+    "munaxa-control": ("workflow_run", "workflow_dispatch"),
+    "munaxa-docs": ("workflow_run", "workflow_dispatch"),
+    "munaxa-work": ("workflow_run", "workflow_dispatch"),
+    "munaxa-school": ("push", "workflow_dispatch"),
+}  # newest commits tried per product; older ones wait for the next run
 
 # product -> (repository, {pin key: (ECR repository, tag suffix)}). Every pin key of the stack's
 # images variable appears exactly once.
@@ -132,13 +141,13 @@ def newer_than(repo, current, candidate, gh):
 
 def published(repo, commit, gh):
     """A successful run of the product's own publish-images-testing.yml, on main, for this commit,
-    started by its CI (workflow_run) or by hand (workflow_dispatch), in the product's repository
-    (review L-4)."""
+    started the way that product's workflow starts (PUBLISH_EVENTS), in the product's repository
+    (review L-4, N-1)."""
     r = gh(f"/repos/{OWNER}/{repo}/actions/workflows/{WORKFLOW}/runs?head_sha={commit}&status=success&per_page=20")
     return bool(r) and any(
         run.get("head_sha") == commit and run.get("conclusion") == "success" and run.get("head_branch") == "main"
         and run.get("path") == f".github/workflows/{WORKFLOW}"
-        and run.get("event") in ("workflow_run", "workflow_dispatch")
+        and run.get("event") in PUBLISH_EVENTS.get(repo, ())
         and (run.get("head_repository") or {}).get("full_name") == f"{OWNER}/{repo}"
         and (run.get("repository") or {}).get("full_name") == f"{OWNER}/{repo}"
         for run in r.get("workflow_runs", []))

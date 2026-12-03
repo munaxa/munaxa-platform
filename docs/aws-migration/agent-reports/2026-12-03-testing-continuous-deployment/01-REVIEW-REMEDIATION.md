@@ -17,3 +17,17 @@ anything was applied, except where marked.
 
 Also: the deployment no longer needs the session's `OPERATOR_CIDRS` secret; while Testing is up it
 reuses the operator ranges of the live listener rules from the state (masked, never printed).
+
+## Re-review (`d7fc90e`)
+
+M-1, M-2, L-1, L-2, L-3 fixed; H-1 split accepted. New **N-1**: the L-4 check accepted only
+`workflow_run` and `workflow_dispatch`, but munaxa-school's `publish-images-testing.yml` runs on
+`push` to main, so School would never deploy. Fixed: each product's allowed start events
+(`PUBLISH_EVENTS`: School `push` or `workflow_dispatch`, the others `workflow_run` or
+`workflow_dispatch`), with a School test.
+
+**Residual H-1 (owner risk):** the deployment role can run code with those 24 nonprod roles if
+`testing-deploy.yml`, `aws-session.yml` or `scripts/aws/testing-cd/` change on main. Merges are made
+under the owner's own account, so no ruleset can stop that; it follows from the owner's choice of
+automatic Testing updates and is limited to Testing (nonprod), never production.
+

@@ -66,7 +66,8 @@ class FakeWorld:
         if "/runs?" in path:
             sha = path.split("head_sha=")[1].split("&")[0]
             repo = path.split("/repos/munaxa/")[1].split("/")[0]
-            runs = [{"head_sha": sha, "conclusion": "success", "head_branch": "main", "event": self.event,
+            event = self.event if self.event != "workflow_run" or repo != "munaxa-school" else "push"
+            runs = [{"head_sha": sha, "conclusion": "success", "head_branch": "main", "event": event,
                      "path": ".github/workflows/publish-images-testing.yml",
                      "head_repository": {"full_name": self.head_repo or f"munaxa/{repo}"},
                      "repository": {"full_name": f"munaxa/{repo}"}}] if sha in self.published else []
@@ -112,10 +113,16 @@ class Resolve(unittest.TestCase):
         self.assertEqual(self.run_()["changed"], {})
 
     def test_a_run_from_another_event_or_repository_does_not_count(self):
-        self.world.event = "push"
+        self.world.event = "schedule"
         self.assertEqual(self.run_()["changed"], {})
         self.world.event, self.world.head_repo = "workflow_run", "someone/fork"
         self.assertEqual(self.run_()["changed"], {})
+
+    def test_school_publishes_on_push_and_the_others_after_ci(self):
+        # Re-review N-1: School's publish workflow runs on push to main.
+        self.assertIn("school", self.run_()["changed"])
+        self.world.event = "push"  # a push-started run elsewhere does not count
+        self.assertEqual(set(self.run_()["changed"]), {"school"})
 
     def test_a_commit_not_on_main_is_never_deployed(self):
         self.world.main = [self.old]
