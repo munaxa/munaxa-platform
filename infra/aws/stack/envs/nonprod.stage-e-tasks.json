@@ -782,7 +782,7 @@
       "service": false,
       "containers": {
         "work-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:957d6d5f8a7c8ed3cbd881233f5a738ffdccb68c4df34cfe0504779e97d5283f",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/migrate@sha256:2dc62396908ade09a94043be322704870d8ab3bab2d877e64f7e17dbd279e297",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",
@@ -869,7 +869,7 @@
       "service": false,
       "containers": {
         "school-migrate": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:6057a9a1b60b8d609fbaaf0848b9a8316960e6cc68bc8d89f34f585e031da8b1",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/migrate@sha256:0d8cf6b50ff53a0bb77f8517044b213ca367684f58cf71bb5f3bcd49fa2e8822",
           "secrets": {
             "DATABASE_MIGRATION_URL": {
               "form": "full",
@@ -922,7 +922,7 @@
       "service": false,
       "containers": {
         "school-provision": {
-          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:945cfbc457c3b8dee849a4e40d6b8c6f419312c0b63fa58f4f39deb248d1eeda",
+          "image": "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:94e9721e0e4af1c63f66f14e093b2a87cd79f0a509f2666b2ddd699e4b6340f1",
           "secrets": {
             "DATABASE_URL": {
               "form": "full",
