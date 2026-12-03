@@ -95,3 +95,18 @@ Filled in as they happen (times UTC).
   (built from `622d81f`).
 
 Testing stops by itself at P (10:30 UTC) and S (11:00 UTC) unless the owner asks for more time.
+
+### 3 Dec 2026, the stop and the afternoon restart (UTC)
+
+- The owner's DNS change came at 10:46, after the hard stop: P ran the cleanup at 10:30 (execution
+  SUCCEEDED; ALB deleted, services at 0, database stopped) and S at 11:00 **[V]**. No data was lost.
+- 11:02 H-20 gate passed again and armed P `…-p-20261203t1630` and S `…-s-20261203t1700`
+  (hard stop 16:30 UTC, 19:30 Amman) **[V]**.
+- 11:03 Up run [47092071396](https://github.com/munaxa/munaxa-platform/actions/runs/47092071396)
+  success; new ALB `munaxa-nonprod-1129311300.eu-central-1.elb.amazonaws.com`; all 10 services running
+  on the same task definitions as the morning; all 9 target groups healthy **[V]**. No migration or role
+  seed needed (done in the morning, same database).
+- ~11:14 new DNS value sent to the owner for the same 6 CNAMEs **[O]**.
+
+Lesson: each start makes a new ALB address, so the DNS change must come after the start and before the
+hard stop; a later DNS change needs a new start.
