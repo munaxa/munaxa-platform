@@ -21,7 +21,7 @@
 **N-1 (Low, it breaks a feature; not a security hole): School would never deploy automatically.** munaxa-school's
 `publish-images-testing.yml` runs on `push` to main, while Identity, Control, Docs and Work run on `workflow_run`.
 The new event check in `published()` refuses `push`, so every School build is skipped with "has no successful run".
-It fails safe. **Fix:** also accept `push`, and add a School case to `test_testing_cd.py`. Sent to the builder thread.
+It fails safe. **Fixed at `f2a49bc`** (verified): each product has its own allowed start events (School `push` or `workflow_dispatch`, the others `workflow_run` or `workflow_dispatch`), and there is a School test (builder: 32/32 pass).
 
 ## Also noted
 
@@ -34,4 +34,4 @@ It fails safe. **Fix:** also accept `push`, and add a School case to `test_testi
 ## Result
 
 0 Critical. 0 High open in code. **H-1's residual is an owner-accepted risk** of the no-approval design. 0 Medium open.
-Open Lows: N-1 (School CD), L-3 IAM scope until the zone exists, L-5.
+N-1 fixed at `f2a49bc`. Open Lows: L-3 IAM scope until the zone exists, and L-5.
