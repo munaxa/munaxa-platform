@@ -162,6 +162,59 @@ class Resolve(unittest.TestCase):
         self.assertTrue(all(v["from"] is None for v in out["changed"].values()))
 
 
+class DocsArtifacts(unittest.TestCase):
+    """Docs digests come from its publish runs' digest-<target> artifacts (its ECR repositories are
+    Docs Production tagged, so no deployer may read them)."""
+
+    def run_doc(self, sha, rid, event="workflow_run", repo="munaxa/munaxa-docs", path=".github/workflows/publish-images-testing.yml"):
+        return {"id": rid, "head_sha": sha, "conclusion": "success", "head_branch": "main", "event": event, "path": path,
+                "head_repository": {"full_name": repo}, "repository": {"full_name": repo}, "updated_at": f"2026-12-0{rid}T00:00:00Z"}
+
+    def setUp(self):
+        self.runs = [self.run_doc(c(3), 3), self.run_doc(c(2), 2), self.run_doc(c(1), 1),
+                     self.run_doc(c(7), 7, event="pull_request"), self.run_doc(c(8), 8, repo="evil/munaxa-docs")]
+        self.files = {3: f"{REG}/munaxa-docs/api@{d(3)}\n", 1: f"{REG}/munaxa-docs/api@{d(1)}\n",
+                      7: f"{REG}/munaxa-docs/api@{d(7)}\n", 8: f"{REG}/munaxa-docs/api@{d(8)}\n"}
+
+    def gh(self, path):
+        if "/workflows/publish-images-testing.yml/runs?" in path:
+            return {"workflow_runs": self.runs}
+        rid = int(path.split("/runs/")[1].split("/")[0])
+        if rid not in self.files:  # run 2 published nothing (documentation only)
+            return {"artifacts": []}
+        return {"artifacts": [{"id": 100 + rid, "name": "digest-api", "expired": False, "workflow_run": {"id": rid}}]}
+
+    def read(self, repo, artifact_id, member):
+        self.assertEqual((repo, member), ("munaxa-docs", "api"))
+        return self.files[artifact_id - 100]
+
+    def images(self):
+        return ri.artifact_images("munaxa-docs/api", gh=self.gh, read=self.read, _runs={})
+
+    def test_digests_of_successful_main_runs_become_testing_sha_tags(self):
+        self.assertEqual(self.images(), [([f"testing-sha-{c(3)}"], d(3), "2026-12-03T00:00:00Z"),
+                                         ([f"testing-sha-{c(1)}"], d(1), "2026-12-01T00:00:00Z")])
+
+    def test_a_digest_of_another_repository_is_refused(self):
+        self.files[3] = f"{REG}/munaxa-docs/web@{d(3)}\n"
+        with self.assertRaises(ri.Refuse):
+            self.images()
+        self.files[3] = f"docker.io/evil/api@{d(3)}\n"
+        with self.assertRaises(ri.Refuse):
+            self.images()
+
+    def test_only_docs_repositories_use_artifacts(self):
+        self.assertEqual(set(ri.DOCS_ARTIFACTS), {ecr for ecr, _ in ri.PRODUCTS["docs"][1].values()})
+        self.assertFalse(any(r.startswith("munaxa-docs/") for p, (_, imgs) in ri.PRODUCTS.items() if p != "docs"
+                             for r, _ in imgs.values()))
+
+    def test_the_token_never_follows_the_download_redirect(self):
+        src = open(os.path.join(os.path.dirname(__file__), "resolve_images.py"), encoding="utf-8").read()
+        body = src[src.index("def artifact_file"):src.index("# --- Docs")]
+        self.assertIn("_NoRedirect", body)
+        self.assertIn('headers={"User-Agent": "munaxa-testing-cd"}', body)
+
+
 def td_change(before_image, after_image, extra_after=None, actions=("delete", "create")):
     def defs(img, extra=None):
         cdef = {"name": "api", "image": img, "environment": [{"name": "B", "value": "2"}, {"name": "A", "value": "1"}],

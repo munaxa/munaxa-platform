@@ -58,6 +58,18 @@ A product moves to a commit only when all of these hold; otherwise it keeps its 
 4. The commit is newer than what Testing runs (never back to an older build, even if an older publish
    finishes last).
 
+**Docs digests (fix after the first real run, 3 Dec 20:34 UTC).** The first dispatched run assumed
+the new CD role and read Identity and Control, then stopped on `ecr:DescribeImages` for
+`munaxa-docs/api`: the Docs ECR repositories were created by the Docs Terraform and carry
+`Project = MunaxaDocs, Environment = Production`, and every deployer's guardrails
+(`NeverMunaxaDocsProductionByTag`, `NeverAnotherProjectByTag`) refuse any action on such a resource,
+reads included (confirmed with the IAM policy simulator: explicit deny). That control is kept. For
+Docs, the resolver instead reads each image's digest from the `digest-<target>` artifact that the
+same successful `publish-images-testing.yml` run on main writes after pushing and verifying the
+image; the line must be `<registry>/munaxa-docs/<image>@sha256:..` of that exact repository or the
+run is refused. The GitHub token is sent to api.github.com only, never to the storage URL the
+artifact download redirects to. The plan guard and the four rules above are unchanged.
+
 ### 3.2 What the pipeline may change (`scripts/aws/testing-cd/plan_guard.py`)
 
 Every plan is checked before apply. Allowed: task definitions replaced where nothing but container
