@@ -26,6 +26,10 @@ PIN_RE = re.compile(r"^229251310592\.dkr\.ecr\.eu-central-1\.amazonaws\.com/muna
 REPLACE = (["delete", "create"], ["create", "delete"])
 # Computed by AWS for a new revision; never set by configuration.
 TD_COMPUTED = {"arn", "arn_without_revision", "id", "revision"}
+# Optional and computed in the AWS provider, never set by the stack: on a replacement the provider
+# plans them unknown, and AWS fills its default. Allowed to be unknown only while the old revision
+# holds that default (a known change is still refused below). First real run, 3 Dec 2026.
+TD_PROVIDER_DEFAULTS = {"enable_fault_injection": (False, None)}
 
 
 def _norm(v):
@@ -59,13 +63,18 @@ def check_task_definition(rc, allowed_images):
     if ch["actions"] not in REPLACE:
         return "not a replacement"
     before, after, unknown = ch.get("before") or {}, ch.get("after") or {}, ch.get("after_unknown") or {}
-    for k in sorted(set(before) | set(after)):
+    problems = []  # every attribute at once, so one refused run names them all
+    for k in sorted(set(before) | set(after) | {k for k, v in unknown.items() if v is True}):
         if k in TD_COMPUTED or k == "container_definitions":
             continue
         if unknown.get(k) is True:
-            return f"attribute {k} becomes unknown"
-        if before.get(k) != after.get(k):
-            return f"attribute {k} changes"
+            if k in TD_PROVIDER_DEFAULTS and k not in after and before.get(k) in TD_PROVIDER_DEFAULTS[k]:
+                continue
+            problems.append(f"attribute {k} becomes unknown")
+        elif before.get(k) != after.get(k):
+            problems.append(f"attribute {k} changes")
+    if problems:
+        return "; ".join(problems)
     if unknown.get("container_definitions") is True:
         return "container definitions become unknown"
     b, a = _containers(before.get("container_definitions")), _containers(after.get("container_definitions"))

@@ -281,6 +281,23 @@ class Guard(unittest.TestCase):
         _, refused = plan_guard.guard({"resource_changes": [rc]}, False, {self.B})
         self.assertEqual(len(refused), 1)
 
+    def test_fault_injection_left_to_its_aws_default_may_be_unknown(self):
+        # First real run: the provider plans enable_fault_injection unknown on every replacement.
+        rc = td_change(self.A, self.B)
+        rc["change"]["before"]["enable_fault_injection"] = False
+        rc["change"]["after_unknown"]["enable_fault_injection"] = True
+        allowed, refused = plan_guard.guard({"resource_changes": [rc]}, False, {self.B})
+        self.assertEqual((len(allowed), refused), (1, []))
+        rc["change"]["before"]["enable_fault_injection"] = True  # not the default: refused
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+        rc["change"]["before"]["enable_fault_injection"] = False
+        del rc["change"]["after_unknown"]["enable_fault_injection"]
+        rc["change"]["after"]["enable_fault_injection"] = True  # a known change: refused
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+        rc["change"]["after"].pop("enable_fault_injection")
+        rc["change"]["after_unknown"]["network_mode"] = True  # any other unknown: refused
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+
     def test_a_replacement_without_an_image_change_is_refused(self):
         _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.A)]}, False, {self.B})
         self.assertEqual(len(refused), 1)
