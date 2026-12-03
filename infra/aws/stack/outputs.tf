@@ -77,3 +77,11 @@ output "identity_cache" {
     ops_topic_arn    = aws_sns_topic.ops[0].arn
   }
 }
+
+output "edge_dns" {
+  description = "Testing's stable ALB name and the four name servers Cloudflare delegates it to (one NS record each, once)."
+  value = length(aws_route53_zone.edge) > 0 ? {
+    name         = var.edge_dns_name
+    name_servers = aws_route53_zone.edge[0].name_servers
+  } : null
+}

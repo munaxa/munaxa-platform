@@ -1,0 +1,266 @@
+# Continuous deployment to Testing (nonprod) (report 2026-12-03-testing-continuous-deployment).
+#
+# After a pull request merges in munaxa-identity, -control, -docs, -work or -school, that product's
+# publish-images-testing.yml builds, verifies, scans and pushes its images to ECR (testing-sha-<commit>
+# tags, main only). This workflow then brings Testing to those images by itself:
+#
+#   resolve  every 15 minutes (or by hand): which products have a newer published build on main
+#            (scripts/aws/testing-cd/resolve_images.py: all images of the product, a successful
+#            publish run, on main, newer than what Testing runs). Reads only.
+#   deploy   only when something is newer, and never while a session or Terraform run is pending:
+#            - Testing down: the task definitions move to the new images; nothing starts. The next
+#              `up` runs the migrations (aws-session.yml).
+#            - Testing up: first the new migrate images, then those migrations, then the services
+#              roll to the new images (ECS rolling deployment), and the job waits until they are stable.
+#            Every plan goes through scripts/aws/testing-cd/plan_guard.py: nothing but image digests
+#            may change. Anything else (an environment variable, a role, a rule, a new resource) is
+#            refused here and goes through the reviewed aws-terraform.yml apply with the owner's approval.
+#
+# The pins Testing runs are recorded in the state bucket (nonprod/testing-images.json) after each
+# apply; aws-session.yml and aws-terraform.yml read the same file, so no plan reverts a deployment.
+#
+# Its own GitHub environment aws-nonprod-cd (no required reviewer: owner decision 3 Dec 2026 18:36
+# UTC) and its own CI role and deployer (bootstrap iam_testing_cd.tf; security review
+# 2026-12-03-testing-cd-security-review H-1): trusted only for this file and aws-session.yml on main,
+# allowed only task definitions, service moves, the five migrate tasks and the exact task roles.
+# The role ARNs are not secret; they are written here (an environment variable could be changed in
+# the repository settings). Production is never touched.
+
+name: Testing deploy
+
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *' # off the hour; GitHub may start scheduled runs late
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testing-deploy # one resolve at a time; the deploy job also takes the Terraform group below
+  cancel-in-progress: false
+
+env:
+  CD_CI_ROLE_ARN: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-ci-nonprod-cd
+  CD_DEPLOYER_ROLE_ARN: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd
+  TERRAFORM_VERSION: 1.16.5
+  AWS_REGION: eu-central-1
+  AWS_ACCOUNT_ID: '229251310592'
+
+jobs:
+  resolve:
+    name: Newer images on main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: aws-nonprod-cd
+    permissions:
+      contents: read
+      actions: read # the session and Terraform runs of this repository (busy check below)
+      id-token: write
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ env.CD_CI_ROLE_ARN }}
+          role-session-name: gha-run-${{ github.run_id }}-cd
+          role-duration-seconds: 900
+          role-skip-session-tagging: true
+          audience: sts.amazonaws.com
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
+
+      - name: Resolve the images Testing should run
+        env:
+          DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          creds=$(aws sts assume-role --role-arn "$DEPLOYER_ROLE_ARN" --role-session-name "gha-run-$GITHUB_RUN_ID-cd" --source-identity github-actions --query Credentials --output json)
+          echo "::add-mask::$(jq -r .AccessKeyId <<<"$creds")"
+          echo "::add-mask::$(jq -r .SecretAccessKey <<<"$creds")"
+          echo "::add-mask::$(jq -r .SessionToken <<<"$creds")"
+          AWS_ACCESS_KEY_ID=$(jq -r .AccessKeyId <<<"$creds")
+          AWS_SECRET_ACCESS_KEY=$(jq -r .SecretAccessKey <<<"$creds")
+          AWS_SESSION_TOKEN=$(jq -r .SessionToken <<<"$creds")
+          export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+          unset creds
+          mkdir -p cd
+          scripts/aws/testing-cd/fetch-pins.sh infra/aws/stack cd/current.json cd/current.tfvars.json
+          python3 -I scripts/aws/testing-cd/resolve_images.py cd/current.json cd/next.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # GitHub keeps one pending run per concurrency group and cancels the older one: a deploy that
+      # queued behind a pending `down` could cancel it. So the deploy waits for the next round while
+      # any session or Terraform run of this repository is not finished.
+      - name: Decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$(jq '.changed | length' cd/next.json)" -eq 0 ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Testing runs the newest published images." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          busy=0
+          for wf in aws-session.yml aws-terraform.yml; do
+            for status in queued in_progress waiting requested pending; do
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?status=$status&per_page=1" --jq .total_count)
+              busy=$((busy + n))
+            done
+          done
+          if [ "$busy" -gt 0 ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::a Testing session or Terraform run is not finished; the deployment waits for the next round"
+            exit 0
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+          jq -r '.changed | to_entries[] | "\(.key): \(.value.from // "unknown" | .[0:7]) -> \(.value.to[0:7])"' cd/next.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the resolved pins for the deploy job
+        if: steps.decide.outputs.deploy == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: testing-pins
+          path: cd/
+          retention-days: 30
+
+  deploy:
+    name: Deploy to Testing
+    needs: resolve
+    if: needs.resolve.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50 # inside the one-hour role session
+    environment: aws-nonprod-cd
+    concurrency:
+      group: aws-terraform-nonprod # shared with aws-terraform.yml and aws-session.yml
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/aws/stack
+    env:
+      TF_VAR_deployer_role_arn: arn:aws:iam::229251310592:role/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-cd
+      TF_VAR_deployer_session_name: gha-run-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: testing-pins
+          path: infra/aws/stack/cd
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ env.CD_CI_ROLE_ARN }}
+          role-session-name: gha-run-${{ github.run_id }}
+          role-duration-seconds: 3600
+          role-skip-session-tagging: true
+          audience: sts.amazonaws.com
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
+
+      - name: Assume the deployment deployer
+        env:
+          DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          creds=$(aws sts assume-role --role-arn "$DEPLOYER_ROLE_ARN" --role-session-name "gha-run-$GITHUB_RUN_ID" --source-identity github-actions --query Credentials --output json)
+          {
+            echo "::add-mask::$(jq -r .AccessKeyId <<<"$creds")"
+            echo "::add-mask::$(jq -r .SecretAccessKey <<<"$creds")"
+            echo "::add-mask::$(jq -r .SessionToken <<<"$creds")"
+          }
+          {
+            echo "DEPLOYER_AWS_ACCESS_KEY_ID=$(jq -r .AccessKeyId <<<"$creds")"
+            echo "DEPLOYER_AWS_SECRET_ACCESS_KEY=$(jq -r .SecretAccessKey <<<"$creds")"
+            echo "DEPLOYER_AWS_SESSION_TOKEN=$(jq -r .SessionToken <<<"$creds")"
+          } >> "$GITHUB_ENV"
+
+      # The pins the resolve job started from must still be the recorded ones: if another deployment
+      # (or a first one) happened in between, this run stops and the next round resolves again.
+      - name: terraform init, and is Testing up
+        id: live
+        env:
+          DEPLOYER_ROLE_ARN: ${{ env.CD_DEPLOYER_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
+          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/fetch-pins.sh" . cd/now.json cd/now.tfvars.json
+          cmp -s <(jq -S .images cd/now.json) <(jq -S .images cd/current.json) || { echo "::error::the recorded pins changed since this run resolved; the next round resolves again"; exit 1; }
+          terraform init -input=false \
+            -backend-config=envs/nonprod.backend.hcl \
+            -backend-config="assume_role={role_arn=\"$DEPLOYER_ROLE_ARN\",session_name=\"gha-run-$GITHUB_RUN_ID\",source_identity=\"github-actions\"}" > /dev/null
+          resources=$(terraform state list)
+          alb=$(grep -c '^aws_lb\.main\[0\]$' <<<"$resources" || true)
+          services=$(grep -c 'aws_ecs_service\.' <<<"$resources" || true)
+          if [ "$alb" -eq 1 ] && [ "$services" -gt 0 ]; then state=up
+          elif [ "$alb" -eq 0 ] && [ "$services" -eq 0 ]; then state=down
+          else echo "::error::Testing is half up (ALB $alb, services $services): run the session down or up first"; exit 1
+          fi
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "Testing is $state." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Testing up: the new migrate images first, then their migrations, so no service runs code
+      # whose schema is not there yet for longer than the migration takes. The pins are recorded
+      # only after every migration exited 0 (review M-1); on a failure the migrate task definitions
+      # go back to the recorded pins and the job fails, so the next round tries again and the
+      # services never roll past a failed migration.
+      - name: New migrate images and their migrations
+        if: steps.live.outputs.state == 'up'
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
+          mapfile -t products < <(jq -r '.migrate_changed[]' cd/next.json)
+          if [ "${#products[@]}" -eq 0 ]; then echo "No new migrate image."; exit 0; fi
+          jq --slurpfile next cd/next.json '.images |= with_entries(if (.key | endswith("_migrate")) then .value = $next[0].images[.key] else . end)' cd/current.json > cd/step1.json
+          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/step1.json up
+          terraform output -json run_task_network > cd/network.json
+          if python3 -I "$GITHUB_WORKSPACE/scripts/aws/testing-cd/run_migrations.py" cd/network.json cd/step1.json "${products[@]}"; then
+            rm -f cd/network.json
+            "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/step1.json
+          else
+            rm -f cd/network.json
+            echo "::error::a migration failed: the migrate task definitions go back to the recorded pins; the services keep their images"
+            "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/current.json up
+            exit 1
+          fi
+
+      - name: Deploy the new images
+        env:
+          STATE: ${{ steps.live.outputs.state }}
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
+          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/plan-and-apply.sh" cd/next.json "$STATE"
+          # Applied: the state names the new task definitions, so the pins are recorded now.
+          "$GITHUB_WORKSPACE/scripts/aws/testing-cd/put-pins.sh" . cd/next.json
+          if [ "$STATE" = down ] && [ "$(jq '.migrate_changed | length' cd/next.json)" -gt 0 ]; then
+            echo "Testing is down: the new migrations run at the next session up." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Wait until the services are stable
+        if: steps.live.outputs.state == 'up'
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$DEPLOYER_AWS_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$DEPLOYER_AWS_SECRET_ACCESS_KEY" AWS_SESSION_TOKEN="$DEPLOYER_AWS_SESSION_TOKEN"
+          mapfile -t arns < <(aws ecs list-services --cluster munaxa-nonprod --query 'serviceArns[]' --output text | tr '\t' '\n' | sed '/^$/d')
+          for ((i = 0; i < ${#arns[@]}; i += 10)); do
+            aws ecs wait services-stable --cluster munaxa-nonprod --services "${arns[@]:i:10}"
+          done
+          echo "Every Testing service is stable on its new task definition." | tee -a "$GITHUB_STEP_SUMMARY"
