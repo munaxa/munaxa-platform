@@ -140,7 +140,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "DATABASE_URL",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "CONTROL_APP_URL": {
                             "form": "full",
@@ -152,7 +152,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/work-api",
                             "key": "DATABASE_URL",
-                            "version": "a027bba0-12d1-4795-b111-19d4173bb042"
+                            "version": "54859853-5a73-45af-be2d-f84ccb3bfc29"
                         },
                         "SCHOOL_APP_URL": {
                             "form": "full",
@@ -584,37 +584,37 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "DATABASE_URL",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "IDENTITY_SIGNING_PRIVATE_KEY": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "IDENTITY_SIGNING_PRIVATE_KEY",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "IDENTITY_SIGNING_SECRET": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "IDENTITY_SIGNING_SECRET",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "REDIS_URL": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "REDIS_URL",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "REDIS_PASSWORD": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "REDIS_PASSWORD",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "MFA_ENCRYPTION_KEYS": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "MFA_ENCRYPTION_KEYS",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "IDENTITY_OIDC_CLIENT_SECRETS": {
                             "form": "full",
@@ -632,25 +632,19 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "IDENTITY_SSO_MICROSOFT_CLIENT_SECRET",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "IDENTITY_EMAIL_RESEND_API_KEY": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "IDENTITY_EMAIL_RESEND_API_KEY",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         },
                         "IDENTITY_SSO_GOOGLE_CLIENT_SECRET": {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "IDENTITY_SSO_GOOGLE_CLIENT_SECRET",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
-                        },
-                        "IDENTITY_PRODUCT_CREDENTIAL_WORK": {
-                            "form": "full",
-                            "secret": "munaxa-nonprod/identity",
-                            "key": "IDENTITY_PRODUCT_CREDENTIAL_WORK",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         }
                     },
                     "environmentNames": [
@@ -736,7 +730,7 @@ MANIFEST = {
                         "IDENTITY_OIDC_CLIENTS": "school-munaxa-demo|munaxa-group|https://school.test.munaxa.com/api/v1/auth/identity/callback;docs-munaxa-group|munaxa-group|https://docs.test.munaxa.com/auth/federation/callback",
                         "IDENTITY_OIDC_INVITE_CLIENTS": "school-munaxa-demo",
                         "IDENTITY_OIDC_PROVIDER": "enabled",
-                        "IDENTITY_ORGANISATION_API": "enabled",
+                        "IDENTITY_ORGANISATION_API": "disabled",
                         "IDENTITY_PASSWORD_RESET": "enabled",
                         "IDENTITY_PASSWORD_RESET_URL": "https://id.test.munaxa.com/api/auth/password/reset",
                         "IDENTITY_SIGNING_ALGORITHM": "ES256",
@@ -770,7 +764,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/identity",
                             "key": "REDIS_PASSWORD",
-                            "version": "ee802a9a-4f60-465c-8b86-c17f283474d6"
+                            "version": "6619f4e2-acbd-4f97-b499-bb9aa0f306e1"
                         }
                     },
                     "environmentNames": [],
