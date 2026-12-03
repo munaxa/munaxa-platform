@@ -4,24 +4,15 @@
   "changes": [
     {
       "address": "aws_ecs_task_definition.db_admin[0]",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.work_api[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     }
   ]
 }
