@@ -1,53 +1,13 @@
 {
   "root": "stack-nonprod",
-  "intent": "OWNER TEST OF 3 DEC 2026 (owner \"Update everything now\", 2 Dec 20:13 UTC; report 2026-12-02-testing-update-for-owner-test; the apply needs the owner's approval click, while Testing is down). Identity api and migrate ca6c973 (run 46952310338), Work api, admin and migrate 622d81f (run 46956027920), School api, migrate and admin (-nonprod) 8254cd5 (run 46940199859). Control and Docs unchanged (already at main). New database migrations run by the migrate tasks after the next up. No setting, secret, IAM, service or ALB change. = 13 task definitions replaced, no create, no destroy.",
+  "intent": "EMPLOYEE LOGIN IN TESTING (owner chose \"Set it up now\" on 3 Dec 2026; report 2026-12-02-testing-update-for-owner-test; the apply needs the owner's approval click, while Testing is down). identity_organisation_api = enabled, and secret_version_ids identity ee802a9a (6619f4e2 plus IDENTITY_PRODUCT_CREDENTIAL_WORK) and work-api a027bba0 (54859853 plus IDENTITY_PRODUCT_CREDENTIAL), written by the owner in CloudShell with work-product-credential.sh. Identity gains IDENTITY_ORGANISATION_API=enabled and the credential reference; Work API gains the credential reference; db-admin follows the two DATABASE_URL pins. No image, IAM, service or ALB change. = 3 task definitions replaced, no create, no destroy.",
   "changes": [
     {
-      "address": "aws_ecs_task_definition.identity_bootstrap[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_probe[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.school_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_account[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_loader[0]",
+      "address": "aws_ecs_task_definition.db_admin[0]",
       "actions": ["delete", "create"]
     },
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.work_admin[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
