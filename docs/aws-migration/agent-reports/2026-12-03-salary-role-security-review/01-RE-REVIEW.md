@@ -34,3 +34,15 @@
   self-assignment of `SalaryViewer`, or audit role changes.
 
 CI on work#109 and school#59 was still running at the time of this re-review; no tests were run here.
+
+## Second re-review (M-2, N-1, N-2)
+
+Heads: identity#68 `83a2c78` (db78124, 83a2c78), work#109 `96cda43` (96cda43), school#59 `68a6b9f` (68a6b9f).
+
+| Finding | Status |
+| --- | --- |
+| M-2 HR setup code then sign in as the employee | **Fixed [V]** (owner chose refuse). `organisation-setup-code.service.ts` refuses `account-in-use` (409) when the caller is not an administrator and the employee set a password more than 60 s after the login was made, the same rule `unusedInvitation` uses. HR can still give a code to a new or never-used login; administrators can still reset. Integration test added, ADR-0016 rule 5 updated. Residual (Low): the rule reads `passwordUpdatedAt` only, so an account that signs in without ever setting its own password would not count as in use; setup-code accounts always set one on redemption, so this does not apply to the employee-number path today. |
+| N-1 Letters screen empty list | **Fixed [V].** `forIssued` treats `detail.valuesWithheld === true` as withheld, so the notice shows. |
+| N-2 school admin gives themselves Salary viewer | **Partly fixed [V].** `setRoles` now refuses a self-grant of `SalaryViewer` not already held (e2e added). But `POST /v1/users/app-access/employees/:employeeId` (`grantEmployee`, also `user:manage`) calls `ensureAccount`, which finds an existing account by email and assigns every requested role (`app-access.repository.ts:183-186`). An administrator who sends their own email with the `SalaryViewer` role id gets the role. Still Low: only the school administrator holds `user:manage`. **[R]** Apply the same self-grant refusal in `ensureAccount` (or in `RbacService.assignRole` when the actor is the target). |
+
+**Result: 0 Critical, 0 High, 0 Medium. Lows open: N-2 (second route), M-2 residual (informational).**
