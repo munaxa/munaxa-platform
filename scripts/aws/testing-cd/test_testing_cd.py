@@ -229,7 +229,8 @@ class DocsArtifacts(unittest.TestCase):
                              for r, _ in imgs.values()))
 
     def test_the_token_never_follows_the_download_redirect(self):
-        src = open(os.path.join(os.path.dirname(__file__), "resolve_images.py"), encoding="utf-8").read()
+        with open(os.path.join(os.path.dirname(__file__), "resolve_images.py"), encoding="utf-8") as f:
+            src = f.read()
         body = src[src.index("def artifact_file"):src.index("# --- Docs")]
         self.assertIn("_NoRedirect", body)
         self.assertIn('headers={"User-Agent": "munaxa-testing-cd"}', body)
@@ -407,10 +408,25 @@ class Structure(unittest.TestCase):
         put = step.index("put-pins.sh\" . cd/step1.json")
         self.assertLess(run, put)
         self.assertEqual(step.count("put-pins.sh"), 1)
-        self.assertLess(step.index("if python3"), run)
+        self.assertLess(step.index("if deployer python3"), run)
         self.assertLess(put, step.index("\n          else\n"))
         self.assertIn("plan-and-apply.sh\" cd/current.json up", step[step.index("\n          else\n"):])
         self.assertNotIn("put-pins", read("scripts", "aws", "testing-cd", "plan-and-apply.sh").split("# The caller records", 1)[0])
+
+    def test_terraform_runs_as_the_ci_role_never_with_the_deployer_keys(self):
+        # The stack's provider and backend assume the deployer, which cannot assume itself (first
+        # real run, 3 Dec: AccessDenied sts:SetSourceIdentity). The deployer's keys reach only the
+        # AWS CLI steps, through deployer(); no step exports them before Terraform runs.
+        wf = read(".github", "workflows", "testing-deploy.yml")
+        deploy = wf[wf.index("\n  deploy:"):]
+        for name in ("terraform init, and is Testing up", "New migrate images and their migrations", "Deploy the new images"):
+            step = deploy[deploy.index(f"- name: {name}"):]
+            step = step[:step.index("\n      - ", 10)] if "\n      - " in step[10:] else step
+            self.assertNotIn("export AWS_ACCESS_KEY_ID", step, name)
+            self.assertIn("deployer() { env AWS_ACCESS_KEY_ID=", step, name)
+        session = read(".github", "workflows", "aws-session.yml")
+        mig = session[session.index("- name: Run the migrations"):]
+        self.assertLess(mig.index("terraform output -json run_task_network"), mig.index("export AWS_ACCESS_KEY_ID"))
 
     def test_h1_both_workflows_use_the_deployment_role_in_its_own_environment(self):
         wf = read(".github", "workflows", "testing-deploy.yml")

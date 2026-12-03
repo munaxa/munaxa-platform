@@ -4,7 +4,7 @@
 #
 #   plan-and-apply.sh <pins.json> <up|down>
 #
-# Run from infra/aws/stack after `terraform init`, as the session deployer (AWS_* in the
+# Run from infra/aws/stack after `terraform init`, as the CI role (AWS_* in the
 # environment), with TF_VAR_deployer_role_arn and TF_VAR_deployer_session_name set, as aws-session.yml
 # does. `up` keeps Testing's switches on (and its operator ranges, read from the state, masked) and
 # lets services move to their new task definitions; `down` keeps them off. The human-readable plan
