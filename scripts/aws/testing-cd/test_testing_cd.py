@@ -298,6 +298,20 @@ class Guard(unittest.TestCase):
         rc["change"]["after_unknown"]["network_mode"] = True  # any other unknown: refused
         self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
 
+    def test_empty_and_unset_attributes_are_the_same(self):
+        # Second real run: state holds "" or {} where the plan has null (ipc_mode, pid_mode,
+        # task_role_arn, tags).
+        rc = td_change(self.A, self.B)
+        rc["change"]["before"].update({"ipc_mode": "", "pid_mode": "", "task_role_arn": "", "tags": {}})
+        rc["change"]["after"].update({"ipc_mode": None, "pid_mode": None, "task_role_arn": None, "tags": None})
+        allowed, refused = plan_guard.guard({"resource_changes": [rc]}, False, {self.B})
+        self.assertEqual((len(allowed), refused), (1, []))
+        rc["change"]["after"]["task_role_arn"] = "arn:aws:iam::229251310592:role/other"  # a real value: refused
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+        rc["change"]["after"]["task_role_arn"] = None
+        rc["change"]["after"]["tags"] = {"Owner": "x"}
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+
     def test_a_replacement_without_an_image_change_is_refused(self):
         _, refused = plan_guard.guard({"resource_changes": [td_change(self.A, self.A)]}, False, {self.B})
         self.assertEqual(len(refused), 1)
