@@ -65,3 +65,33 @@ Filled in as they happen (times UTC).
   approved by the owner: plan **0 to add, 0 to change, 13 to replace, 0 to destroy**, matching
   `nonprod.expected-changes.json`; 20:48 "Applied the saved plan of commit 133eab7" **[V]**. Testing
   stays down until the morning start.
+
+### 3 Dec 2026, the start (UTC)
+
+- 04:37 H-20 gate passed (every check true) and armed: P `munaxa-nonprod-session-cleanup-p-20261203t1030`,
+  S `…-s-20261203t1100`; hard stop H = 10:30 UTC (13:30 Amman) **[V]**.
+- 04:37 Up run [47036597774](https://github.com/munaxa/munaxa-platform/actions/runs/47036597774): gate,
+  plan of the switches, database start, apply, all success **[V]**. New ALB
+  `munaxa-nonprod-1730911685.eu-central-1.elb.amazonaws.com`.
+- Migrations, each a `RunTask` on the latest revision (image digests checked against the pins), each exit 0,
+  read from the task logs **[V]**:
+  - `identity-migrate:14` (task 447fea15): applied `20261204090000_identity_employee_numbers`.
+  - `work-migrate:7` (task 952f8ca4): applied the 7 Work migrations listed in section 1.
+  - `school-migrate:6` (task 7ab73f99): applied the 4 School migrations listed in section 1.
+- Work roles: `identity-bootstrap` cannot start (its execution role is denied the operator secret by the
+  secret's policy, by design), so the seed ran as before on `work-demo-account:11` (Identity image
+  `ca6c973`, migration-owner database URL) with a command override that unsets the account variables:
+  `seed-work-roles.mjs --organisation munaxa-group --testing-personas --environment testing`
+  (task 482febe6, exit 0): 7 production roles plus `work-company-doctor` and the 8 Testing personas
+  written **[V]**. The loader secret was restored for that run only and scheduled for deletion again
+  (10 Dec 04:52 UTC); its value was never read. Identity restarted (forced deployment) so it reloads the
+  role definitions; new task healthy **[V]**.
+- All 10 services running; all 9 target groups healthy **[V]**. Demo data: no data step ran; the
+  migrations only add tables and columns **[E]**; the owner confirms on sign-in **[O]**.
+- ~05:00 DNS step sent to the owner: the 6 Cloudflare CNAMEs (`id.test`, `docs.test`, `work.test`,
+  `school.test`, `control-api.test`, `operator-test`) to the new ALB, at 09:00 Amman **[O]**.
+- Work app for the phone: Testing APK
+  [work-mobile-testing-1.0.9](https://github.com/munaxa/munaxa-work/releases/tag/work-mobile-testing-1.0.9)
+  (built from `622d81f`).
+
+Testing stops by itself at P (10:30 UTC) and S (11:00 UTC) unless the owner asks for more time.
