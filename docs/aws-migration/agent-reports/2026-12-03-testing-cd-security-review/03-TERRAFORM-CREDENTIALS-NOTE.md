@@ -16,3 +16,13 @@
 - aws-session.yml's migration job runs `terraform output` before it takes the deployer's keys.
 - The IAM boundary is unchanged: the CI role can do nothing itself, and the deployer is the one reviewed in files 00
   to 02.
+
+## Plan guard: `enable_fault_injection` (munaxa-platform#344, `7d03aef`), about 21:15 UTC: no findings
+
+On the first real plan the guard refused 4 Work task definition replacements. AWS provider 6.67 plans the optional,
+computed `enable_fault_injection` as unknown, and the stack never sets it. #344 lets **only that attribute** be unknown,
+and only when the plan holds no known value for it and the old revision has the AWS default (`false` or null).
+Setting it in configuration produces a known change, which is still refused, and the attribute only turns on the ECS
+fault-injection endpoints anyway. The attribute loop now also visits keys that exist only in `after_unknown`. Before,
+an attribute that appeared only there was skipped, so this closes a small gap in the guard. Listing every refused
+attribute at once changes no decision.
