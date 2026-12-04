@@ -158,8 +158,13 @@ apply. In the other order the name stays delegated to name servers nobody contro
 - The connector guard `e1-task-guard.py` compares task definitions with
   `envs/nonprod.stage-e-tasks.json`, whose image digests are not updated by the pipeline. Manual Stage
   E tasks (bootstrap, probe, School provision, Work demo) need that manifest refreshed first.
-- The scheduled resolve runs every 15 minutes; GitHub may start scheduled runs late. A run can be
-  started by hand (Actions, Testing deploy, Run workflow).
+- **[O] The 15-minute schedule has not fired yet.** From the merge (3 Dec 19:55 UTC) to 4 Dec 00:45 UTC
+  GitHub started no scheduled run of `testing-deploy.yml`, also after #349 re-registered it; the
+  workflow is active and every manual run works, and githubstatus.com showed no Actions incident.
+  Until it fires, the thread that starts Testing first runs Testing deploy by hand (about 3 minutes),
+  so a start always gets the newest builds. If it stays silent, the reliable alternative is for
+  each product's publish workflow to dispatch it, which needs a narrow cross-repository token: a new
+  secret, so an owner decision and a security review first.
 
 ## 7. First real runs (3 Dec 2026, 20:30 to 22:40 UTC)
 
