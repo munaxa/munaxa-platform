@@ -204,7 +204,7 @@ locals {
     control-migrate  = ["DATABASE_MIGRATION_URL"]
     work-migrate     = ["DATABASE_MIGRATION_URL"]
     school-migrate   = ["DATABASE_MIGRATION_URL"]
-    work-api         = concat(["DATABASE_URL", "PII_MATCH_SECRET", "CONTROL_PLANE_TOKEN"], local.work_product_credential_keys)
+    work-api         = concat(["DATABASE_URL", "PII_MATCH_SECRET", "CONTROL_PLANE_TOKEN"], local.work_product_credential_keys, local.work_push_secret_keys)
     school-api = concat(
       ["DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "CONTROL_PLANE_TOKEN", "RESEND_API_KEY"],
       # Sign in with Munaxa Identity (school_identity_sign_in): `client-id=<secret>,...`.
