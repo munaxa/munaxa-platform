@@ -2,9 +2,8 @@
 """Offline tests of scripts/aws/owner/work-fcm-secret.sh. No AWS call, no network.
 
 Same harness as test_identity_resend_secret.py (the fake CLI fake_aws.py and the two test-only
-substitutions). The work-api bundle is seeded at the Testing pin's version id (f3eaaee9) with the
-base keys and IDENTITY_PRODUCT_CREDENTIAL only, so add-key runs. The key file is a fake service account key in the home
-directory.
+substitutions). The work-api bundle is seeded as Testing pins it (a027bba0: the base keys and
+IDENTITY_PRODUCT_CREDENTIAL). The key file is a fake service account key in the home directory.
 
     python3 scripts/aws/owner/test/test_work_fcm_secret.py
 """
@@ -17,7 +16,7 @@ import test_identity_sso_secrets as sso  # noqa: E402
 
 SCRIPT = os.path.join(HERE, "..", "work-fcm-secret.sh")
 BUNDLE = "munaxa-nonprod/work-api"
-BASE = "f3eaaee9-37a0-409e-833f-fbd81b03cab5"
+BASE = "a027bba0-12d1-4795-b111-19d4173bb042"
 KEY = "FCM_SERVICE_ACCOUNT_JSON"
 PEM = "-----BEGIN PRIVATE KEY-----\nFAKEVALUEMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----\n"
 
