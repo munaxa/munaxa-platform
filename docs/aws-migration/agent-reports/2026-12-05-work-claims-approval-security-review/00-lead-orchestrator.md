@@ -41,5 +41,5 @@ Open Lows from platform#320 (L-1 double claims, L-2 HR officer approves through 
 
 ## Checks
 
-- CI on `703c41e` was running at review time (Product isolation and Standards passed); results are on the PR.
-- Mobile tests in the PR cover the claim sheet, the manager's team card and the Home count against a fake backend; admin test covers `stepProgress`.
+- CI on `703c41e` at review time: Product isolation and Standards passed; Lint · Typecheck · Test · Build failed only at `prettier --check` on `apps/admin/src/leave/claims.test.tsx` (formatting, not a security issue; sent to the author to fix); Mobile and Images were still running.
+- Mobile widget tests in the PR cover: tapping an own waiting claim shows its approvers and can take it back; a declined claim opens with the manager's note and no take-back; a manager answers a direct report's claim on My team and can open it. The admin test covers `stepProgress`. The Home count has no test of its own.
