@@ -55,5 +55,11 @@ of a day, on the request card, detail, timeline and the manager's list (test in 
 
 ## Testing
 
-See the addendum below for whether the new version reached Testing on 5 Dec and whether the types
-were added to Munaxa Group.
+- Work publish run 47560747733 for `b106c3a` succeeded [V]. Testing deploy dispatched 19:50 UTC
+  (run 47561816230, image-only change, allowed by the plan guard, owner decision of 3 Dec "automatic
+  for app updates"); work-api, work-admin and work-demo-loader task definitions replaced, every
+  Testing service stable 19:56 UTC [V]. No migration needed (no database change).
+- The types were **not** loaded into Munaxa Group by this thread: that would need an operator MFA
+  reset of the loader account, too long for the time left before Testing stopped (20:25 UTC).
+  Owner step sent 19:57 UTC [O]: Leave, Leave setup, "Add the usual leave types" (one click, skips
+  Annual and Sick that already exist).
