@@ -51,7 +51,7 @@
               "form": "full",
               "secret": "munaxa-nonprod/work-api",
               "key": "DATABASE_URL",
-              "version": "a027bba0-12d1-4795-b111-19d4173bb042"
+              "version": "f3eaaee9-37a0-409e-833f-fbd81b03cab5"
             },
             "SCHOOL_APP_URL": {
               "form": "full",
