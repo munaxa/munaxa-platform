@@ -266,10 +266,6 @@ identity_signing_kid = "identity-nonprod-2026-11"
 identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]"
 
 # Bundle version pins (metadata, not secrets). identity-migrate: supplied by the owner on 10 Nov 2026.
-# work-api: 5 Dec 2026, f3eaaee9 = a027bba0 plus FCM_SERVICE_ACCOUNT_JSON (the key of the Firebase
-# service account munaxa-work-push, Firebase project munaxa-work; work-fcm-secret.sh add-key, owner,
-# CloudShell 19:29 UTC; key file deleted, only the version id was sent; report
-# 2026-12-05-work-push-notifications). Needed by work_push_notifications = true below.
 # identity and work-api: 3 Dec 2026, ee802a9a = 6619f4e2 plus IDENTITY_PRODUCT_CREDENTIAL_WORK, and
 # a027bba0 = 54859853 plus IDENTITY_PRODUCT_CREDENTIAL (the same generated value; work-product-credential.sh
 # add, owner, CloudShell 11:59 UTC; only the version ids were sent). With identity_organisation_api =
@@ -304,7 +300,7 @@ secret_version_ids = {
   docs-api         = "43690bf5-5c66-4e83-8b21-9263f523816c"
   docs-operator    = "85c17e64-1cec-4edd-80a2-59c5c06306d5"
   docs-migrate     = "b9b569c4-c9d7-49ae-935f-a59ee4da6a14"
-  work-api         = "f3eaaee9-37a0-409e-833f-fbd81b03cab5"
+  work-api         = "a027bba0-12d1-4795-b111-19d4173bb042"
   work-migrate     = "7e14f855-452c-44b1-98e1-78c5c8b77d50"
   # School (26 Nov 2026, owner approval 21:30 UTC): written by the root connector like Work, values
   # generated in AWS and never returned. school-api's CONTROL_PLANE_TOKEN is the marked placeholder
@@ -363,9 +359,3 @@ identity_native_clients = [
 work_mobile_android_sha256 = [
   "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F",
 ]
-
-# Work push notifications (munaxa-work ADR-0089, work-push.tf; owner request and decision of 5 Dec
-# 2026, Firebase Cloud Messaging directly): work-api sends pushes for leave and claim requests and
-# approvals. The key is already in work-api version f3eaaee9 (pinned above), and Work images from
-# 178e575 on (published 5 Dec 19:15 UTC) contain the feature; testing-deploy.yml moves Testing to them.
-work_push_notifications = true
