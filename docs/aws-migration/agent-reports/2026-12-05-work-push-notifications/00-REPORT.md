@@ -68,12 +68,27 @@ the app is open shows as a banner at the top.
 - munaxa-platform: `terraform fmt` clean; `test_work_fcm_secret.py` 12/12 pass locally. Terraform
   validate and tests run in CI (the registry is not reachable from this session).
 
+## Owner setup done and push switched on in Testing settings (5 Dec 2026, later the same evening)
+
+- 19:17 UTC: the owner created Firebase project `munaxa-work` with the Android app `com.munaxa.work`
+  and sent the four app values from google-services.json (public client values, shipped in every
+  APK). Repository variables cannot be set from a Claude session (the proxy refuses the Actions
+  variables API), so they are committed in munaxa-work `apps/mobile/config/firebase_testing.json`
+  and read by `mobile-testing-apk.yml` (munaxa-work#117); a `WORK_FIREBASE_*` variable still wins.
+- 19:29 UTC: the owner ran `work-fcm-secret.sh add-key` in CloudShell with the key of the dedicated
+  service account `munaxa-work-push`. Output (the only lines sent): `version_id work-api
+  f3eaaee9-37a0-409e-833f-fbd81b03cab5 (AWSCURRENT; a027bba0 is AWSPREVIOUS)`, `changed_key
+  FCM_SERVICE_ACCOUNT_JSON`. The key file was overwritten and deleted; Claude never saw the key.
+- This PR: `secret_version_ids.work-api = f3eaaee9...`, `work_push_notifications = true` in
+  `envs/nonprod.tfvars`, and the script's `EXPECTED_BASE` (and its test fixture) moved to f3eaaee9 so
+  the next run is a `replace-key` rotation. Work images from 178e575 on (Publish run 5 Dec 19:15 UTC)
+  carry the feature; `testing-deploy.yml` moves Testing to them. It takes effect at the next nonprod
+  apply (owner Approve), and Testing stays off until the owner says start.
+
 ## Open items
 
-1. Owner: Firebase setup, then the key through the script ([01](01-OWNER-FIREBASE-SETUP.md)).
-2. Claude, after that: pin the new work-api secret version, set `work_push_notifications = true`,
-   set the `WORK_FIREBASE_*` repository variables, deploy Work at a commit with #113, publish the
-   new APK. Then a test: Reem asks for leave, Yazan's phone gets "Leave request to approve".
+1. Claude, when Testing is next started: test that Reem asks for leave and Yazan's phone gets
+   "Leave request to approve" (new APK from munaxa-work#117).
 3. Recommendations from the review, not built: L-1 (a person who learns another phone's token in the
    same company could take its pushes; text is generic) and I-3 (a session ended from another device
    keeps its phone registered until the app next opens).

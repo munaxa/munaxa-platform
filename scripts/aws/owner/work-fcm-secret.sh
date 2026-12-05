@@ -86,9 +86,9 @@ FCM_KEY = "FCM_SERVICE_ACCOUNT_JSON"
 OPTIONAL_KEYS = [FCM_KEY]
 TARGETS = [FCM_KEY]
 # The work-api version a write builds on (the Testing pin, nonprod.tfvars secret_version_ids.work-api,
-# 3 Dec: a027bba0 adds IDENTITY_PRODUCT_CREDENTIAL). If AWSCURRENT is anything else, values nobody
+# 5 Dec: f3eaaee9 adds FCM_SERVICE_ACCOUNT_JSON to a027bba0, so the next run is a replace-key). If AWSCURRENT is anything else, values nobody
 # reviewed would be carried forward. Update this constant together with the pin before the next run.
-EXPECTED_BASE = "a027bba0-12d1-4795-b111-19d4173bb042"
+EXPECTED_BASE = "f3eaaee9-37a0-409e-833f-fbd81b03cab5"
 MAX_KEY_FILE_BYTES = 16384
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
