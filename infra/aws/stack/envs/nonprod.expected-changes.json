@@ -1,66 +1,20 @@
 {
   "root": "stack-nonprod",
-  "intent": "TESTING CONTINUOUS DEPLOYMENT (owner 3 Dec 2026 18:13 UTC: \"Start building CD for testing\"; report 2026-12-03-testing-continuous-deployment). Creates the persistent public Route 53 zone testing-edge.munaxa.com (edge.tf, US$0.50 a month): the stable ALB name the six Testing CNAMEs point at once, so a session start needs no DNS change. Also still applies the owner test update of 3 Dec afternoon, merged and not yet applied (Work 2f5d5c8, Identity d5e2c0a, School 14c8125, Employee login: identity_organisation_api enabled; report 2026-12-02-testing-update-for-owner-test). The apply needs the owner's approval click, while Testing is down. After it, image updates reach Testing through testing-deploy.yml. = 1 create (the zone), 14 task definitions replaced, no destroy. No IAM, service or ALB change.",
+  "intent": "WORK PUSH NOTIFICATIONS ON IN TESTING (owner request and decision 5 Dec 2026, Firebase Cloud Messaging directly; munaxa-work ADR-0089; report 2026-12-05-work-push-notifications). Re-lands platform#359 (taken back by #361 so the owner's 5 Dec evening down could pass): work-api secret version f3eaaee9 (a027bba0 plus FCM_SERVICE_ACCOUNT_JSON, written by the owner in CloudShell) and work_push_notifications = true (NOTIFICATIONS_PUSH_TRANSPORT=fcm). Work and db-admin task definitions read the work-api bundle version, so both are replaced. Apply while Testing is down, with the owner's approval click, before the next up. = 2 task definitions replaced, nothing created or destroyed. No IAM, service, ALB or secret change.",
   "changes": [
     {
       "address": "aws_ecs_task_definition.db_admin[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_bootstrap[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.identity_probe[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.school_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_account[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_ecs_task_definition.work_demo_loader[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_route53_zone.edge[0]",
-      "actions": ["create"]
-    },
-    {
-      "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"school\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.school_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.work_admin[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
+      "actions": [
+        "delete",
+        "create"
+      ]
     },
     {
       "address": "module.work_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
+      "actions": [
+        "delete",
+        "create"
+      ]
     }
   ]
 }
