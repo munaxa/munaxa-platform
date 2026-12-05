@@ -608,7 +608,8 @@ module "work_api" {
   memory = 512
   port   = 3000
 
-  # The grant rollout flags (work-grant-transport.tf) only when work_grant_transport is set.
+  # The grant rollout flags (work-grant-transport.tf) only when work_grant_transport is set; push
+  # notifications (work-push.tf) only when work_push_notifications is.
   environment = merge({
     NODE_ENV = "production"
     # Must equal Identity's IDENTITY_BASE_URL character for character; nothing checks it at boot.
@@ -621,7 +622,7 @@ module "work_api" {
     CONTROL_PLANE_URL = local.https.control_api
     # Work serves its OpenAPI document unless told not to (packages/config defaults it on).
     OPENAPI_ENABLED = "false"
-  }, local.work_grant_environment)
+  }, local.work_grant_environment, local.work_push_environment)
   secret_arn = aws_secretsmanager_secret.service["work-api"].arn
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["work-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "work-api"))]
