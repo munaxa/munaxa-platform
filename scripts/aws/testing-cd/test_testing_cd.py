@@ -352,6 +352,16 @@ class Pins(unittest.TestCase):
     def test_the_key_lists_agree(self):
         self.assertEqual(sorted(pins.KEYS), sorted(ri.PIN_KEYS))
 
+    def test_fill_takes_a_new_image_from_tfvars_and_keeps_recorded_ones(self):
+        recorded = {"images": {k: f"{REG}/{pins.REPOS[k]}@{d(1)}" for k in pins.KEYS if not k.startswith("work_") or k in ("work_api", "work_admin", "work_migrate")}}
+        recorded["images"]["work_manager_portal"] = ""
+        seeded = {"images": {k: f"{REG}/{pins.REPOS[k]}@{d(2)}" for k in pins.KEYS}}
+        filled = pins.fill(recorded, seeded)
+        self.assertEqual(pins.check(filled), "")
+        self.assertEqual(filled["images"]["work_api"], recorded["images"]["work_api"])  # a deployment wins
+        self.assertEqual(filled["images"]["work_employee_portal"], seeded["images"]["work_employee_portal"])
+        self.assertEqual(filled["images"]["work_manager_portal"], seeded["images"]["work_manager_portal"])
+
     def test_check_refuses_foreign_or_missing(self):
         p = {"images": {k: f"{REG}/{pins.REPOS[k]}@{d(1)}" for k in pins.KEYS}}
         self.assertEqual(pins.check(p), "")

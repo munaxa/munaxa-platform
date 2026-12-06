@@ -113,8 +113,8 @@ run "one_ci_role_and_one_deployer_per_environment" {
   }
 
   assert {
-    condition     = length(aws_ecr_repository.image) == 11 && length(aws_ecr_lifecycle_policy.image) == 11 && length(aws_iam_role.publisher) == 4
-    error_message = "Bootstrap creates 11 ECR repositories with lifecycle policies and four image publishers (49 resources in all, README G2)."
+    condition     = length(aws_ecr_repository.image) == 13 && length(aws_ecr_lifecycle_policy.image) == 13 && length(aws_iam_role.publisher) == 4
+    error_message = "Bootstrap creates 13 ECR repositories with lifecycle policies and four image publishers (the 11 of README G2 plus the two Work portals, 6 Dec 2026)."
   }
 
   assert {

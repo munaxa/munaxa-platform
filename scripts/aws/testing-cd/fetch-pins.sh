@@ -21,6 +21,8 @@ err=$(aws s3 cp "s3://$bucket/$key" "$pins_out" --only-show-errors 2>&1)
 code=$?
 set -e
 if [ "$code" -eq 0 ]; then
+  # An image the stack gained after the last deployment takes its first pin from the tfvars map.
+  python3 -I "$here/pins.py" fill "$pins_out" "$stack/envs/nonprod.tfvars"
   echo "Testing image pins: s3://$bucket/$key"
 elif grep -q '(404)' <<<"$err"; then
   python3 -I "$here/pins.py" seed "$stack/envs/nonprod.tfvars" "$pins_out"
