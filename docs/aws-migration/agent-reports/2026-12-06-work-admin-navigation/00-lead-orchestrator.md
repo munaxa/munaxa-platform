@@ -40,8 +40,7 @@ Screenshots (built version): `/mnt/project-files/designs/2026-12-06-work-admin-n
 
 ## Follow-ups
 
-- Leave > Balances links to `/leave#leave-balances`; the anchor id ships in the attendance polish
-  thread's next Work PR (after work#121) [V: agreed with that thread].
-- "Approver stand-ins" goes under Settings in that same PR, gated on
-  `identity.approval-cover.manage`, once its page exists [R].
+- munaxa-work#123 (attendance polish thread) adds the `leave-balances` anchor for Leave > Balances
+  and the Settings item "Approver stand-ins", gated on `identity.approval-cover.manage` [V: in that
+  PR, 1010 admin tests].
 - Deploy to Testing when the owner says start [O].
