@@ -145,3 +145,25 @@ resource "aws_ecr_lifecycle_policy" "image" {
     ]
   })
 }
+
+# The two Work portal repositories were created through the root connector on 6 Dec 2026 (owner
+# OK on the decision card) with the same settings as munaxa-work/admin; adopt them here.
+import {
+  to = aws_ecr_repository.image["munaxa-work/employee-portal"]
+  id = "munaxa-work/employee-portal"
+}
+
+import {
+  to = aws_ecr_repository.image["munaxa-work/manager-portal"]
+  id = "munaxa-work/manager-portal"
+}
+
+import {
+  to = aws_ecr_lifecycle_policy.image["munaxa-work/employee-portal"]
+  id = "munaxa-work/employee-portal"
+}
+
+import {
+  to = aws_ecr_lifecycle_policy.image["munaxa-work/manager-portal"]
+  id = "munaxa-work/manager-portal"
+}
