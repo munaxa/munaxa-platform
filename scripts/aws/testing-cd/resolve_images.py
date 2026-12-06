@@ -271,7 +271,13 @@ def resolve(current, images=registry_images, gh=github, log=print):
             raise Refuse(f"current pin {k} is not an ECR digest of this account")
     new = dict(cur)
     changed, migrate_changed = {}, []
-    for product, (repo, imgs) in PRODUCTS.items():
+    for product, (repo, all_imgs) in PRODUCTS.items():
+        # An image Testing does not run yet (empty pin, e.g. a new service) is never started here:
+        # starting it is a Terraform change that needs the owner's Approve, and plan_guard refuses it.
+        # Leaving it out also keeps its product deploying before its ECR repository exists.
+        imgs = {k: v for k, v in all_imgs.items() if cur[k]}
+        if not imgs:
+            continue
         tables = {k: tagged_commits(ecr, suffix, images) for k, (ecr, suffix) in imgs.items()}
         # The commit Testing runs now, read from the current api digest's own tag (unknown when the
         # current image has no testing-sha tag, e.g. a release build).
