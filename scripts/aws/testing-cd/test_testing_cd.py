@@ -142,6 +142,21 @@ class Resolve(unittest.TestCase):
         for k in ("work_api", "work_admin", "work_migrate"):
             self.assertEqual(out["images"][k], self.cur["images"][k])
 
+    def test_an_image_testing_does_not_run_yet_is_left_out(self):
+        # The Work portals before they run in Testing: no pin, possibly no ECR repository yet.
+        for k in ("work_employee_portal", "work_manager_portal"):
+            self.cur["images"][k] = ""
+        world_images = self.world.images
+
+        def images(ecr):
+            if ecr.startswith("munaxa-work/") and ecr.endswith("-portal"):
+                raise AssertionError("an image Testing does not run must not be looked up")
+            return world_images(ecr)
+        out = ri.resolve(self.cur, images=images, gh=self.world.gh, log=lambda *_: None)
+        self.assertIn("work", out["changed"])
+        self.assertEqual(out["images"]["work_employee_portal"], "")
+        self.assertEqual(out["images"]["work_manager_portal"], "")
+
     def test_school_admin_uses_the_nonprod_build(self):
         out = self.run_()
         self.assertIn("munaxa-school/admin@", out["images"]["school_admin"])
