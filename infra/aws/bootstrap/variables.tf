@@ -38,7 +38,7 @@ variable "image_repositories" {
   default = {
     munaxa-identity = ["api", "migrate"]
     munaxa-control  = ["api", "migrate", "portal"]
-    munaxa-work     = ["api", "admin", "migrate"]
+    munaxa-work     = ["api", "admin", "migrate", "employee-portal", "manager-portal"]
     munaxa-school   = ["api", "admin", "migrate"]
   }
 }

@@ -76,6 +76,8 @@ PRODUCTS = {
         "work_api": ("munaxa-work/api", ""),
         "work_admin": ("munaxa-work/admin", ""),
         "work_migrate": ("munaxa-work/migrate", ""),
+        "work_employee_portal": ("munaxa-work/employee-portal", ""),
+        "work_manager_portal": ("munaxa-work/manager-portal", ""),
     }),
     "school": ("munaxa-school", {
         "school_api": ("munaxa-school/api", ""),
