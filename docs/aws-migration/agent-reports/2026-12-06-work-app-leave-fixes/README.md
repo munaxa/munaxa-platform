@@ -31,7 +31,7 @@ Date: 6 Dec 2026. Thread: "Fix leave submit and app asks" (owner phone test of A
 ## Delivery
 
 - APK: https://github.com/munaxa/munaxa-work/releases/tag/work-mobile-testing-1.0.15 (from `9e6f7c9`).
-- Testing deploy: dispatched 10:59 UTC (run 47641343866). Resolve chose Work 9e6f7c9 and Identity fd866b4; the deploy was refused by plan_guard on `aws_ecs_task_definition.identity_probe[0]: attribute volume changes` (nothing applied). Inferred cause: the AWS provider plans the volume's `configure_at_launch` unknown on replacement while state holds false (like `enable_fault_injection`). Fix proposed in munaxa-platform#367 (CI green, NOT merged: loosening the CD check waits for the owner's card). Owner finished testing 11:13 UTC; Testing shut down by the "Set up Work test employees and data" thread (run 47642721490). The fixes reach Testing at the next start: by a testing-deploy dispatch once #367 merges, or by the reviewed aws-terraform apply.
+- Testing deploy: dispatched 10:59 UTC (run 47641343866). Resolve chose Work 9e6f7c9 and Identity fd866b4; the deploy was refused by plan_guard on `aws_ecs_task_definition.identity_probe[0]: attribute volume changes` (nothing applied). Inferred cause: the AWS provider plans the volume's `configure_at_launch` unknown on replacement while state holds false (like `enable_fault_injection`). Fix in munaxa-platform#367 (owner chose "Merge platform#367" on a card, 11:39 UTC). Owner finished testing 11:13 UTC; Testing shut down by the "Set up Work test employees and data" thread (run 47642721490). The fixes reach Testing at the next start: by a testing-deploy dispatch once #367 merges, or by the reviewed aws-terraform apply.
 
 ## Notes
 
