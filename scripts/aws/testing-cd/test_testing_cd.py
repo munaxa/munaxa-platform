@@ -313,6 +313,27 @@ class Guard(unittest.TestCase):
         rc["change"]["after_unknown"]["network_mode"] = True  # any other unknown: refused
         self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
 
+    def test_a_volume_left_to_its_aws_default_matches(self):
+        # First Identity deploy: identity-probe's hand-off volume plans configure_at_launch unknown.
+        rc = td_change(self.A, self.B)
+        rc["change"]["before"]["volume"] = [{"name": "stage-e-handoff", "configure_at_launch": False, "host_path": "",
+                                             "docker_volume_configuration": [], "efs_volume_configuration": [],
+                                             "fsx_windows_file_server_volume_configuration": []}]
+        rc["change"]["after"]["volume"] = [{"name": "stage-e-handoff", "host_path": None, "docker_volume_configuration": [],
+                                            "efs_volume_configuration": [], "fsx_windows_file_server_volume_configuration": []}]
+        rc["change"]["after_unknown"]["volume"] = [{"configure_at_launch": True}]
+        allowed, refused = plan_guard.guard({"resource_changes": [rc]}, False, {self.B})
+        self.assertEqual((len(allowed), refused), (1, []))
+        rc["change"]["after"]["volume"][0]["configure_at_launch"] = True  # configured at launch: refused
+        _, refused = plan_guard.guard({"resource_changes": [rc]}, False, {self.B})
+        self.assertIn("volume changes (configure_at_launch)", refused[0][1])
+        rc["change"]["after"]["volume"][0].pop("configure_at_launch")
+        rc["change"]["after"]["volume"][0]["host_path"] = "/etc"  # any other volume change: refused
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+        rc["change"]["after"]["volume"][0]["host_path"] = None
+        rc["change"]["after"]["volume"].append({"name": "other"})  # another volume: refused
+        self.assertEqual(len(plan_guard.guard({"resource_changes": [rc]}, False, {self.B})[1]), 1)
+
     def test_empty_and_unset_attributes_are_the_same(self):
         # Second real run: state holds "" or {} where the plan has null (ipc_mode, pid_mode,
         # task_role_arn, tags).
