@@ -87,6 +87,26 @@ mock_provider "aws" {
     override_during = plan
     values          = { id = "munaxa-shared-deployer-nonprod-session/arn", role = "munaxa-shared-deployer-nonprod-session", policy_arn = "arn:aws:iam::229251310592:policy/munaxa-shared/bootstrap/munaxa-shared-deployer-nonprod-session-edge" }
   }
+  override_resource {
+    target          = aws_ecr_repository.image["munaxa-work/employee-portal"]
+    override_during = plan
+    values          = { arn = "arn:aws:ecr:eu-central-1:229251310592:repository/munaxa-work/employee-portal", id = "munaxa-work/employee-portal", name = "munaxa-work/employee-portal", repository_url = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/employee-portal" }
+  }
+  override_resource {
+    target          = aws_ecr_lifecycle_policy.image["munaxa-work/employee-portal"]
+    override_during = plan
+    values          = { id = "munaxa-work/employee-portal", repository = "munaxa-work/employee-portal", policy = "{\"rules\":[{\"rulePriority\":1,\"description\":\"Untagged layers after 7 days\",\"selection\":{\"tagStatus\":\"untagged\",\"countType\":\"sinceImagePushed\",\"countUnit\":\"days\",\"countNumber\":7},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":2,\"description\":\"Keep the last 30 Testing images\",\"selection\":{\"tagStatus\":\"tagged\",\"tagPatternList\":[\"testing-*\"],\"countType\":\"imageCountMoreThan\",\"countNumber\":30},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":3,\"description\":\"Keep the last 20 release images (rollback targets)\",\"selection\":{\"tagStatus\":\"tagged\",\"tagPatternList\":[\"sha-*\"],\"countType\":\"imageCountMoreThan\",\"countNumber\":20},\"action\":{\"type\":\"expire\"}}]}" }
+  }
+  override_resource {
+    target          = aws_ecr_repository.image["munaxa-work/manager-portal"]
+    override_during = plan
+    values          = { arn = "arn:aws:ecr:eu-central-1:229251310592:repository/munaxa-work/manager-portal", id = "munaxa-work/manager-portal", name = "munaxa-work/manager-portal", repository_url = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/manager-portal" }
+  }
+  override_resource {
+    target          = aws_ecr_lifecycle_policy.image["munaxa-work/manager-portal"]
+    override_during = plan
+    values          = { id = "munaxa-work/manager-portal", repository = "munaxa-work/manager-portal", policy = "{\"rules\":[{\"rulePriority\":1,\"description\":\"Untagged layers after 7 days\",\"selection\":{\"tagStatus\":\"untagged\",\"countType\":\"sinceImagePushed\",\"countUnit\":\"days\",\"countNumber\":7},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":2,\"description\":\"Keep the last 30 Testing images\",\"selection\":{\"tagStatus\":\"tagged\",\"tagPatternList\":[\"testing-*\"],\"countType\":\"imageCountMoreThan\",\"countNumber\":30},\"action\":{\"type\":\"expire\"}},{\"rulePriority\":3,\"description\":\"Keep the last 20 release images (rollback targets)\",\"selection\":{\"tagStatus\":\"tagged\",\"tagPatternList\":[\"sha-*\"],\"countType\":\"imageCountMoreThan\",\"countNumber\":20},\"action\":{\"type\":\"expire\"}}]}" }
+  }
   mock_data "aws_iam_policy_document" {
     defaults = {
       json = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRole\",\"Principal\":{\"Service\":\"ecs-tasks.amazonaws.com\"}}]}"
