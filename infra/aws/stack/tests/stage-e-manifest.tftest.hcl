@@ -243,6 +243,8 @@ run "stage_e_task_definitions_match_the_manifest" {
     # The default organisation (envs/nonprod.tfvars, 1 Dec 2026): from the manifest.
     identity_default_organisation = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_DEFAULT_ORGANISATION
     identity_organisation_api     = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.IDENTITY_ORGANISATION_API
+    # Websites' idle limit (envs/nonprod.tfvars, owner decision 7 Dec 2026): from the manifest.
+    identity_session_idle_timeout = jsondecode(file("envs/nonprod.stage-e-tasks.json")).families["munaxa-nonprod-identity"].containers.identity.environment.SESSION_IDLE_TIMEOUT
     # Native app sign-in (envs/nonprod.tfvars: Work app 1 Dec 2026, School apps 2 Dec 2026).
     identity_native_sign_in = "enabled"
     identity_native_clients = [

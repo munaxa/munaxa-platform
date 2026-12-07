@@ -682,6 +682,7 @@ MANIFEST = {
                         "MFA_PRIVILEGED_ROLES",
                         "NODE_ENV",
                         "PORT",
+                        "SESSION_IDLE_TIMEOUT",
                         "TRUST_PROXY_HOPS"
                     ],
                     "shape": {
@@ -751,6 +752,7 @@ MANIFEST = {
                         "MFA_PRIVILEGED_ROLES": "control-operator-admin,control-operator-viewer",
                         "NODE_ENV": "production",
                         "PORT": "4001",
+                        "SESSION_IDLE_TIMEOUT": "1h",
                         "TRUST_PROXY_HOPS": "1"
                     },
                     "extra": {
