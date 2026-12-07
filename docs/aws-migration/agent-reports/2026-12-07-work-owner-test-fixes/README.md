@@ -1,7 +1,7 @@
 # Work fixes from the owner's 7 Dec test, and yearly leave days
 
 Date: 7 Dec 2026. Thread: "Fix Work issues from today's test". Owner: Tamer.
-PRs: munaxa-work#124 (all Work changes), munaxa-identity#71 MERGED `fa72490` (HR manager sets the company weekend).
+PRs: munaxa-work#124 MERGED `25322e1` (all Work changes), munaxa-identity#71 MERGED `fa72490` (HR manager sets the company weekend).
 Not deployed: Testing stays off until the owner says start.
 
 Labels: **[V]** verified, **[E]** estimated, **[R]** recommended, **[U]** unverified, **[O]** owner action required.
