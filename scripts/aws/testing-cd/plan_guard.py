@@ -30,6 +30,31 @@ TD_COMPUTED = {"arn", "arn_without_revision", "id", "revision"}
 # plans them unknown, and AWS fills its default. Allowed to be unknown only while the old revision
 # holds that default (a known change is still refused below). First real run, 3 Dec 2026.
 TD_PROVIDER_DEFAULTS = {"enable_fault_injection": (False, None)}
+# The same for a volume's configure_at_launch (Optional+Computed, never set by the stack): state
+# holds false, the replacement plans it unknown. First Identity deploy, identity-probe's hand-off
+# volume, 6 Dec 2026. Only false may drop out; true (a volume configured at launch) still counts.
+VOLUME_PROVIDER_DEFAULTS = {"configure_at_launch": False}
+
+
+def _volumes(v):
+    """A task definition's volumes with the provider defaults above left out."""
+    if not isinstance(v, list):
+        return v
+    return [{k: x for k, x in vol.items() if not (k in VOLUME_PROVIDER_DEFAULTS and x in (VOLUME_PROVIDER_DEFAULTS[k], None))}
+            if isinstance(vol, dict) else vol for vol in v]
+
+
+def _differing_keys(before, after):
+    """Names (never values) of the keys that differ inside a list of blocks, for the refusal."""
+    if not (isinstance(before, list) and isinstance(after, list)):
+        return ""
+    keys = set()
+    for b, a in zip(before, after):
+        if isinstance(b, dict) and isinstance(a, dict):
+            keys |= {k for k in set(b) | set(a) if _norm({"v": b.get(k)}) != _norm({"v": a.get(k)})}
+    if len(before) != len(after):
+        keys.add("(number of blocks)")
+    return f" ({', '.join(sorted(keys))})" if keys else ""
 
 
 def _norm(v):
@@ -71,9 +96,13 @@ def check_task_definition(rc, allowed_images):
             if k in TD_PROVIDER_DEFAULTS and k not in after and before.get(k) in TD_PROVIDER_DEFAULTS[k]:
                 continue
             problems.append(f"attribute {k} becomes unknown")
-        elif _norm({"v": before.get(k)}) != _norm({"v": after.get(k)}):
-            # Empty and unset are the same (state "" / {} against a planned null: first real runs).
-            problems.append(f"attribute {k} changes")
+        else:
+            b_val, a_val = before.get(k), after.get(k)
+            if k == "volume":
+                b_val, a_val = _volumes(b_val), _volumes(a_val)
+            if _norm({"v": b_val}) != _norm({"v": a_val}):
+                # Empty and unset are the same (state "" / {} against a planned null: first real runs).
+                problems.append(f"attribute {k} changes{_differing_keys(b_val, a_val)}")
     if problems:
         return "; ".join(problems)
     if unknown.get("container_definitions") is True:
