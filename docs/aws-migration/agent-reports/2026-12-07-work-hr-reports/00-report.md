@@ -69,5 +69,5 @@ Done by an independent reviewer thread on `9ae3b77`: **0 Critical, 0 High, 0 Med
 ## 5. State
 
 - munaxa-work#127 MERGED `4fc5ef4` (squash), all CI green on `c77415e`.
-- Security review and re-review (0 open findings): platform#378, folder `2026-12-07-hr-reports-security-review/`.
+- Security review and re-review (0 open findings): platform#378 (merged), folder `2026-12-07-hr-reports-security-review/`.
 - Not deployed, and Testing is off. The reports reach Testing at the next start with the normal Work admin image. No migration and no role reseed is needed.
