@@ -373,6 +373,21 @@ variable "identity_default_organisation" {
   default     = ""
 }
 
+# How long a website session may go unused before Identity ends it (SESSION_IDLE_TIMEOUT, a
+# platform duration such as "15m" or "1h"; Identity's default is 15 minutes). Owner decision
+# 7 Dec 2026: websites sign out after 1 hour without use. Phone app sessions keep their own 8 hours
+# (munaxa-identity PHONE_SESSION_IDLE_MS). Empty leaves Identity's default.
+variable "identity_session_idle_timeout" {
+  description = "SESSION_IDLE_TIMEOUT for Identity, e.g. 1h. Empty keeps Identity's 15 minute default."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.identity_session_idle_timeout == "" || can(regex("^([1-9][0-9]?m|[1-8]h)$", var.identity_session_idle_timeout))
+    error_message = "identity_session_idle_timeout is empty or 1m-99m or 1h-8h (the platform ceiling is 8 hours)."
+  }
+}
+
 variable "identity_signing_kid" {
   description = "IDENTITY_SIGNING_KID: the key id Identity signs with; products' PLATFORM_AUTH_PUBLIC_KEYS must contain it."
   type        = string
