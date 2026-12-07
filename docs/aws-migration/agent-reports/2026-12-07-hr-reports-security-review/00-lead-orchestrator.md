@@ -36,4 +36,4 @@ The new Reports page is safe. Each Excel file can only be downloaded by someone 
 
 ## Hand-off
 
-Findings sent to the build thread "Add HR reports to Work as Excel" on 7 Dec ~20:40 UTC. Lows are optional. The reviewer did not merge munaxa-work#127. Not deployed (Testing off).
+Findings sent to the build thread "Add HR reports to Work as Excel" on 7 Dec ~20:40 UTC. Fixes in `c77415e` re-checked in [01-re-review.md](01-re-review.md): 0 open findings.
