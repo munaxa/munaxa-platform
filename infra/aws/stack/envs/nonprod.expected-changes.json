@@ -1,14 +1,98 @@
 {
   "root": "stack-nonprod",
-  "intent": "WORK PUSH NOTIFICATIONS ON IN TESTING (owner request and decision 5 Dec 2026, Firebase Cloud Messaging directly; munaxa-work ADR-0089; report 2026-12-05-work-push-notifications). Re-lands platform#359 (taken back by #361 so the owner's 5 Dec evening down could pass): work-api secret version f3eaaee9 (a027bba0 plus FCM_SERVICE_ACCOUNT_JSON, written by the owner in CloudShell) and work_push_notifications = true (NOTIFICATIONS_PUSH_TRANSPORT=fcm). Work and db-admin task definitions read the work-api bundle version, so both are replaced. Apply while Testing is down, with the owner's approval click, before the next up. = 2 task definitions replaced, nothing created or destroyed. No IAM, service, ALB or secret change.",
+  "intent": "WORK MANAGER AND EMPLOYEE WEB PAGES (/team, /me) IN TESTING (owner report 6 Dec 2026: manager web sign-in lands on a 404; owner chose to put them live). Sets images.work_employee_portal and images.work_manager_portal (munaxa-work#119 publish, ECR repos created 6 Dec with owner OK). With Testing down this creates per portal: log group, execution role + policy, security group + HTTPS egress + egress to work-api + ingress from the ALB, task definition; plus the ALB egress rule to each portal, the work-api ingress from each portal, a backstop scale-in schedule per portal, and the session-cleanup state machine definition update (adds the two service names). Services, target groups and listener rules 46/47 come at the next up. Apply while Testing is down, with the owner's approval click. = 22 created, 1 updated, nothing destroyed.",
   "changes": [
     {
-      "address": "aws_ecs_task_definition.db_admin[0]",
-      "actions": ["delete", "create"]
+      "address": "aws_scheduler_schedule.scale_in[\"work-employee-portal\"]",
+      "actions": ["create"]
     },
     {
-      "address": "module.work_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
+      "address": "aws_scheduler_schedule.scale_in[\"work-manager-portal\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "aws_sfn_state_machine.session_cleanup[0]",
+      "actions": ["update"]
+    },
+    {
+      "address": "aws_vpc_security_group_egress_rule.alb_to_service[\"work-employee-portal\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "aws_vpc_security_group_egress_rule.alb_to_service[\"work-manager-portal\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_api[0].aws_vpc_security_group_ingress_rule.from_callers[\"work-employee-portal\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_api[0].aws_vpc_security_group_ingress_rule.from_callers[\"work-manager-portal\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_cloudwatch_log_group.this",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_ecs_task_definition.this",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_iam_role.execution",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_iam_role_policy.execution",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_security_group.this",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_vpc_security_group_egress_rule.https",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_vpc_security_group_egress_rule.to_services[\"work-api\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_vpc_security_group_ingress_rule.from_alb[0]",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_cloudwatch_log_group.this",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_ecs_task_definition.this",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_iam_role.execution",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_iam_role_policy.execution",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_security_group.this",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_vpc_security_group_egress_rule.https",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_vpc_security_group_egress_rule.to_services[\"work-api\"]",
+      "actions": ["create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_vpc_security_group_ingress_rule.from_alb[0]",
+      "actions": ["create"]
     }
   ]
 }
