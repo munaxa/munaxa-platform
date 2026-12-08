@@ -42,3 +42,25 @@ product decision for later, not a reason to register abroad now. [R]
 3. When registered, keep the AWS Activate / account details accurate (company name and website as Munaxa).
    [R]
 4. Then apply to Oasis500 / Flat6Labs if you want investment (see 00).
+
+## Follow-up: is Dubai better? (owner, 06:46 Amman)
+
+Dubai has real benefits, but they cost money every year and they don't help with Munaxa's main customers.
+
+Benefits [V [StashAway: How to start a business in Dubai 2026](https://www.stashaway.ae/r/how-to-start-business-dubai)]:
+- 0% corporate tax on profits up to AED 375,000, then 9%. Free zone "qualifying income" can stay at 0%.
+- Stripe works in the UAE ([stripe.com/global](https://stripe.com/global)), and Gulf investors know UAE companies well.
+
+Costs and catches [V same source unless marked]:
+- First year about AED 23,000 to 63,000 (about US$6,300 to 17,000). Licence renewal about AED 10,000 to
+  15,000 a year, plus visa renewal about AED 4,800 to 7,700 a person.
+- To keep the 0% free zone rate you need a real office, staff, management and audited accounts in the UAE.
+- Banks are often slow to open accounts for low-cost free zone companies, sometimes 3 to 6 months.
+- Small Business Relief closes 31 Dec 2026.
+- Jordan still taxes work done in Jordan [V PwC above]. A Jordanian customer paying a foreign company may
+  also withhold 10% on service fees [V Deloitte above].
+- Oasis500 requires a Jordan company [V]. Jordanian schools and companies expect a Jordanian invoice [E].
+
+**Verdict [R]:** Register in Jordan now. A Dubai company is worth it once Munaxa sells mostly in the Gulf, or
+when an investor asks for it, for example through Hub71 or a Gulf fund. Even then, a common setup is a UAE or
+Delaware holding company that owns the Jordanian company, added at that time.
