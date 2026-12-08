@@ -18,4 +18,6 @@
 - The view exposes them, and the "To check" sheet adds "Account recorded by" (as a name) and "Account recorded on".
 - So the approver who releases the payment (`payroll.payment`) can see whose change a changed account was, without needing `payroll.manage`.
 
+Follow-up `453c2bf` only moves the admin form checks into a helper to stay within the lint complexity limit. The checks and their order are unchanged, so the result still holds at that head.
+
 The reviewer does not merge munaxa-work#133.
