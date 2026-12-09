@@ -627,8 +627,23 @@ module "work_api" {
     CONTROL_PLANE_URL = local.https.control_api
     # Work serves its OpenAPI document unless told not to (packages/config defaults it on).
     OPENAPI_ENABLED = "false"
+    # Company and employee documents (storage.tf). Credentials come from the task role; no key.
+    DOCUMENTS_STORAGE   = "s3"
+    DOCUMENTS_S3_BUCKET = local.work_files_bucket.bucket
+    DOCUMENTS_S3_REGION = var.region
   }, local.work_grant_environment, local.work_push_environment)
   secret_arn = aws_secretsmanager_secret.service["work-api"].arn
+
+  # Its own tenants' document objects only: Work keys every file tenants/<tenantId>/documents/<id>.
+  task_role_policy_json = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "TenantDocuments"
+      Effect   = "Allow"
+      Action   = ["s3:PutObject", "s3:GetObject"]
+      Resource = ["${local.work_files_bucket.arn}/tenants/*"]
+    }]
+  })
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["work-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "work-api"))]
   secret_version_id = lookup(var.secret_version_ids, "work-api", "")
