@@ -2,7 +2,7 @@
 
 - Date: 9 December 2026
 - Pull request: https://github.com/munaxa/munaxa-work/pull/145 (branch `claude/project-thread-gy57dp`)
-- First pass at `f21450e`; re-review of the fix commit `012a5a7`
+- First pass at `f21450e`; re-review of the fix commit `012a5a7`, final head checked at `5d60eac`
 - Owner approval for the change itself: Tamer, 9 Dec, "Fix everything in the report" (independent attendance audit)
 - Reviewer did not merge #145. The building thread "Fix Work attendance calculation defects" merges.
 
@@ -103,4 +103,5 @@ would not match the old key and be stored twice. Rare, visible as a duplicate pu
   `calculation-inputs.ts`, `correction-event.ts`, the migration trigger.
 - Builder's test report: attendance 161 tests pass including PostgreSQL, API attendance + payroll 78,
   3 new review tests, Standards job clean after file splits (no behaviour change).
-- CI on `012a5a7` had not started when this report was written; the building thread merges only on green.
+- `012a5a7..5d60eac` (f905fcb mirrors the new columns in `schema.prisma`; 5d60eac moves calculation/policy types into `*-types.ts`) changes no security behaviour; the H-1, M-1, L-1, L-2 fixes are still present at `5d60eac`.
+- CI on the final head had not finished when this report was written; the building thread merges only on green.
