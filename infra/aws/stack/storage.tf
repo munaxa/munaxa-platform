@@ -6,6 +6,7 @@
 # | ---------------------------------------- | -------------------- | ------------------------------ |
 # | munaxa-<env>-school-files-<account>      | school-api task role | tenants/<tenantId>/...         |
 # | munaxa-<env>-docs-files-<account>        | docs-api task role   | the Docs storage layout        |
+# | munaxa-<env>-work-files-<account>        | work-api task role   | tenants/<tenantId>/documents/  |
 #
 # Every bucket: Block Public Access, owner-enforced objects, SSE-S3, TLS only, CORS for its own
 # origin (browsers upload and download with presigned URLs), and incomplete uploads removed after a
@@ -22,6 +23,16 @@ locals {
         headers = ["content-type", "content-length"]
         expose  = []
         # School keeps no versions (test data; the owner's spec).
+        versioned = false
+      }
+      # Work's company and employee documents (owner, 9 Dec 2026). HR's admin sends the file from
+      # its own server to a presigned POST; the browser only opens presigned GET links.
+      work = {
+        name      = "${local.prefix}-work-files-${var.account_id}"
+        origin    = "https://${var.hosts.work}"
+        methods   = ["GET"]
+        headers   = []
+        expose    = []
         versioned = false
       }
     },
@@ -148,4 +159,5 @@ resource "aws_s3_bucket_policy" "files" {
 # The names services.tf and docs.tf use.
 locals {
   school_files_bucket = aws_s3_bucket.files["school"]
+  work_files_bucket   = aws_s3_bucket.files["work"]
 }

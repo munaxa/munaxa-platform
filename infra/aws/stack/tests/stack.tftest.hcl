@@ -1391,7 +1391,7 @@ run "docs_runs_in_a_session_with_its_bucket_bundles_and_tasks" {
     error_message = "docs-migrate is registered as a one-off task definition, never a service, even in a session."
   }
   assert {
-    condition     = length(aws_s3_bucket.files) == 2 && aws_s3_bucket.files["docs"].bucket == "munaxa-nonprod-docs-files-229251310592"
+    condition     = length(aws_s3_bucket.files) == 3 && aws_s3_bucket.files["docs"].bucket == "munaxa-nonprod-docs-files-229251310592"
     error_message = "Docs gets its own bucket, never a munaxa-docs* name."
   }
   assert {
@@ -1399,8 +1399,8 @@ run "docs_runs_in_a_session_with_its_bucket_bundles_and_tasks" {
     error_message = "The Docs database bootstrap and provisioning tasks are registered."
   }
   assert {
-    condition     = strcontains(aws_vpc_endpoint.s3.policy, "munaxa-nonprod-docs-files-229251310592") && strcontains(aws_vpc_endpoint.s3.policy, "munaxa-nonprod-school-files-229251310592")
-    error_message = "The S3 gateway endpoint admits both file buckets."
+    condition     = strcontains(aws_vpc_endpoint.s3.policy, "munaxa-nonprod-docs-files-229251310592") && strcontains(aws_vpc_endpoint.s3.policy, "munaxa-nonprod-school-files-229251310592") && strcontains(aws_vpc_endpoint.s3.policy, "munaxa-nonprod-work-files-229251310592")
+    error_message = "The S3 gateway endpoint admits every file bucket."
   }
 }
 
@@ -1408,7 +1408,7 @@ run "without_a_docs_host_there_is_no_docs" {
   command = plan
 
   assert {
-    condition     = length(module.docs_api) == 0 && length(module.docs_migrate) == 0 && length(aws_s3_bucket.files) == 1 && length(aws_iam_role.docs_db_admin_execution) == 0
+    condition     = length(module.docs_api) == 0 && length(module.docs_migrate) == 0 && length(aws_s3_bucket.files) == 2 && length(aws_iam_role.docs_db_admin_execution) == 0
     error_message = "Docs exists only where hosts.docs is set (not in prod)."
   }
   assert {

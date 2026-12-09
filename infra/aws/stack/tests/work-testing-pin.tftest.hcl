@@ -200,6 +200,15 @@ run "work_pin_creates_task_definitions_and_no_service" {
     )
     error_message = "work-api's licensing mode or issuer changed."
   }
+
+  # Company and employee documents go to Work's own bucket (owner, 9 Dec 2026).
+  assert {
+    condition = (
+      { for e in jsondecode(module.work_api[0].task_definition_container_definitions)[0].environment : e.name => e.value }["DOCUMENTS_STORAGE"] == "s3"
+      && { for e in jsondecode(module.work_api[0].task_definition_container_definitions)[0].environment : e.name => e.value }["DOCUMENTS_S3_BUCKET"] == "munaxa-nonprod-work-files-229251310592"
+    )
+    error_message = "work-api stores documents in its own bucket."
+  }
 }
 
 # Without "work" in db_bootstrap_products, db-admin never reads a Work bundle (the pin needs both).
