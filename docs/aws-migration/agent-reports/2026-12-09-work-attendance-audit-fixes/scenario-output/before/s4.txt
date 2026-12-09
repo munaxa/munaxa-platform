@@ -1,0 +1,14 @@
+S22a same key twice: same id / alreadyRecorded [true,true]
+S22b 08:00 key + 08:00 gate-2 + out          {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"missing_clock_out:blocking","events":3}
+S22c no key, same device resend 20s later    [true,true]
+S22d +30s second press same device (window 60s) {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"missing_clock_out:blocking","events":3}
+K1 same key, other employee: returned employment = first? [true,true]
+K2 same key, same emp, different kind (out) swallowed? [true,true]
+S23 out-of-order arrival                     {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+S24 offline event stored                     {"attendanceDate":"2026-05-04","occurredAt":"2026-05-05T05:00:00.000Z","skew":-54000}
+S24 offline clock-out next morning, D        {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":1440,"brk":0,"paidBrk":0,"reg":540,"ot":900,"unpaid":0,"abs":0,"leave":"none/0","exc":"overtime_candidate:information:900","events":2}
+S24b offline in uploaded 6 min later         {"stored":"2026-05-04T05:06:00.000Z","date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":534,"brk":0,"paidBrk":0,"reg":534,"ot":0,"unpaid":0,"abs":6,"leave":"none/0","exc":"late_arrival:warning:6","events":2}
+S25 punch before start date accepted?        "2026-05-11"
+S25 day before employment start              {"date":"2026-05-11","kind":"rest","state":"calculated","exp":0,"worked":14880,"brk":0,"paidBrk":0,"reg":0,"ot":14880,"unpaid":0,"abs":0,"leave":"none/0","exc":"unscheduled_attendance:warning,overtime_candidate:information:14880","events":2}
+S26 punch after end date                     {"kind":"conflict","reason":"employment_ended"}
+S26b punch 01:30 Amman 21 May (22:30Z 20 May) {"accepted":true,"date":"2026-05-21"}

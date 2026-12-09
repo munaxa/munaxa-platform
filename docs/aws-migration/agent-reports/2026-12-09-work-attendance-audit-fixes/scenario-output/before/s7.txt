@@ -1,0 +1,3 @@
+IMP import result                            {"batchId":"019df75d-9a80-7000-b9ff-dbea4579bb45","submitted":2,"created":2,"skipped":0,"failures":[]}
+IMP imported yesterday 08:00-17:00           {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":540,"leave":"none/0","exc":"late_arrival:warning:1680","events":2}
+IMP stored occurredAt                        [["clock_in","2026-05-05T09:00:00.000Z","2026-05-04T05:00:00.000Z"],["clock_out","2026-05-05T09:00:00.000Z","2026-05-04T14:00:00.000Z"]]

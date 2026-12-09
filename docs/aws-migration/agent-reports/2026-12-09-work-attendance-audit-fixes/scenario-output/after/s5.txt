@@ -1,0 +1,21 @@
+S27 assign 2nd schedule while 1st open-ended {"kind":"conflict","reason":"assignment_overlaps"}
+S27 day on 05-04 (old)                       {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+S27 day on 05-11                             {"date":"2026-05-11","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"late_arrival:warning:120","events":2}
+S28 approve                                  {"attendanceDayId":"019df15b-8480-7001-a4bf-97aa02f20c43","employmentId":"01a25cd0-ce10-7000-873f-3898304eb846","attendanceDate":"2026-05-04","state":"approved"}
+S28 approved day                             {"date":"2026-05-04","kind":"working","state":"approved","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+S28a explicit recalc of approved unchanged day {"examined":1,"recalculated":0,"unchanged":1,"failures":[]}
+S28a state after                             "approved "
+S28 re-approve                               {"kind":"rejected","reason":"attendance.rejection.day_transition_not_permitted"}
+S28 HR amend out 17:00->18:00 after approval "applied"
+S28 day after correction                     {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":600,"brk":0,"paidBrk":0,"reg":540,"ot":60,"unpaid":0,"abs":0,"leave":"none/0","exc":"overtime_candidate:information:60","events":3}
+S29 freeze (1 of 3 days approved)            {"kind":"conflict","reason":"days_not_approved"}
+S29 approved day after freeze                "approved"
+S29 correction on LOCKED day                 "applied"
+S29 locked day after correction              {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":660,"brk":0,"paidBrk":0,"reg":540,"ot":120,"unpaid":0,"abs":0,"leave":"none/0","exc":"overtime_candidate:information:120","events":3}
+S29 re-freeze                                {"kind":"conflict","reason":"days_not_approved"}
+S29 snapshots                                []
+FZ freeze with open missing_clock_out        {"kind":"conflict","reason":"days_not_approved"}
+S30a no schedule, 01:30 Amman filed under    "2026-05-03 zone UTC"
+S30a no-schedule day 05-03                   {"date":"2026-05-03","kind":"unscheduled","state":"calculated","exp":0,"worked":480,"brk":0,"paidBrk":0,"reg":0,"ot":480,"unpaid":0,"abs":0,"leave":"none/0","exc":"unscheduled_attendance:warning,overtime_candidate:information:480","events":2}
+S30a no-schedule day 05-04                   {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S30a working-days for unscheduled employee   "unscheduled,unscheduled,unscheduled,unscheduled,unscheduled,unscheduled,unscheduled"

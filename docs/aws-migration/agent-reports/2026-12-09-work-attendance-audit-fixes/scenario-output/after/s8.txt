@@ -1,0 +1,16 @@
+S13 open-expected-days                       {"employments":1,"opened":1,"calculated":1}
+S13 absent no-leave D                        {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":540,"leave":"none/0","exc":"absent_unexplained:warning","events":0}
+S14 absent leave unknown                     {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":540,"leave":"unknown/0","exc":"absence_pending_explanation:warning","events":0}
+S15 full-day leave, no punch                 {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":0,"leave":"applied/540","exc":"","events":0}
+S13c open Fri 05-08 (rest)                   {"employments":1,"opened":0,"calculated":0}
+S13c rest day                                {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S25 day before employment start              {"date":"2026-05-11","kind":"unscheduled","state":"calculated","exp":0,"worked":540,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"invalid_punch:blocking","events":2}
+S26b punch 01:30 Amman 21 May after end      {"accepted":true,"date":"2026-05-21"}
+S29 approvals                                ["approved","approved","approved"]
+S29 freeze (all approved)                    {"seq":1,"worked":1620,"unapproved":0}
+S29 frozen day state                         "locked"
+S29 correction on frozen day                 {"kind":"rejected","reason":"attendance.rejection.day_locked"}
+S29 explicit recalc of frozen day            {"examined":1,"recalculated":0,"unchanged":1,"failures":[]}
+S29 frozen day after                         {"date":"2026-05-04","kind":"working","state":"locked","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+FZ2 freeze with a no-show day                {"kind":"conflict","reason":"days_not_approved"}
+FZ2 no-show day now exists                   {"date":"2026-05-04","kind":"working","state":"calculated","exp":540,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":540,"leave":"none/0","exc":"absent_unexplained:warning","events":0}
