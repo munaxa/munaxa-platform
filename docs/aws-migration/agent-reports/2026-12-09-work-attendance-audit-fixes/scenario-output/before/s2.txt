@@ -1,0 +1,29 @@
+S11 night: clock_out filed under             "2026-05-05"
+S11 night D                                  {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"missing_clock_out:blocking","events":1}
+S11 night D+1                                {"date":"2026-05-05","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"early_departure:warning:1440,missing_clock_in:blocking","events":1}
+F1b 23:30-07:30 D                            {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"missing_clock_out:blocking","events":1}
+F1b D+1                                      {"date":"2026-05-05","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"early_departure:warning:1440,missing_clock_in:blocking","events":1}
+F1c consecutive D+1                          {"date":"2026-05-05","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"early_departure:warning:1440,missing_clock_in:blocking,missing_clock_out:blocking","events":2}
+F1d HR adds 06:00 out for D: result          {"correctionId":"019dfc4d-0800-7000-87ff-f829ab7b2646","state":"applied","resultingEventId":"019dfc4d-0800-7001-93bf-e44f69751443"}
+F1d after correction D                       {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"missing_clock_out:blocking","events":1}
+F1d after correction D+1                     {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S12 night+break D                            {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"missing_clock_out:blocking,missing_clock_out:blocking","events":2}
+S12 night+break D+1                          {"date":"2026-05-05","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"early_departure:warning:1440,missing_clock_in:blocking,invalid_punch:warning","events":2}
+S12b break 02:00 D                           {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"missing_clock_out:blocking","events":1}
+S12b D+1                                     {"date":"2026-05-05","kind":"working","state":"calculated","exp":480,"worked":0,"brk":0,"paidBrk":0,"reg":0,"ot":0,"unpaid":0,"abs":480,"leave":"none/0","exc":"early_departure:warning:1440,missing_clock_in:blocking,invalid_punch:warning,invalid_punch:warning","events":3}
+S13 absent no-leave D (no punch => no day?)  {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S13b reconcile-leave result                  {"employmentId":"01a25cce-beed-7000-bbff-a1d59dff4440","from":"2026-05-04","to":"2026-05-04","leaveKnown":true,"datesAffected":0,"daysMarked":0}
+S13b absent no-leave D                       {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S14 absent leave unknown                     {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S15 full-day leave, first calc               {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+/tmp/audit/scripts/lib.ts:8
+export const must = <T,>(r: any, what: string): T => { if (!r.ok) throw new Error(`${what}: ${JSON.stringify(r.error)}`); return r.value; };
+                                                                        ^
+
+Error: recalc: {"kind":"not_found","resource":"attendance day"}
+    at must (/tmp/audit/scripts/lib.ts:8:73)
+    at recalc (/tmp/audit/scripts/lib.ts:71:69)
+    at async <anonymous> (/tmp/audit/scripts/s2.ts:49:5)
+    at async <anonymous> (/tmp/audit/scripts/s2.ts:4:1)
+
+Node.js v22.23.5

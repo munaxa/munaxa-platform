@@ -1,0 +1,29 @@
+S11 night: clock_out filed under             "2026-05-04"
+S11 night D                                  {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":480,"brk":0,"paidBrk":0,"reg":480,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+S11 night D+1                                {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+F1b 23:30-07:30 D                            {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":480,"brk":0,"paidBrk":0,"reg":480,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+F1b D+1                                      {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+F1c consecutive D+1                          {"date":"2026-05-05","kind":"working","state":"calculated","exp":480,"worked":480,"brk":0,"paidBrk":0,"reg":480,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+F1d HR adds 06:00 out for D: result          {"correctionId":"019dfc4d-0800-7000-b5ff-7a26af400f48","state":"applied","resultingEventId":"019dfc4d-0800-7001-bd3f-4449bbd90f49"}
+F1d after correction D                       {"date":"2026-05-04","kind":"working","state":"calculated","exp":480,"worked":480,"brk":0,"paidBrk":0,"reg":480,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
+F1d after correction D+1                     {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S12 night+break D                            {"date":"2026-05-04","kind":"working","state":"calculated","exp":450,"worked":450,"brk":30,"paidBrk":0,"reg":450,"ot":0,"unpaid":30,"abs":0,"leave":"none/0","exc":"","events":4}
+S12 night+break D+1                          {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S12b break 02:00 D                           {"date":"2026-05-04","kind":"working","state":"calculated","exp":450,"worked":450,"brk":30,"paidBrk":0,"reg":450,"ot":0,"unpaid":30,"abs":0,"leave":"none/0","exc":"","events":4}
+S12b D+1                                     {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S13 absent no-leave D (no punch => no day?)  {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S13b reconcile-leave result                  {"employmentId":"01a25cd0-c931-7000-a0ff-7c96ac5ad743","from":"2026-05-04","to":"2026-05-04","leaveKnown":true,"datesAffected":0,"daysMarked":0}
+S13b absent no-leave D                       {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S14 absent leave unknown                     {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+S15 full-day leave, first calc               {"missing":true,"error":{"kind":"not_found","resource":"attendance day"}}
+/tmp/after/scripts/lib.ts:8
+export const must = <T,>(r: any, what: string): T => { if (!r.ok) throw new Error(`${what}: ${JSON.stringify(r.error)}`); return r.value; };
+                                                                        ^
+
+Error: recalc: {"kind":"not_found","resource":"attendance day"}
+    at must (/tmp/after/scripts/lib.ts:8:73)
+    at recalc (/tmp/after/scripts/lib.ts:71:69)
+    at async <anonymous> (/tmp/after/scripts/s2.ts:49:5)
+    at async <anonymous> (/tmp/after/scripts/s2.ts:4:1)
+
+Node.js v22.23.5

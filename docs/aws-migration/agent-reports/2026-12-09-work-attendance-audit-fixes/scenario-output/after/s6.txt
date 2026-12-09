@@ -1,0 +1,22 @@
+F6 roundMinutes:
+  down/1: 527->527 532->532 547->547 7->7 8->8
+  down/5: 527->525 532->530 547->545 7->5 8->5
+  down/10: 527->520 532->530 547->540 7->0 8->0
+  down/15: 527->525 532->525 547->540 7->0 8->0
+  up/1: 527->527 532->532 547->547 7->7 8->8
+  up/5: 527->530 532->535 547->550 7->10 8->10
+  up/10: 527->530 532->540 547->550 7->10 8->10
+  up/15: 527->540 532->540 547->555 7->15 8->15
+  nearest/1: 527->527 532->532 547->547 7->7 8->8
+  nearest/5: 527->525 532->530 547->545 7->5 8->10
+  nearest/10: 527->530 532->530 547->550 7->10 8->10
+  nearest/15: 527->525 532->525 547->540 7->0 8->15
+F6 in 08:07 out 17:14 raw=547 nearest/15     {"worked":540,"reg":540,"ot":0,"abs":0,"rawStored":["rawWorkedMinutes"]}
+F6 in 08:07 out 17:00 raw=533 up/15          {"worked":540,"abs":0,"late":["late_arrival:7"]}
+F6 out 17:08 raw=548 nearest/15 (8 min OT rounds into 15) {"worked":555,"ot":15}
+S30 London DST night (domain, both punches given) {"start":"2026-03-28T22:00:00.000Z","end":"2026-03-29T05:00:00.000Z","worked":420,"exp":480,"abs":60}
+S30 London autumn night                      {"worked":540,"exp":480,"ot":60}
+S30 Amman offsets Jan/Jul 2026 (no DST expected) [180,180]
+S27 before change, 05-11 (old 08-17)         {"date":"2026-05-11","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"late_arrival:warning:120","events":2}
+S27 end + assign results                     [1,1]
+S27 after change, 05-11 (new 10-19)          {"date":"2026-05-11","kind":"working","state":"calculated","exp":540,"worked":540,"brk":0,"paidBrk":0,"reg":540,"ot":0,"unpaid":0,"abs":0,"leave":"none/0","exc":"","events":2}
