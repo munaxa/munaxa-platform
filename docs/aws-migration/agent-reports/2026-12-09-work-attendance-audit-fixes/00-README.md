@@ -39,6 +39,18 @@ Payroll reads attendance only when a period is frozen, and a freeze now needs ev
 1. `open-expected-days` handed the recalculation a day version that the store did not hold, so the day stayed "pending" and the error was swallowed. It now recalculates the stored rows. A test was added (`expected-days.test.ts`).
 2. A punch before the start date was flagged, but its minutes still counted as regular or overtime. Days outside the employment now give 0 payable minutes.
 
+## Security review (first pass at f21450e: 0 Critical, 1 High, 1 Medium, 3 Low)
+
+All fixed in `012a5a7` except L-3, which was accepted:
+
+- **H-1.** An employee's own punch marked "offline" could carry any time up to 7 days back with no review. Payroll now deducts absence, so that was a way to change pay. Now a phone, browser or API punch is believed for 24 hours at most. Whenever its own time is used beyond the clock tolerance, the day gets a **blocking** `clock_skew` review showing how far off it was. Device and file imports are unchanged.
+- **M-1.** An HR officer could enter or import punches for their own employment, which skipped the correction flow. These are now refused (`own_punch_after_the_fact`).
+- **L-1.** The database trigger now freezes every column of a punch except bookkeeping. Location may only be erased.
+- **L-2.** A correction's time must fall within its attendance day, from 12 hours before it starts to 12 hours after it ends.
+- **L-3 (accepted).** A retry that straddles the deploy can store a punch twice, because the key format changed.
+
+The re-review result is added when it arrives.
+
 ## Remaining behaviour to know
 
 - A correction that HR makes on an **approved but not yet frozen** day sends the day back to "calculated", and HR approves it again. Frozen days refuse corrections.
