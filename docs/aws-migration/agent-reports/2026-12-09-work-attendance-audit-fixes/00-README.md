@@ -3,7 +3,7 @@
 - **Date:** 9 Dec 2026
 - **Asked by:** Tamer. He asked for a read-only audit first (report in `audit/`), then picked **"Fix everything in the report"** on the decision card.
 - **Code:** [munaxa-work#145](https://github.com/munaxa/munaxa-work/pull/145), branch `claude/project-thread-gy57dp`, based on main `216e782` (which already includes the payroll fixes in work#144).
-- **Status:** PR open. Security review requested. It merges after the review comes back clean. Not deployed, and Testing stays off.
+- **Status:** Security review clean (0 Critical, High or Medium). work#145 merges once CI is green. Not deployed, and Testing stays off.
 
 ## Verdict
 
@@ -49,7 +49,9 @@ All fixed in `012a5a7` except L-3, which was accepted:
 - **L-2.** A correction's time must fall within its attendance day, from 12 hours before it starts to 12 hours after it ends.
 - **L-3 (accepted).** A retry that straddles the deploy can store a punch twice, because the key format changed.
 
-The re-review result is added when it arrives.
+**Re-review at `5d60eac`:** H-1, M-1, L-1 and L-2 were verified fixed, and L-3 was accepted. That leaves 0 open Critical, High or Medium findings. Review report: [platform#408](https://github.com/munaxa/munaxa-platform/pull/408), folder `2026-12-09-work-attendance-audit-fixes-security-review/`.
+
+CI fixes after the first push: 9 files were split to meet the line budgets, the new columns were mirrored in `prisma/schema.prisma` (migration drift check), and the calculation and policy types were moved into their own files to break import cycles.
 
 ## Remaining behaviour to know
 
