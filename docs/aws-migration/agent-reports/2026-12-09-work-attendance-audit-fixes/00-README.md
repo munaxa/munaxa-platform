@@ -3,7 +3,7 @@
 - **Date:** 9 Dec 2026
 - **Asked by:** Tamer. He asked for a read-only audit first (report in `audit/`), then picked **"Fix everything in the report"** on the decision card.
 - **Code:** [munaxa-work#145](https://github.com/munaxa/munaxa-work/pull/145), branch `claude/project-thread-gy57dp`, based on main `216e782` (which already includes the payroll fixes in work#144).
-- **Status:** Security review clean (0 Critical, High or Medium). work#145 merges once CI is green. Not deployed, and Testing stays off.
+- **Status:** **MERGED** as munaxa-work `9956472` after a clean security review (0 Critical, High or Medium) and green CI. Not deployed, and Testing stays off.
 
 ## Verdict
 
