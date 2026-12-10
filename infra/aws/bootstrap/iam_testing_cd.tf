@@ -55,7 +55,7 @@ variable "testing_cd_task_roles" {
     "munaxa-nonprod-identity-bootstrap-execution", "munaxa-nonprod-identity-execution", "munaxa-nonprod-identity-migrate-execution",
     "munaxa-nonprod-school-admin-execution", "munaxa-nonprod-school-api-execution", "munaxa-nonprod-school-api-task",
     "munaxa-nonprod-school-migrate-execution", "munaxa-nonprod-school-provision-execution", "munaxa-nonprod-work-admin-execution",
-    "munaxa-nonprod-work-api-execution", "munaxa-nonprod-work-demo-execution", "munaxa-nonprod-work-migrate-execution",
+    "munaxa-nonprod-work-api-execution", "munaxa-nonprod-work-api-task", "munaxa-nonprod-work-demo-execution", "munaxa-nonprod-work-migrate-execution",
     "munaxa-nonprod-work-employee-portal-execution", "munaxa-nonprod-work-manager-portal-execution",
   ]
 
