@@ -4,70 +4,47 @@
   "changes": [
     {
       "address": "aws_s3_bucket.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_s3_bucket_cors_configuration.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_s3_bucket_lifecycle_configuration.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_s3_bucket_ownership_controls.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_s3_bucket_policy.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_s3_bucket_public_access_block.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_s3_bucket_server_side_encryption_configuration.files[\"work\"]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "aws_vpc_endpoint.s3",
-      "actions": [
-        "update"
-      ]
+      "actions": ["update"]
     },
     {
       "address": "module.work_api[0].aws_ecs_task_definition.this",
-      "actions": [
-        "delete",
-        "create"
-      ]
+      "actions": ["delete", "create"]
     },
     {
       "address": "module.work_api[0].aws_iam_role.task[0]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     },
     {
       "address": "module.work_api[0].aws_iam_role_policy.task[0]",
-      "actions": [
-        "create"
-      ]
+      "actions": ["create"]
     }
   ]
 }
