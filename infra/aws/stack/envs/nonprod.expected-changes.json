@@ -1,10 +1,73 @@
 {
   "root": "stack-nonprod",
-  "intent": "WEBSITES SIGN OUT AFTER 1 HOUR WITHOUT USE IN TESTING (owner decision 7 Dec 2026, card in the Work owner-test thread; was Identity's 15 minute default). Sets identity_session_idle_timeout = \"1h\", which adds SESSION_IDLE_TIMEOUT=1h to the Identity task's plain environment (and to the Stage E task manifest, nonprod.stage-e-tasks.json and e1-task-guard.py). Phone app sessions keep their own 8 hours. Apply while Testing is down, with the owner's approval click, before the next up. = 1 task definition replaced, nothing created or destroyed. No IAM, service, ALB or secret change.",
+  "intent": "WORK DOCUMENTS BUCKET IN TESTING (platform#402, owner's 9 Dec fix list: company and employee documents). Creates the private bucket munaxa-nonprod-work-files-<account> with its CORS, lifecycle, ownership, policy, public access block and encryption; adds it to the S3 gateway endpoint policy; gives work-api its own task role (s3:PutObject/GetObject on tenants/* of that bucket only) and DOCUMENTS_STORAGE=s3, which replaces the work-api task definition. Apply while Testing is down, with the owner's approval click, before the 10 Dec up. = 9 created, 1 updated, 1 task definition replaced, nothing destroyed.",
   "changes": [
     {
-      "address": "module.identity[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
+      "address": "aws_s3_bucket.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_s3_bucket_cors_configuration.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_s3_bucket_lifecycle_configuration.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_s3_bucket_ownership_controls.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_s3_bucket_policy.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_s3_bucket_public_access_block.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_s3_bucket_server_side_encryption_configuration.files[\"work\"]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "aws_vpc_endpoint.s3",
+      "actions": [
+        "update"
+      ]
+    },
+    {
+      "address": "module.work_api[0].aws_ecs_task_definition.this",
+      "actions": [
+        "delete",
+        "create"
+      ]
+    },
+    {
+      "address": "module.work_api[0].aws_iam_role.task[0]",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.work_api[0].aws_iam_role_policy.task[0]",
+      "actions": [
+        "create"
+      ]
     }
   ]
 }
