@@ -1,49 +1,49 @@
 {
   "root": "stack-nonprod",
-  "intent": "WORK DOCUMENTS BUCKET IN TESTING (platform#402, owner's 9 Dec fix list: company and employee documents). Creates the private bucket munaxa-nonprod-work-files-<account> with its CORS, lifecycle, ownership, policy, public access block and encryption; adds it to the S3 gateway endpoint policy; gives work-api its own task role (s3:PutObject/GetObject on tenants/* of that bucket only) and DOCUMENTS_STORAGE=s3, which replaces the work-api task definition. Apply while Testing is down, with the owner's approval click, before the 10 Dec up. = 9 created, 1 updated, 1 task definition replaced, nothing destroyed.",
+  "intent": "REPAIR AFTER THE 10 DEC TESTING DEPLOY HALF-APPLIED (run 48481738518: iam:PassRole denied for the new work-api task role, fixed in platform#410). That run replaced 10 task definitions with the newest images and removed work-api's task definition from the state without creating the new one, and it recorded no pins. This apply uses the recorded (older) pins: it puts those 10 task definitions back to the recorded images and creates the work-api task definition, so the state matches the pins again. The next Testing deploy then replaces all 11 with the newest images as usual. = 1 task definition created, 10 replaced, nothing else. No IAM, service, ALB, bucket or secret change.",
   "changes": [
     {
-      "address": "aws_s3_bucket.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_s3_bucket_cors_configuration.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_s3_bucket_lifecycle_configuration.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_s3_bucket_ownership_controls.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_s3_bucket_policy.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_s3_bucket_public_access_block.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_s3_bucket_server_side_encryption_configuration.files[\"work\"]",
-      "actions": ["create"]
-    },
-    {
-      "address": "aws_vpc_endpoint.s3",
-      "actions": ["update"]
-    },
-    {
-      "address": "module.work_api[0].aws_ecs_task_definition.this",
+      "address": "aws_ecs_task_definition.identity_bootstrap[0]",
       "actions": ["delete", "create"]
     },
     {
-      "address": "module.work_api[0].aws_iam_role.task[0]",
-      "actions": ["create"]
+      "address": "aws_ecs_task_definition.identity_probe[0]",
+      "actions": ["delete", "create"]
     },
     {
-      "address": "module.work_api[0].aws_iam_role_policy.task[0]",
+      "address": "aws_ecs_task_definition.work_demo_account[0]",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "aws_ecs_task_definition.work_demo_loader[0]",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.identity[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.migrate[\"identity\"].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.migrate[\"work\"].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.work_admin[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.work_portal[\"work-employee-portal\"].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.work_portal[\"work-manager-portal\"].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
+    {
+      "address": "module.work_api[0].aws_ecs_task_definition.this",
       "actions": ["create"]
     }
   ]
