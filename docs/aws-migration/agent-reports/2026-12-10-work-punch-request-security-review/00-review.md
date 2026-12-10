@@ -30,10 +30,10 @@
 
 ## Findings
 
-### L-1 (Low) Request limits are checked, not enforced by the database
+### L-1 (Low, ACCEPTED by the builder) Request limits are checked, not enforced by the database
 "One open request per day and punch" and "5 a month" are read and then inserted with no lock or unique index, so two parallel requests can both pass. HR still decides each one. Fix option: a partial unique index on open employee requests, or a row lock on the employment. Follow-up is fine.
 
-### L-2 (Low) The own-day check on a decision fails open and covers the primary job only
+### L-2 (Low, FIXED in `986edca` for the outage case) The own-day check on a decision fails open and covers the primary job only
 The decider's own employment comes from Identity's primary-employment lookup, and any error answers "none". During an Identity error, or for a second (non-primary) job, an HR officer could decide a request a colleague filed on the officer's day. This needs two HR people acting together or an outage; self-approval stays refused. Fix option: refuse the decision when the lookup fails.
 
 ### I-1 (Info) 200-row window for the limit count
@@ -44,6 +44,13 @@ A phone with a mock-location app can pass the area check. Same residual as the g
 
 ### I-3 (Info) Employee website falls back to UTC
 If reading `/me/attendance` fails, the website reads the typed time as UTC. The server's "time belongs to the day" check bounds this, and HR sees the time before approving.
+
+## Follow-up (10 Dec, 13:20 UTC)
+
+- **L-2 fixed in work#151 `986edca`**, checked by the reviewer. The audience now has `ownEmploymentChecked()`, which answers `null` when Identity cannot be read. An HR decision and a direct correction then refuse with `own_employment_unknown` (fail closed), and a test covers it. The API wiring (`attendance.composition.ts`) uses the class that implements it. Covering only the primary job stays as an accepted residual.
+- **L-1 accepted** by the building thread as a residual: the worst case is a few extra requests, all still waiting for HR.
+- identity#76 `bcfaa46` only updates an integration test for the HR officer's new approve grant. work#151 also merged main (`09df48d`, locale conflicts only).
+- Open after follow-up: 0 Critical, 0 High, 0 Medium; L-1 and the primary-job part of L-2 accepted.
 
 ## Roles (identity#76)
 
