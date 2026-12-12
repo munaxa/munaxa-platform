@@ -4,7 +4,7 @@
 - Reviewed: munaxa-work#154 at `a66c8a0` (branch `claude/project-thread-ijcbxa`), ADR-0100
 - Scope: provident fund tables `payroll_provident_fund` and `payroll_provident_member` (migration `20261212200000_payroll_provident_fund`, new column `payroll_input_snapshot.provident_facts`); `GET/PUT /payroll/provident-fund` and `PUT /payroll/employments/{id}/provident-fund`; the provident deduction line and journal lines; admin "Add an allowance" with the new class `jo.site_allowance` (outside Social Security); Jordan monthly income tax and national contribution switched to the yearly brackets ÷ 12.
 - Checked: authorization and tenant isolation, salary data exposure, money correctness (fils rounding, SSC base, double counting, finalize and reversal), audit trail, migration safety.
-- Result: **0 Critical, 0 High, 0 Medium, 4 Low, 6 Info.** Findings sent to the building thread; the re-review follows in `01-re-review.md`. The reviewer does not merge work#154.
+- Result: **0 Critical, 0 High, 0 Medium, 4 Low, 6 Info.** Findings sent to the building thread; all 4 fixed in `3098355`, see `01-re-review.md` (0 open). The reviewer does not merge work#154.
 
 ## Findings
 
