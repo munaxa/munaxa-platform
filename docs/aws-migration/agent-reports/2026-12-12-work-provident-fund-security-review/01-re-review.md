@@ -16,3 +16,13 @@
 - I-7 A fund change that commits at the same moment as a finalize is not serialized with it (recording a change does not take the finalize lock). The result is the same as a change made just after finalize: it applies from the next calculation. Accepted, no action.
 - New queries filter on `tenant_id` and stay under forced row-level security; the new view fields carry no pay amounts.
 - Builder's local checks: payroll 159/159, API payroll 65/65 (PostgreSQL), admin reports + payroll 175/175, typecheck + lint 87/87. CI was running on `3098355` at the time of this re-review.
+
+## Second commit: `d1678bd` (13th salary setting, tax kept to the fils, admin build fix)
+
+Reviewed on request of the building thread. **No new findings above Info; 0 open.**
+
+- **13th/14th salary setting.** New column `payroll_group.extra_salaries_per_year` (smallint, default 0, check 0 to 12; migration `20261212210000` is an `ADD COLUMN ... DEFAULT` plus a check, safe on existing rows). Changed only through the existing `payroll.amend-group` command (`payroll.manage`, behind the salary role, `expectedVersion` required, DTO 0 to 12, domain check `extra_salaries_invalid`) via `PATCH /payroll/groups/{id}/extra-salaries`. The admin server action only forwards the form; the API checks value and version.
+- **Money.** The Jordan pack adds basic × extra ÷ 12 (half-up to the fils, integer arithmetic) to a Social Security wage it **derives** from this month's pay; a year wage recorded on the payroll profile still wins, and the minimum-wage floor and ceiling are applied afterwards as before. The trace shows rule `JO-SSC-034` with the figures, so a payslip explains itself.
+- **Tax.** The yearly taxable income is no longer rounded down to the dinar before the brackets (to match the accountant's slips). The effect is at most a few fils a month; the trace text was updated to match. Whether the annual return needs the dinar rounding is for the accountant (Info).
+- I-8 A change to a pay group setting (this one, like the existing overtime base and rounding settings) after a run is calculated is not rechecked at finalize. Pre-existing pattern, not introduced here; noted for a later hardening pass.
+- `ALLOWANCE_TREATMENTS` moved out of the `'use server'` file: build fix only, no behaviour change.
