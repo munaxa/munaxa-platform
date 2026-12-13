@@ -12,7 +12,7 @@ light mode but not in dark mode. Owner asked whether this would mean two bars: n
 - Keep the app openable without the server; bar at the top; every action off while offline. [V]
 - No offline punching stays as decided on 10 Dec 2026. [V]
 
-## What changed: munaxa-work#161
+## What changed: munaxa-work#161 (MERGED `203bc5a`)
 
 PR: https://github.com/munaxa/munaxa-work/pull/161 (Android and iPhone app only; no server change).
 
