@@ -50,3 +50,18 @@ transaction, tenant set for org munaxa-group); nothing was changed.
 
 No code or data change was made or is needed. If Yazan is meant to pay tax in the test, HR untick
 "claims dependants exemption" (or the certificate) on his payroll profile and calculate again.
+
+## Follow-up: Reem (owner asked "What about Reem?", 13 Dec 08:56 UTC)
+
+**[V] Reem pays income tax: JOD 3.500 a month.** Same read-only check.
+
+- Reem Haddadin, EMP-2023-000004, active since 6 Aug 2023.
+- Pay: basic 650 + housing 130 + transport 40 = **820 a month, 9,840 a year**.
+- Payroll profile v1 (5 Dec): resident Jordanian, **no dependants exemption** (no family certificate),
+  so only the personal 9,000 is tax-free.
+- Taxable: 9,840 - 9,000 = 840 a year; 5% = 42 a year = **3.500 a month**. SSC 7.5% x 820 = 61.500.
+  Net 820 - 61.500 - 3.500 = **755.000**. All 6 of her payslips show exactly this; no exceptions.
+- The new yearly method (work#154) gives the same 3.500.
+
+The difference from Yazan is the family exemption: Yazan has it (18,000 tax-free, above his
+17,040 pay), Reem does not (9,000 tax-free, below her 9,840 pay).
