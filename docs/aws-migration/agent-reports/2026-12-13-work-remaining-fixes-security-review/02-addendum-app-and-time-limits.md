@@ -17,4 +17,6 @@ Result: **no new findings.** Info I-5: two people saving a first limit for the s
 
 ## Final totals for munaxa-work#160
 
+Later commits `49fea53` (formatting) and `6c73c1c` (step time-limit store types moved to their own file to break an import cycle) were checked: no logic change.
+
 0 Critical, 0 High, 1 Medium (fixed), 1 Low (fixed), 5 Info. **0 open Critical/High/Medium/Low.** The reviewer did not merge work#160.
