@@ -1,0 +1,45 @@
+import { DEFAULT_PROFILE, jordanCountryRules } from '@work/country-packs';
+import { calculateEmployment } from '@work/payroll-domain';
+import { describe, it, expect } from 'vitest';
+import { writeFileSync } from 'node:fs';
+
+const jod = (fils: bigint) => ({ amountMinor: fils, currencyCode: 'JOD', currencyExponent: 3 });
+// Same rounding as apps/admin/src/compensation/bonus.ts timesOf
+const timesOf = (base: bigint, h: bigint) => (base * h * 2n + 100n) / 200n;
+const BONUS = timesOf(1_000_000n, 250n);
+
+const run = (treatment: string, sscWage?: bigint) => {
+  const snapshot: any = {
+    employmentId: 'e1', capturedAt: new Date('2026-12-31T00:00:00Z'),
+    employment: { employmentId: 'e1', status: 'active', startDate: '2020-03-01', employmentTypeCode: 'full_time', version: 1 },
+    compensation: { currencies: [{ currencyCode: 'JOD', currencyExponent: 3,
+      recurring: [{ componentId: 'basic', componentCode: 'basic', kind: 'base', payrollTreatmentCode: 'jo.basic',
+        proratable: true, amount: jod(1_000_000n), effectiveFrom: '2026-01-01', partialPeriod: false }],
+      oneTime: [{ oneTimeId: 'b1', componentId: 'bonus', componentCode: 'bonus', payrollTreatmentCode: treatment,
+        amount: jod(BONUS), payableOn: '2026-12-31' }] }],
+      inputsDigest: 'd', calculationVersion: 1 },
+  };
+  const port = jordanCountryRules({ profileFor: () => ({ ...DEFAULT_PROFILE,
+    ...(sscWage === undefined ? {} : { ssc: { ...DEFAULT_PROFILE.ssc, contributionWages: [{ year: 2026, wageMinor: sscWage }] } }) }) });
+  const out: any = calculateEmployment({
+    period: { periodStart: '2026-12-01', periodEnd: '2026-12-31' }, snapshot,
+    policy: { basis: 'calendar_days', rounding: 'half-up', permittedCurrencies: ['JOD'], countryCode: 'JO' },
+    definitions: [{ deductionDefinitionId: 'other', payrollGroupId: 'g1', code: 'other-deductions',
+      name: { en: 'Other deductions', ar: 'اقتطاعات أخرى' }, deductionSource: 'voluntary', payrollTreatmentCode: 'voluntary',
+      basis: 'fixed_amount', fixedAmount: jod(34_000n), roundingMode: 'half-up', priority: 100, active: true, version: 1 }] as any,
+    countryRules: port, payrollRunId: 'run-1', identifier: (k: string, s: number) => `${k}#${s}`,
+  } as any);
+  return out;
+};
+
+describe('bonus month', () => {
+  for (const t of ['jo.variable_bonus', 'jo.annual_grant']) {
+    it(t, () => {
+      const out = run(t);
+      expect(out.ok).toBe(true);
+      const r = out.value.results[0];
+      const dump = JSON.stringify({ exceptions: out.value.exceptions, result: r }, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2);
+      writeFileSync(`/tmp/vt/out-${t}.json`, dump);
+    });
+  }
+});
