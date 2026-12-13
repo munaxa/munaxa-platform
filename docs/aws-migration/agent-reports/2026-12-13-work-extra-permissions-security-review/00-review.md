@@ -45,4 +45,4 @@ Fix sent: carry the page on Roles tab links with a pager, and word counts as "on
 - I-5 The add-on roles exist in an organisation only after the next Work roles reseed.
 
 ## Re-check
-Pending the builder's L-1/L-2 commit; a re-review will be added as `01-re-review.md`.
+L-1, L-2 and I-4 fixed at work `3fb6c28`: see [01-re-review.md](01-re-review.md).
