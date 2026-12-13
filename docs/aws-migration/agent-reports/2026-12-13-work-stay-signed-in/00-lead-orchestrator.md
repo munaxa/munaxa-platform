@@ -32,7 +32,7 @@ fingerprint, always log in with the fingerprint." Later: "This for iOS and Andro
   home credential another organisation uses. Unblocking lifts only a block that this route made.
   Review L-4: a later staff or automatic disable is never lifted. [V]
 
-### munaxa-work#156 (Android and iPhone app, admin website, API)
+### munaxa-work#156 (MERGED `5827a0a`; Android and iPhone app, admin website, API)
 
 - iPhone keeps Keychain entries after the app is removed, so a reinstalled app would open signed in.
   On the first run of an iPhone install, the app now forgets what an earlier install left there and
@@ -63,6 +63,6 @@ Still open:
 - iPhone testers already on the sideloaded app are signed out **once** when they install the new
   version.
 - **Not deployed;** Testing stays off. At the next Testing start:
-  - Identity at or after `81ae0b7`, and Work at or after #156's merge commit;
+  - Identity at or after `81ae0b7`, and Work at or after `5827a0a`;
   - a new APK and `.ipa` (built automatically from main);
   - no migration and no role reseed.
