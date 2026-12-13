@@ -58,6 +58,14 @@ fix. [V]
 | Leave tab (New request faded) | ![](screenshots/no-connection-leave.png) | ![](screenshots/no-connection-leave-dark.png) |
 | New request choice (no wrap) | ![](screenshots/request-chooser.png) | ![](screenshots/request-chooser-ar.png) (Arabic) |
 
+On an iPhone-shaped screen (owner asked about the Dynamic Island): the bar's colour runs behind the
+island and the phone's clock, and its text starts below them (the bar respects the phone's safe area). [V]
+
+| | Light | Dark |
+|---|---|---|
+| iPhone top, English | ![](screenshots/island-no-connection.png) | ![](screenshots/island-no-connection-dark.png) |
+| iPhone top, Arabic | ![](screenshots/island-no-connection-ar.png) | ![](screenshots/island-no-connection-ar-dark.png) |
+
 ## Status
 
 - Not deployed. Testing stays off until Tamer says start. The next Android APK and iPhone build come
