@@ -71,6 +71,11 @@ never committed) and answers 403 to everyone else; Control requires Identity MFA
 allow-list. [OPERATOR-ACCESS.md](OPERATOR-ACCESS.md) §5. Cloudflare Access is an optional extra layer
 ([cloudflare-access.md](cloudflare-access.md)).
 
+**Cloudflare in front (optional, off):** `cloudflare_front` lets the ALB take connections from
+Cloudflare's ranges only, once the public hosts are proxied (orange cloud), and makes the apps count
+Cloudflare as a second proxy. Owner steps and the Testing certificate caveat:
+[cloudflare-front.md](cloudflare-front.md).
+
 **Isolation:** one database, one owner role and one runtime role per product; `CONNECT` revoked from
 `PUBLIC`; a secret bundle per service and per migration job; each execution role reads only its own
 bundle. Runtime roles are `NOBYPASSRLS`, so each product's RLS policies apply.
