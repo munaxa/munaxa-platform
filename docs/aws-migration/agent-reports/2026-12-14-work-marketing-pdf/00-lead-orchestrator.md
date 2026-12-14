@@ -42,10 +42,13 @@ Testing environment was started and no AWS call was made.
 
 ## LinkedIn post
 
-A formal LinkedIn post (text in the thread, picture `linkedin-post-image.jpg`, 1080x1350) was shown
-to the owner for approval. It is **not posted**: the
-Munaxa LinkedIn page (via Socialync) and Facebook/Instagram (via Metricool) are reachable, but
-nothing is published until the owner approves the exact text and picture.
+The owner asked for a smaller picture in LinkedIn's standard size and no mobile number, then wrote
+"Approved but replace it with the scheduled one for tomorrow" (14 Dec, 21:1x UTC). The approved post
+(picture `linkedin-post-1200x627.jpg`, 1200x627, text without the mobile number) is **scheduled** on the
+Munaxa LinkedIn page through Socialync for **16 Dec 2026 08:00 UTC (11:00 Amman)**, post id
+`RVS0CbLu2laUdPTnPLdn`. The post that was already in that slot (`L9K8I2CPRPVHwZHm7Uu2`, "Most HR teams do
+not have a people problem...") was cancelled. Nothing was posted to Facebook or Instagram.
+The PDF pages still show the mobile number 0790809686, as asked on 14 Dec.
 
 ## Files
 
