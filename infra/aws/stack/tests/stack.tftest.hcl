@@ -225,7 +225,7 @@ run "operator_ranges_alone_open_the_host" {
 run "the_alb_is_open_to_the_internet_without_cloudflare_front" {
   command = plan
   assert {
-    condition     = length(setsymmetricdifference(keys(aws_vpc_security_group_ingress_rule.alb), ["80", "443"])) == 0 && aws_vpc_security_group_ingress_rule.alb["443"].cidr_ipv4 == "0.0.0.0/0"
+    condition     = toset(keys(aws_vpc_security_group_ingress_rule.alb)) == toset(["80", "443"]) && aws_vpc_security_group_ingress_rule.alb["443"].cidr_ipv4 == "0.0.0.0/0"
     error_message = "Without cloudflare_front the ALB keeps its two internet rules, under their old keys."
   }
   assert {
