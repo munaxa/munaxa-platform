@@ -369,6 +369,12 @@ work_mobile_android_sha256 = [
   "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F",
 ]
 
+# Passkeys (14 Dec 2026, munaxa-identity#79/#81 ADR-0018, munaxa-work#168, munaxa-school#62; report
+# 2026-12-14-munaxa-passkeys): Identity's passkey routes, the Work Android app on its own screen with
+# the Testing key above, and the Work and operator hosts as related origins. Takes effect at the next
+# Testing start, with Identity at aff1e6b or later (not applied: Testing is off until the owner says start).
+identity_passkeys = true
+
 # Work push notifications (munaxa-work ADR-0089, work-push.tf; owner request and decision of 5 Dec
 # 2026, Firebase Cloud Messaging directly): work-api sends pushes for leave and claim requests and
 # approvals. The key is already in work-api version f3eaaee9 (pinned above), and Work images from
