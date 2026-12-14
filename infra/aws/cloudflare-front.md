@@ -70,6 +70,18 @@ changes, update the variable and apply.
 
 ## Limits to know
 
+- **Any Cloudflare customer can reach the ALB** (review 14 Dec, L-3). The ranges prove the
+  connection comes from Cloudflare, not from Munaxa's own zone: someone could point their own
+  Cloudflare site at the ALB and skip Munaxa's WAF rules (the apps' own checks and limits still
+  apply). The next step, when wanted: a Cloudflare Transform Rule that adds a secret header to
+  every request, and ALB rules that answer 403 without it (or ALB mutual TLS with Cloudflare's
+  Authenticated Origin Pulls certificate). Not built; it needs its own Terraform change.
+- **Operator ranges are trusted with the visitor address** (review 14 Dec, L-2). With the switch
+  on, the apps count two proxies, and a request from an operator range goes straight to the ALB,
+  so its sender could choose the address the apps see (`X-Forwarded-For`), for example in the sign-in
+  limiter and the logs. Only the operator's own ranges can do this. Leave `operator_cidrs` empty, or
+  proxy the operator host through Cloudflare Access too, if that is not acceptable.
+
 - Cloudflare waits up to 100 seconds for a response on the free plan. A Docs preview stream that
   keeps sending data is fine; one silent for 100 seconds is cut.
 - Uploads are limited to 100 MB per request on the free plan (Munaxa's own limits are lower).
