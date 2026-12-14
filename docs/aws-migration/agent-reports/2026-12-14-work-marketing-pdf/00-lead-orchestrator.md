@@ -7,16 +7,16 @@ screens were retaken from the latest Work; "Create a formal linkedin post, show 
 
 ## Result [V]
 
-- Two draft brochures, 4 A4 pages each, made for email: `Munaxa-Work-brochure-EN-draft.pdf` (~1.4 MB)
-  and `Munaxa-Work-brochure-AR-draft.pdf` (~1.2 MB, full right to left). Previews:
-  `preview-en.jpg`, `preview-ar.jpg`.
+- Owner 20:47 UTC: "pdf pages to attach with marketing email not brochure", email info@munaxa.com,
+  mobile 0790809686. So `pdf/` holds **four stand-alone one-page PDFs per language** (each with the
+  logo and the contact line, attachable on its own, 0.36-0.62 MB each) plus `all-pages` files
+  (1.3-1.5 MB). Arabic is full right to left. Previews: `preview-en.jpg`, `preview-ar.jpg`.
 - Pages: (1) cover "HR, attendance and payroll, made for Jordan", aimed at companies of 20 to 200
   people moving off Excel; (2) payroll; (3) attendance and leave; (4) employee website and app, what
   else is included, and a "Book a free 30-minute demo" call to action.
 - "Munaxa" / "Munaxa Work" stays in Latin letters in the Arabic file (owner rule 1 Dec).
 - No prices and no certification or legal claims (Munaxa is not yet a registered company).
-- **[O] Open:** the contact email and phone number on the last page are yellow placeholders until the
-  owner gives them. munaxa.com is already there.
+- Contact on every page: munaxa.com, info@munaxa.com, 0790809686 (owner, 14 Dec).
 
 ## Every claim is built [V]
 
@@ -42,7 +42,8 @@ Testing environment was started and no AWS call was made.
 
 ## LinkedIn post
 
-A formal LinkedIn post was drafted and shown to the owner in the thread. It is **not posted**: the
+A formal LinkedIn post (text in the thread, picture `linkedin-post-image.jpg`, 1080x1350) was shown
+to the owner for approval. It is **not posted**: the
 Munaxa LinkedIn page (via Socialync) and Facebook/Instagram (via Metricool) are reachable, but
 nothing is published until the owner approves the exact text and picture.
 
