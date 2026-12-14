@@ -1,6 +1,8 @@
 # The environment edge: one internet-facing ALB, HTTPS only, host-based rules per service
 # (shared AWS hosting ADR §1). Cloudflare stays the DNS provider; every host is a CNAME there to
-# this ALB, which is an owner action. Nothing here changes DNS.
+# this ALB, which is an owner action. Nothing here changes DNS. With cloudflare_front the hosts are
+# proxied by Cloudflare (orange cloud) and the ALB takes connections from Cloudflare only
+# (../cloudflare-front.md).
 #
 # The certificate is requested in the persistent layer (no charge) so its DNS validation records
 # can be added in Cloudflare once and keep it renewing. The ALB, its listeners and the operator
@@ -44,15 +46,34 @@ resource "aws_security_group" "alb" {
   tags        = { Name = "${local.prefix}-alb" }
 }
 
+locals {
+  # Who may open a connection to the ALB. The whole internet, unless Cloudflare's proxy is in
+  # front (cloudflare_front): then only Cloudflare's ranges, plus the operator ranges so an
+  # operator host left DNS-only still reaches its source-IP rules (30, 31). With the proxy on,
+  # nobody can reach the ALB around Cloudflare's shield.
+  alb_sources = var.cloudflare_front ? distinct(concat(var.cloudflare_ipv4_ranges, var.operator_cidrs)) : ["0.0.0.0/0"]
+  # Keys "80" and "443" for the open default, so turning the flag off again restores exactly the
+  # two rules that existed before it.
+  alb_ingress = merge([
+    for port in ["80", "443"] : {
+      for cidr in local.alb_sources : (cidr == "0.0.0.0/0" ? port : "${port} ${cidr}") => { port = port, cidr = cidr }
+    }
+  ]...)
+  # The proxies between a visitor and a task, for the apps' TRUST_PROXY_HOPS: the ALB, and
+  # Cloudflare too when it fronts it. Too few and every visitor shares Cloudflare's address in the
+  # per-IP limiters; too many and a visitor can pick their own address with X-Forwarded-For.
+  proxy_hops = var.cloudflare_front ? "2" : "1"
+}
+
 resource "aws_vpc_security_group_ingress_rule" "alb" {
-  for_each = toset(["80", "443"])
+  for_each = local.alb_ingress
 
   security_group_id = aws_security_group.alb.id
-  description       = "HTTP${each.key == "443" ? "S" : " (redirected)"} from the internet"
+  description       = "HTTP${each.value.port == "443" ? "S" : " (redirected)"} from ${each.value.cidr == "0.0.0.0/0" ? "the internet" : "Cloudflare or an operator range"}"
   ip_protocol       = "tcp"
-  from_port         = tonumber(each.key)
-  to_port           = tonumber(each.key)
-  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = tonumber(each.value.port)
+  to_port           = tonumber(each.value.port)
+  cidr_ipv4         = each.value.cidr
 }
 
 # The ALB reaches each task group on its own port only.

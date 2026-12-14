@@ -219,6 +219,53 @@ run "operator_ranges_alone_open_the_host" {
   }
 }
 
+# Cloudflare in front (cloudflare_front, ../cloudflare-front.md): off, the ALB takes the whole
+# internet on exactly the two rules it always had; on, only Cloudflare's ranges and the operator
+# ranges, and the apps count two proxies.
+run "the_alb_is_open_to_the_internet_without_cloudflare_front" {
+  command = plan
+  assert {
+    condition     = sort(keys(aws_vpc_security_group_ingress_rule.alb)) == ["443", "80"] && aws_vpc_security_group_ingress_rule.alb["443"].cidr_ipv4 == "0.0.0.0/0"
+    error_message = "Without cloudflare_front the ALB keeps its two internet rules, under their old keys."
+  }
+  assert {
+    condition     = local.proxy_hops == "1"
+    error_message = "Without cloudflare_front the ALB is the one proxy."
+  }
+}
+
+run "cloudflare_front_takes_only_cloudflare_and_operator_ranges" {
+  command = plan
+  variables {
+    cloudflare_front = true
+    operator_cidrs   = ["203.0.113.0/24"]
+  }
+  assert {
+    condition     = length(aws_vpc_security_group_ingress_rule.alb) == 2 * (length(var.cloudflare_ipv4_ranges) + 1)
+    error_message = "With cloudflare_front the ALB takes 80 and 443 from each Cloudflare range and each operator range."
+  }
+  assert {
+    condition     = alltrue([for r in aws_vpc_security_group_ingress_rule.alb : r.cidr_ipv4 != "0.0.0.0/0"])
+    error_message = "With cloudflare_front nothing reaches the ALB from the whole internet."
+  }
+  assert {
+    condition     = contains([for r in aws_vpc_security_group_ingress_rule.alb : r.cidr_ipv4], "203.0.113.0/24")
+    error_message = "An operator host left DNS-only still reaches the ALB from the operator ranges."
+  }
+  assert {
+    condition     = local.proxy_hops == "2"
+    error_message = "Behind Cloudflare and the ALB the apps trust two proxy hops."
+  }
+}
+
+run "cloudflare_ranges_are_never_the_whole_internet" {
+  command = plan
+  variables {
+    cloudflare_ipv4_ranges = ["0.0.0.0/0"]
+  }
+  expect_failures = [var.cloudflare_ipv4_ranges]
+}
+
 run "control_without_access_or_identity_mfa_is_refused" {
   command = plan
   variables {

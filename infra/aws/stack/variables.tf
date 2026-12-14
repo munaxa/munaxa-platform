@@ -127,6 +127,39 @@ variable "certificate_domains" {
   type        = list(string)
 }
 
+variable "cloudflare_front" {
+  description = "Cloudflare's proxy (the orange cloud) stands in front of the ALB: the ALB then takes 80/443 only from cloudflare_ipv4_ranges (plus operator_cidrs, for an operator host left DNS-only), and the apps trust two proxy hops (Cloudflare, then the ALB) for the client address. Turn it on in the same session as the orange cloud, never before: with it on and DNS-only records, every visitor is refused. ../cloudflare-front.md."
+  type        = bool
+  default     = false
+}
+
+variable "cloudflare_ipv4_ranges" {
+  description = "Cloudflare's published IPv4 ranges (https://www.cloudflare.com/ips/, last changed 28 Sep 2023, re-checked 14 Dec 2026). Used only with cloudflare_front. The ALB is IPv4-only, so the IPv6 ranges are not needed."
+  type        = list(string)
+  default = [
+    "103.21.244.0/22",
+    "103.22.200.0/22",
+    "103.31.4.0/22",
+    "104.16.0.0/13",
+    "104.24.0.0/14",
+    "108.162.192.0/18",
+    "131.0.72.0/22",
+    "141.101.64.0/18",
+    "162.158.0.0/15",
+    "172.64.0.0/13",
+    "173.245.48.0/20",
+    "188.114.96.0/20",
+    "190.93.240.0/20",
+    "197.234.240.0/22",
+    "198.41.128.0/17",
+  ]
+
+  validation {
+    condition     = length(var.cloudflare_ipv4_ranges) > 0 && alltrue([for c in var.cloudflare_ipv4_ranges : can(cidrhost(c, 0)) && !contains(["0.0.0.0/0"], c)])
+    error_message = "cloudflare_ipv4_ranges are Cloudflare's CIDR ranges, never the whole internet."
+  }
+}
+
 variable "operator_cidrs" {
   description = "Source ranges allowed to reach the operator host (Control ADR-0006; ../OPERATOR-ACCESS.md). The AWS-native default: the ALB forwards the operator host only from these ranges and rule 39 answers 403 to everyone else. With operator_access unset, empty refuses every request to it; with the optional operator_access set, empty takes any source and the origin checks the Access token."
   type        = list(string)

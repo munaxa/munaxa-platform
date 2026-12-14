@@ -178,9 +178,9 @@ module "identity" {
     # Every origin a browser posts to /api/auth/* from: Identity's own, Work's and the operator's.
     CSRF_TRUSTED_ORIGINS = join(",", [local.https.identity, local.https.work, local.https.operator])
     LOG_PRETTY           = "false"
-    # The ALB is the one proxy in front of Identity; without it every client shares the ALB's
-    # address and so one per-IP login limiter (identity#2).
-    TRUST_PROXY_HOPS = "1"
+    # The ALB (and Cloudflare, with cloudflare_front) in front of Identity; without it every client
+    # shares the proxy's address and so one per-IP login limiter (identity#2).
+    TRUST_PROXY_HOPS = local.proxy_hops
   }, local.identity_idle_environment, local.identity_security_environment, local.identity_sso_environment, local.identity_oidc_environment, local.identity_email_environment, local.identity_work_grant_environment, local.identity_native_environment)
   secret_arn = aws_secretsmanager_secret.service["identity"].arn
   # local.identity_secret_keys (data.tf): MFA_ENCRYPTION_KEYS joins only with identity_security_config.
@@ -410,7 +410,7 @@ module "control_api" {
     LICENCE_SIGNING_PUBLIC_KEY = var.control_licence_public_key
     LICENCE_SIGNING_KID        = var.control_licence_kid
     LICENCE_SIGNING_ALGORITHM  = "ES256"
-    TRUST_PROXY_HOPS           = "1" # the ALB
+    TRUST_PROXY_HOPS           = local.proxy_hops # the ALB, and Cloudflare with cloudflare_front
   }, local.control_credential_delivery_environment)
   secret_arn        = aws_secretsmanager_secret.service["control-api"].arn
   secret_keys       = local.secret_keys["control-api"]
@@ -631,6 +631,9 @@ module "work_api" {
     DOCUMENTS_STORAGE   = "s3"
     DOCUMENTS_S3_BUCKET = local.work_files_bucket.bucket
     DOCUMENTS_S3_REGION = var.region
+    # Without it the per-address limits see the ALB's address, so one busy client used up the
+    # anonymous budget for everybody (2026-12-13 speed and security audit, S-2).
+    TRUST_PROXY_HOPS = local.proxy_hops
   }, local.work_grant_environment, local.work_push_environment)
   secret_arn = aws_secretsmanager_secret.service["work-api"].arn
 
