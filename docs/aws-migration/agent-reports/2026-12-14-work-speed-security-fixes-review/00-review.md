@@ -96,5 +96,5 @@ requests without it (or Authenticated Origin Pulls). Owner step, nothing to depl
 
 ## Status
 
-Findings sent to the builder thread. Re-check results will be added as `01-re-review.md`.
+Findings sent to the builder thread. Re-check: [01-re-review.md](01-re-review.md) (H-1 fixed, 0 open C/H/M).
 The reviewer does not merge work#164 or platform#448.
