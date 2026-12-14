@@ -47,7 +47,7 @@ The owner asked for a smaller picture in LinkedIn's standard size and no mobile 
 (picture `linkedin-post-1200x627.jpg`, 1200x627, text without the mobile number) is **scheduled** on the
 Munaxa LinkedIn page through Socialync for **15 Dec 2026 08:00 UTC (11:00 Amman)** (moved from 16 Dec at the owner's ask), post id
 `RVS0CbLu2laUdPTnPLdn`. The post that was already in that slot (`L9K8I2CPRPVHwZHm7Uu2`, "Most HR teams do
-not have a people problem...") was cancelled. The owner then asked for the same post on Facebook and Instagram: it is scheduled through Metricool (brand "Munaxa", post 468450183) for the same time, 15 Dec 11:00 Amman. An older bilingual Facebook/Instagram post ("Grow your company. Not your paperwork", 16 Dec 11:00 Amman, it lists hiring and performance features that Work does not have) is still scheduled; the owner was asked whether to cancel it.
+not have a people problem...") was cancelled. The owner then asked for the same post on Facebook and Instagram: it is scheduled through Metricool (brand "Munaxa", post 468450183) for the same time, 15 Dec 11:00 Amman. An older bilingual Facebook/Instagram post ("Grow your company. Not your paperwork", 16 Dec 11:00 Amman, it lists hiring and performance features that Work does not have) was taken off the schedule at the owner's pick ("Cancel it"): Metricool's connector has no delete, so it was turned into a draft, which does not publish.
 The PDF pages still show the mobile number 0790809686, as asked on 14 Dec.
 
 ## Files
