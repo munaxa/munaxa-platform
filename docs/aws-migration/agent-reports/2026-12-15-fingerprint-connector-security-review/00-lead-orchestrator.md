@@ -20,6 +20,8 @@
 - **Secrets.** The connection key and DB/web passwords are sealed with AES-256-GCM and never shown back (only the last 4 characters of the key). The Work admin shows a new key once, through the 60 s httpOnly flash cookie.
 - **Transport.** Munaxa is reached over HTTPS only, with the certificate always checked. Plain http is allowed only to localhost. The company proxy uses CONNECT, with TLS end to end.
 
+Addendum [02](02-addendum-number-matching.md) covers the owner's later change to send device numbers as the table holds them (N-1 Medium, N-2 Low, both fixed in `166c5c6`).
+
 ## Findings
 
 | ID | Severity | Finding | Status at `88e28f6` |
