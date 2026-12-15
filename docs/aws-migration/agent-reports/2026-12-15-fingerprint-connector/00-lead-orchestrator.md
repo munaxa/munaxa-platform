@@ -4,7 +4,7 @@ Date: 15 Dec 2026. Thread: "Build fingerprint attendance connector".
 Owner approval: Tamer, 15 Dec 09:25 UTC, "Approve" on the settings-website mockups in
 [2026-12-15-fingerprint-connector-design](../2026-12-15-fingerprint-connector-design/00-lead-orchestrator.md).
 
-**Result:** built and merged in munaxa-work PR #170 (branch `claude/project-thread-mib97d`).
+**Result:** built and MERGED: munaxa-work PR #170, squash commit `8b741fa`.
 Independent security review: [platform#462](https://github.com/munaxa/munaxa-platform/pull/462)
 (folder `2026-12-15-fingerprint-connector-security-review/`), 0 open Critical, High or Medium.
 **Nothing is deployed.** Testing stays off.
