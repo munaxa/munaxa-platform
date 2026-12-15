@@ -54,3 +54,17 @@ The PDF pages still show the mobile number 0790809686, as asked on 14 Dec.
 
 Brochure sources (text in `copy.json`, HTML builder, Playwright renderer, cropped screens, mock API)
 are in the project files under `marketing/2026-12-14-work-brochure/source/`.
+
+## Addendum 15 Dec: LinkedIn reel "ask for leave from the phone"
+
+Owner ask (15 Dec 20:48 UTC): "Create a reel on how request a leave from mobile to post in linked in, the employee
+name is Sally Haj". Built a 32-second vertical video (1080x1920, H.264, silent audio track, 9 MB):
+intro, 9 captioned steps on a phone frame with tap marks, closing card (munaxa.com, info@munaxa.com, no mobile
+number, no prices). Preview: `leave-reel-preview.jpg`. The video itself is in the project files
+(`marketing/2026-12-15-work-leave-reel/`), not in git.
+
+The phone screens are the real Work app (munaxa-work main fd29661), drawn by Flutter 3.50.1 widget tests with the
+app's own fonts and the test sample company (Al Noor Trading, manager Karim Jaber); only the employee's name was
+changed to Sally Haj and the sample request list shows the new request after sending. Nothing was committed to
+munaxa-work; the scratch test and data diff are kept with the video sources. Not posted: it waits for the owner's
+approval of the video and caption.
