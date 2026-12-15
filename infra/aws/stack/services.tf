@@ -665,10 +665,17 @@ module "work_api" {
   # answers 200 {"status":"ok"} or a 503 problem+json whose detail is "Not ready: the database is
   # unreachable." with its instance, requestId and correlationId; neither carries a version, a
   # build or a dependency list. /health (which does) and /health/live stay unrouted.
-  routes = [
-    { priority = 49, hosts = [var.hosts.work], paths = ["/health/ready"], methods = ["GET"] },
-    { priority = 51, hosts = [var.hosts.work], paths = ["/api/v1/*"] },
-  ]
+  # Rule 48: the fingerprint Attendance Connector's host (var.connector_host), its three POST
+  # calls only (work apps/api/src/fingerprint); every other path on that host gets the default 404.
+  routes = concat(
+    var.connector_host == null ? [] : [
+      { priority = 48, hosts = [var.connector_host], paths = ["/api/v1/connector/*"], methods = ["POST"] },
+    ],
+    [
+      { priority = 49, hosts = [var.hosts.work], paths = ["/health/ready"], methods = ["GET"] },
+      { priority = 51, hosts = [var.hosts.work], paths = ["/api/v1/*"] },
+    ],
+  )
 
   discovery_namespace_id = aws_service_discovery_private_dns_namespace.main.id
   register_discovery     = true

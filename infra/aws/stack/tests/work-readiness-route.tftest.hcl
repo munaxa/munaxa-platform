@@ -185,3 +185,45 @@ run "without_the_edge_there_is_no_work_rule" {
     error_message = "No listener rule exists without the ALB."
   }
 }
+
+run "the_connector_host_forwards_only_its_post_calls_to_work_api" {
+  command = plan
+
+  variables {
+    edge_enabled     = true
+    services_enabled = true
+    connector_host   = "sync.munaxa.com"
+  }
+
+  assert {
+    condition     = join(",", module.work_api[0].listener_rule_priorities) == "48,49,51"
+    error_message = "With connector_host, work-api has rule 48 before 49 and 51."
+  }
+  assert {
+    condition = (
+      join(",", module.work_api[0].listener_rule_hosts["48"]) == "sync.munaxa.com"
+      && join(",", module.work_api[0].listener_rule_paths["48"]) == "/api/v1/connector/*"
+      && join(",", module.work_api[0].listener_rule_methods["48"]) == "POST"
+    )
+    error_message = "Rule 48 forwards POST /api/v1/connector/* on the connector host, and nothing else."
+  }
+  assert {
+    condition     = join(",", module.work_api[0].listener_rule_hosts["51"]) == "work.test.munaxa.com"
+    error_message = "Rule 51 keeps the work host only."
+  }
+}
+
+run "the_connector_host_has_no_rule_while_down" {
+  command = plan
+
+  variables {
+    edge_enabled     = false
+    services_enabled = false
+    connector_host   = "sync.munaxa.com"
+  }
+
+  assert {
+    condition     = length(module.work_api[0].listener_rule_priorities) == 0
+    error_message = "No connector rule exists without the ALB."
+  }
+}

@@ -25,6 +25,10 @@ hosts = {
 }
 certificate_domains = ["*.test.munaxa.com", "operator-test.munaxa.com"]
 
+# The fingerprint Attendance Connector's address (work#170, 15 Dec 2026). Cloudflare proxies it
+# (orange cloud, SSL mode Full for this host), so it needs no name on the ACM certificate above.
+connector_host = "sync.munaxa.com"
+
 # The Testing ALB's stable name (edge.tf; continuous deployment, 3 Dec 2026). Cloudflare delegates
 # it once (four NS records) and the six hosts above are CNAMEs to it, so a session start never needs
 # a DNS change again.

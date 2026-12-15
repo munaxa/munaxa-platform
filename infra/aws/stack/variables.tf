@@ -122,6 +122,17 @@ variable "hosts" {
   }
 }
 
+variable "connector_host" {
+  description = "Host the fingerprint Attendance Connector posts to (munaxa-work apps/connector DEFAULT_ADDRESS, https://sync.munaxa.com). Rule 48 forwards POST /api/v1/connector/* on it to work-api, nothing else. The name is not on the ACM certificate: Cloudflare proxies it (orange cloud, its own edge certificate) and reaches the ALB over HTTPS. A CNAME in Cloudflare to the ALB is an owner action. Unset: no rule."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.connector_host == null || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+munaxa\\.com$", var.connector_host))
+    error_message = "connector_host is a lowercase name under munaxa.com."
+  }
+}
+
 variable "certificate_domains" {
   description = "Names on the environment's ACM certificate (DNS-validated; the validation records are an owner action in Cloudflare)."
   type        = list(string)
