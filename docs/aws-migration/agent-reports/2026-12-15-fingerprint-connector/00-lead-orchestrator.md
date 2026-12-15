@@ -25,7 +25,7 @@ Independent security review: [platform#462](https://github.com/munaxa/munaxa-pla
   Own queries are checked against a deny list; a database login that can write is refused.
 - Every N minutes it reads a 7-day window (2-day overlap), keeps readings in a local SQLite queue
   while offline, and sends them over HTTPS to `https://sync.munaxa.com` in batches of at most 200
-  readings and 90 kB. Secrets are encrypted at rest (DPAPI-protected key); the data folder must be
+  readings and 90 kB. Secrets are encrypted at rest (AES-256-GCM, key file readable only by the service and administrators); the data folder must be
   owned by SYSTEM/Administrators and not writable by ordinary users, or the service refuses to start.
 - CI workflow `attendance-connector.yml`: tests on Linux; Windows job builds the `.exe` and installer,
   installs silently and checks the service account, settings page and folder rights; a pre-release
