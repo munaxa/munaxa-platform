@@ -11,3 +11,5 @@ Each tab gets the same burgundy top as Home with its one key number, and a light
 Pictures light and dark: [sheet.png](screens-round-6-other-tabs/sheet.png) and one file per tab in screens-round-6-other-tabs/. Sample names and amounts are made up for the mockup. Nothing built.
 
 Home scrolled up (owner: "Also the rest of home tab"): the clock shrinks into a small bar with End work; below it leave days, missed punch, Quick actions (Ask for leave, My attendance, Payslips, Ask for a letter, All announcements, Approvals) and Recent requests, as today. [light](screens-round-6-other-tabs/home-scrolled-light.png), [dark](screens-round-6-other-tabs/home-scrolled-dark.png).
+
+Quick actions as cards (owner: "make the quick action as cards or something better"): two-column cards. The two 'ask' actions (Ask for leave, Ask for a letter) are burgundy with a + button; the four 'look' actions (My attendance, Payslips, Announcements, Approvals) are plain cards with a › or a red count. [light](screens-round-7-quick-action-cards/home-scrolled-light.png), [dark](screens-round-7-quick-action-cards/home-scrolled-dark.png).
