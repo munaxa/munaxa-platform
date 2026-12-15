@@ -1,0 +1,11 @@
+# Leave, Pay, Team and Me in option B style (MOCKUP ONLY)
+
+Owner: "Ok, now show me the rest of app screens" (after approving the Home time card with one punch button + •••).
+
+Each tab gets the same burgundy top as Home with its one key number, and a light (or dark) panel below with today's lists. Same content and buttons as today, no new features:
+- **Leave**: annual leave left (14.5 days) big, pills for sick / hourly / See all, New request button; panel with My requests / Overtime and expenses switch and status pills.
+- **Pay**: latest net pay big (November, paid date), See the details; Earlier payslips list; the "no copy on this phone" note.
+- **Team** (managers): team avatars, "3 waiting for you"; Approve / Decline cards; Coming up.
+- **Me**: initials, name, job and employee number; My profile, My letters; Security (password, passkeys, fingerprint, where signed in); Settings (appearance, language).
+
+Pictures light and dark: [sheet.png](screens-round-6-other-tabs/sheet.png) and one file per tab in screens-round-6-other-tabs/. Sample names and amounts are made up for the mockup. Nothing built.
