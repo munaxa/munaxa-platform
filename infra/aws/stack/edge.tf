@@ -23,6 +23,7 @@
 # | 40       | identity    | —                                  | Identity                        |
 # | 46       | work        | /me, /me/*                         | Work employee portal            |
 # | 47       | work        | /team, /team/*                     | Work manager portal             |
+# | 48       | connector   | POST /api/v1/connector/*           | Work API (fingerprint connector)|
 # | 49       | work        | GET /health/ready (exact)          | Work API (readiness probe)      |
 # | 50-52    | work        | /api/auth/*, /api/v1/*, rest       | Identity, Work API, Work admin  |
 # | 60-61    | school      | /api/v1/*, rest                    | School API, School admin        |

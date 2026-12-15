@@ -1,7 +1,11 @@
 {
   "root": "stack-nonprod",
-  "intent": "WORK API REAL VISITOR ADDRESSES (2026-12-13 speed and security audit, S-2; platform PR for owner items 1-2): work-api gets TRUST_PROXY_HOPS so its per-address limits see the visitor, not the ALB. The new cloudflare_front switch stays off, so the ALB ingress rules and the Identity and Control API environments are unchanged. = 1 task definition replaced (work-api), nothing else. No IAM, service, ALB, security group, bucket or secret change.",
+  "intent": "TESTING START 15 DEC 2026: applies the two merged, not yet applied task setting changes that the CD and backstop plan guards refused on 14 Dec (report 2026-12-14-testing-failed-runs). platform#448: work-api gets TRUST_PROXY_HOPS. platform#457: identity_passkeys = true adds IDENTITY_PASSKEYS, IDENTITY_PASSKEY_ANDROID_APPS and IDENTITY_PASSKEY_WEB_ORIGINS to Identity. The new connector_host (sync.munaxa.com, rule 48 to work-api) exists only while the edge is on, so it adds nothing here. = 2 task definitions replaced (identity, work-api), nothing else. No IAM, service, ALB, security group, bucket or secret change.",
   "changes": [
+    {
+      "address": "module.identity[0].aws_ecs_task_definition.this",
+      "actions": ["delete", "create"]
+    },
     {
       "address": "module.work_api[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
