@@ -56,9 +56,9 @@ Overnight shifts (work#145, audit C-4/F1) still work: covered by new tests on bo
 
 ## Other things on the same screen (not this bug) [V]
 
-- **Thu 10 Dec `09:00 – 11:42 · 0 min`**: correct for the punches recorded. HR's correction put the
-  clock-in at 09:00, then there were two more clock-ins (10:11, 11:42:48) before one clock-out at 11:42:59,
-  so only 11 seconds pair up; the other clock-ins are open `missing_clock_out` exceptions for HR.
+- **Thu 10 Dec `09:00 – 11:42 · 0 min`**: correct for the punches recorded. HR's correction put a
+  clock-in at 09:00, and there was another clock-in at 11:42:48 before the only clock-out at 11:42:59,
+  so only 11 seconds pair up; the earlier clock-in is an open `missing_clock_out` exception for HR.
 - **This week 1 h 1 min**: the 61 minutes are from Wed 9 Dec, a day on leave on which the person also
   clocked in 12:47 to 13:48 (`worked_on_leave` warning). The row shows "On leave", so the total looks
   higher than the rows.
