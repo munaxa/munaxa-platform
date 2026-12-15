@@ -4,7 +4,7 @@ Requested by Tamer (owner test in Testing, 15 Dec 2026, iPhone app 1.0.53): "whe
 forgets to clock out it will keep counting working hours", with the example Tue 15 Dec
 `17:00 – … · 31 h 18 min`. Owner rule for the fix: **a duration only when there is a start and a stop.**
 
-Code: [munaxa-work#171](https://github.com/munaxa/munaxa-work/pull/171), branch `claude/project-thread-bltmfo`.
+Code: [munaxa-work#171](https://github.com/munaxa/munaxa-work/pull/171) **MERGED** `fd29661` (15 Dec 2026, all checks green; review [platform#468](https://github.com/munaxa/munaxa-platform/pull/468) 0 open C/H/M).
 
 ## What was on the screen
 
