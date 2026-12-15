@@ -68,3 +68,7 @@ app's own fonts and the test sample company (Al Noor Trading, manager Karim Jabe
 changed to Sally Haj and the sample request list shows the new request after sending. Nothing was committed to
 munaxa-work; the scratch test and data diff are kept with the video sources. Not posted: it waits for the owner's
 approval of the video and caption.
+
+Owner approved on 16 Dec 00:16 Amman ("Post in linkedin and facebook and instagram today at best time"). Scheduled for
+16 Dec 10:00 Amman (Facebook peak hours and the LinkedIn page's best window, Wed 9 AM to 12 PM): LinkedIn via Socialync
+(post S58uBnFal9tCK2iIthbo), Facebook and Instagram reels via Metricool (post 470183807), with the caption shown in the thread.
