@@ -9,7 +9,7 @@
 ## Result
 
 **First pass (`7ca93b6`): 0 Critical, 0 High, 3 Medium, 6 Low, 5 Info.**
-**After the fixes (`88e28f6`): 0 open Critical/High/Medium. 2 Lows remain: L-4 (owner residual) and L-6 (partly fixed).**
+**After the fixes (`88e28f6`, then `850844a`, see [01](01-re-review-850844a.md)): 0 open Critical/High/Medium. 1 Low remains: L-4 (owner residual).**
 
 ## What was checked and holds [V]
 
@@ -32,7 +32,7 @@
 | L-3 | Low | `POST /connector/numbers` took 3000 arbitrary numbers per call, stored every miss with no cap, returned names and employee numbers, and had no per-key limit or licence check. A stolen key could list all staff quickly and flood HR's list. | **Fixed.** Per-key limits (120 calls a minute; numbers 60 calls an hour), `licensing.admit` on numbers, at most 500 numbers per call, and at most 2000 unmatched rows per key. Info: once the cap is reached, numbers already on the list stop getting count updates. |
 | L-4 | Low | Making a connection key asks for no fresh sign-in, although the key writes trusted punches for everyone, up to 62 days back. | **Open, owner residual.** Work has no fresh-sign-in signal. The builder cites the owner's 9 Dec rule not to make admins sign in again for setup codes, and will list it for the owner. |
 | L-5 | Low | "Trust self-signed certificate" for ZKBio/BioStar also worked for internet hosts. | **Fixed.** It is allowed only for private hosts (RFC 1918, loopback, link-local, ULA, single-label names, .local/.lan/.internal/.home.arpa), checked in the form and at runtime. Probes: 8.8.8.8, 100.64/10, `::ffff:8.8.8.8` and 172.32.x are refused. |
-| L-6 | Low (reliability) | Work's JSON body limit is 100 KB, but 3000 numbers come to about 165 KB, so the Employees check would get a 413. | **Partly fixed.** The connector now sends 300 numbers or 200 readings per call. In the worst case (128-character device names and 120-character names in Arabic or CJK text), 200 readings can still reach about 180 KB. Suggested to the builder: split batches by byte size, or raise the limit on `/api/v1/connector` only. |
+| L-6 | Low (reliability) | Work's JSON body limit is 100 KB, but 3000 numbers come to about 165 KB, so the Employees check would get a 413. | **Fixed in `850844a`** ([01](01-re-review-850844a.md)): requests are now also split by byte size, under 90 KB. At `88e28f6` it was partly fixed: the connector sent 300 numbers or 200 readings per call. In the worst case (128-character device names and 120-character names in Arabic or CJK text), 200 readings can still reach about 180 KB. Suggested to the builder: split batches by byte size, or raise the limit on `/api/v1/connector` only. |
 | I-1 | Info | By the owner's rule a keyed device is trusted. So the settings password, or write access to the vendor database, can create punches for any employee up to 62 days back (an own query can SELECT literal rows), and HR sees no flag. Flagging fingerprint punches that arrive more than 48 h late would be an owner decision. | Owner call |
 | I-2 | Info | A key's work site does not limit which employees it may punch for. | Design |
 | I-3 | Info | After install, or after `reset-password`, any local user on that PC can set the first settings password. | Accepted |
