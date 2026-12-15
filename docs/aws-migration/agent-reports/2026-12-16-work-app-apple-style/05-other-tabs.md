@@ -9,3 +9,5 @@ Each tab gets the same burgundy top as Home with its one key number, and a light
 - **Me**: initials, name, job and employee number; My profile, My letters; Security (password, passkeys, fingerprint, where signed in); Settings (appearance, language).
 
 Pictures light and dark: [sheet.png](screens-round-6-other-tabs/sheet.png) and one file per tab in screens-round-6-other-tabs/. Sample names and amounts are made up for the mockup. Nothing built.
+
+Home scrolled up (owner: "Also the rest of home tab"): the clock shrinks into a small bar with End work; below it leave days, missed punch, Quick actions (Ask for leave, My attendance, Payslips, Ask for a letter, All announcements, Approvals) and Recent requests, as today. [light](screens-round-6-other-tabs/home-scrolled-light.png), [dark](screens-round-6-other-tabs/home-scrolled-dark.png).
