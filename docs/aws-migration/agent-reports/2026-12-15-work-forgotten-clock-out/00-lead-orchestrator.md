@@ -46,12 +46,17 @@ The server's own day calculation was correct: Monday 0 min with a missing clock-
   clock-out shows `09:41 – …` with no "0 min"; Home "Worked today" counts only today's closed stretches.
 - **Employee website**: today's worked time counts closed stretches only. It already ignored other days.
 
+- **Review M-1 (fixed in `4f100a0`)**: a past day with a clock-out and then a clock-in never closed
+  (the owner's Tuesday) has both times but is a missed punch: the app shows its start only, the Missing
+  pill, and counts it in the week's Missing figure. A duration shows only when the clock-out is after the
+  clock-in and the server lists no missed punch on that day. Widget test `test/open_day_test.dart`.
+
 Overnight shifts (work#145, audit C-4/F1) still work: covered by new tests on both server and app.
 
 ## Tests [V]
 
 - Attendance module: 155 passed (new `own-open-stretch.test.ts`), `tsc` clean.
-- Mobile: `flutter analyze` no issues, `flutter test` 144 passed.
+- Mobile: `flutter analyze` no issues, `flutter test` 145 passed.
 - Engineering standards check: no violations. Employee website tests and lint run in CI.
 
 ## Other things on the same screen (not this bug) [V]
@@ -64,6 +69,12 @@ Overnight shifts (work#145, audit C-4/F1) still work: covered by new tests on bo
   higher than the rows.
 - The Monday and Tuesday punches in Testing stay as they are: HR fixes them (or the employee asks HR
   from the app), as for any missed punch.
+
+## Security review
+
+Independent review (thread "Review forgotten clock-out fix security"): 0 Critical, 0 High, 1 Medium
+(M-1 above, fixed), 0 Low, 3 Info accepted (a night worker's Today counts only punches dated today; 3-4 extra
+reads per call; a clock-in forgotten late morning stays open up to the policy's 16 h, as since work#145).
 
 ## Deployment [O]
 
