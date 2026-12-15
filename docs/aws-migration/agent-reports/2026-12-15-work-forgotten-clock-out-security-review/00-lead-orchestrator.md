@@ -7,7 +7,7 @@
 
 ## Result
 
-**0 Critical, 0 High, 1 Medium, 0 Low, 3 Info.**
+**0 Critical, 0 High, 1 Medium, 0 Low, 3 Info. After re-review at `4f100a0` ([01](01-re-review-4f100a0.md)): M-1 fixed, 0 open Critical/High/Medium.**
 
 The fix is safe to merge from a security point of view. The Medium is a correctness gap against the owner's rule, on the exact data the owner reported; it was sent to the builder thread.
 
