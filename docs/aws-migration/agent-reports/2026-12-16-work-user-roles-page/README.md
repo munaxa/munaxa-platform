@@ -13,7 +13,7 @@ Owner picked **A** on the decision card at 09:32 UTC.
 
 Mockups: `1-mockup-A-switch-list-en.jpg`, `2-mockup-A-switch-list-ar.jpg`, `3-mockup-B-has-now-table-en.jpg`.
 
-## What was built: munaxa-work#179
+## What was built: munaxa-work#179 (MERGED `e6f466c`)
 
 Page `/access/<membershipId>` (apps/admin):
 
@@ -36,7 +36,7 @@ Screens from the built page (dev server with a mock API): `4-built-roles-en.jpg`
 ## Checks
 
 - Locally: admin typecheck, lint, all vitest tests (1232, plus 1 new test for the grouping, switches and Arabic names), and the localization, dependency, architecture and standards gates pass.
-- CI on munaxa-work#179: see the PR.
+- CI on munaxa-work#179: all 5 checks green (Lint · Typecheck · Test · Build, Images, Mobile, Standards, Product isolation); squash-merged as `e6f466c`.
 
 ## Files
 
