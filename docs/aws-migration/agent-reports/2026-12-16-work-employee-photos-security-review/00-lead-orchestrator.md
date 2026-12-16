@@ -74,3 +74,11 @@ cache for a few minutes), so it is the builder's/owner's call.
 
 Findings sent to the builder thread. No fix required for merge. If the builder changes L-1 or L-2,
 a re-review file is added to this folder.
+
+## Re-check at `03d17ad` (16 Dec 2026)
+
+The builder accepted L-1 and L-2 as they are. The new head `03d17ad` is a lint-only refactor
+(`jobPersonOf` in `shell/choices.ts`, `HeadAvatar` in `organization/chart.tsx`, `Whose` in
+`compensation/sections.tsx`). [V] Same rule: a photo is set only when the job has a name
+(`name === undefined ? undefined : photos.get(personId)`), and the chart draws a face only for a
+named head. Result unchanged: **0 Critical, 0 High, 0 Medium, 2 Low (accepted), 5 Info.**
