@@ -7,7 +7,7 @@
 | Surface | PR | Merged | On Testing |
 | --- | --- | --- | --- |
 | Munaxa sign-in website (Identity): sign-in code page, two-step setup page, Recovery codes page | munaxa/munaxa-identity#82 | `a8e5c29` | **[V] Yes**, Testing deploy run 49749903372 moved identity `7d090d1 -> a8e5c29`, finished 08:13 UTC (10:13 Amman) |
-| Work phone app sign-in (two-step step) | munaxa/munaxa-work#177 | `87b3f5d` | Needs the next Work app build (pre-release APK/iPhone from main CI) |
+| Work phone app sign-in (two-step step) | munaxa/munaxa-work#177 | `87b3f5d` | **[V] Yes**: Android pre-release `work-mobile-testing-1.0.46` and iPhone `work-mobile-iphone-testing-1.0.73` (both built from `87b3f5d`); install the new app |
 | School Teacher/Driver apps sign-in (two-step step) | munaxa/munaxa-school#63 | `2710400` | In the code only; School apps have no Testing download build |
 
 ## What changed [V]
