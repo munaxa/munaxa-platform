@@ -58,5 +58,7 @@ to its own thread ("Mark late and early leave in my attendance").
 ## Status
 
 - [V] munaxa-work#174 merged to main `56d0883` at 07:11 UTC 16 Dec.
-- [E] Testing: Testing continuous deployment (every 15 minutes) moves Work to the new admin and API
-  images once main's Testing images are published; no Approve, migration or role reseed needed.
+- [V] Testing images for `56d0883` published 07:33 UTC. The scheduled deploy had not run since
+  05:16 UTC, so the Testing deploy workflow was started by hand: run 49746014008 succeeded
+  (~08:00 UTC, 11:00 Amman). Work on Testing now runs `56d0883`; no Approve, migration or role
+  reseed needed.
