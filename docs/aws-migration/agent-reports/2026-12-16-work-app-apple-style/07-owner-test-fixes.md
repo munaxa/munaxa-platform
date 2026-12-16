@@ -17,3 +17,13 @@ PR: https://github.com/munaxa/munaxa-work/pull/173. `flutter analyze` reports no
 - "The old app was smoother." The tab bar has no live blur on Android (the blur stays on iPhone), and nothing under the clock is redrawn while scrolling.
 
 Video: `screens-fixes-2/home-map-behind-clock-card-slides-up.mp4`, with steps in `home-map-behind-clock-steps.png`. Same PR, munaxa-work#173. All 153 app tests pass.
+
+## Third round (same morning)
+
+- "Remove worked for sentence and today shift sentence with progress bar." Both are gone.
+- "When scroll down remove the small size clock with button." The clock section stays still and no small bar comes in.
+- "The background map is not visible or it have ugly design." The map is now a clear band at the foot of the clock section, with the burgundy fading into it and the place name in a white pill.
+- "Unify the background M logo on all tabs." The faint M sits at the same height on Home, Leave, Pay and Team.
+- "In iOS, if I left the app in background then open it, it lags and switches between tabs but doesn't show the tab page." The likely cause was the live map, a native map view inside the Flutter page that iOS redraws on return. Once the map has drawn, Home now shows a still picture of it, kept for that place, with an OpenStreetMap credit, so no live map view stays on screen. This was not checked on a real iPhone, because the container has none; it needs Tamer's next test.
+
+Pictures: `screens-fixes-3/all-tabs-one-watermark.png` and the video `screens-fixes-3/home-scroll-clock-stays.mp4`. Same PR, munaxa-work#173 (commit e17a602). `flutter analyze` reports no issues and all 149 tests pass (3 screenshot tests skipped).
