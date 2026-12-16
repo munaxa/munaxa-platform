@@ -1,6 +1,6 @@
 # My attendance: Late, Left early and Missing punch marks (16 Dec 2026)
 
-Thread "Mark late and early leave in my attendance". Repo munaxa-work, PR [#175](https://github.com/munaxa/munaxa-work/pull/175).
+Thread "Mark late and early leave in my attendance". Repo munaxa-work, PR [#175](https://github.com/munaxa/munaxa-work/pull/175), **MERGED d7394be** (16 Dec 2026 ~07:50 UTC), all checks green.
 
 ## Owner's ask
 
