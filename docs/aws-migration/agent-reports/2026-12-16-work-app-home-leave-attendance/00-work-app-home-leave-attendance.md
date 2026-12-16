@@ -17,7 +17,9 @@ Tamer asked for these fixes on 16 Dec 2026 at 20:06 UTC, after the Apple-style a
 - `flutter analyze`: no issues. App tests: 159 pass (new: `test/home_leave_attendance_test.dart`, plus scroll-stop and no-repaint tests in `test/time_card_test.dart`).
 - Server: new unit test for `earningByMonth`, and an integration check of `earnedByMonth` in `leave-yearly-days.test.ts` (run in CI).
 - Security review: 0 Critical, 0 High, 0 Medium, 0 Low, 4 Info. Report: `2026-12-16-work-app-home-leave-attendance-security-review/` (platform#488).
-- CI on the PR first failed only because Docker Hub refused image pulls (429 Too Many Requests), not because of the code.
+- CI on the PR first failed only because Docker Hub refused image pulls (429 Too Many Requests), not because of the code. After that, two real findings were fixed on the PR: a lint complexity limit in `balance-queries.ts` (earning view moved into a helper, 110a47e), and `pnpm audit` failing on a new critical Vite advisory (GHSA-p4f5-76q4-ffq7; Vite is only used by the test runner), fixed by moving Vite 7.3.7 to 7.3.8 (1444791). All required checks then passed.
+- The "Images" check (not required) fails on an Alpine package pin (`busybox` 1.37.0-r32 no longer in the Alpine index) in the Dockerfiles. This PR does not touch them; it needs a separate fix before the next Testing image build.
+- Merged: munaxa-work#181 squash `64d2e28` (owner OK "Ok, and check the app for lag", 20:50 UTC).
 
 ## Pictures
 
