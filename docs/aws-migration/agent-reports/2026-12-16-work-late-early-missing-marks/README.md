@@ -41,3 +41,8 @@ The minutes are counted from the shift start (as on the admin side), not from th
 - API and /me website: through Testing CD after the merge (automatic, about every 15 minutes, no Approve).
 - App: needs the new APK / iPhone build that CI makes after the merge.
 - A day calculated before the server update still shows its marks, because the exceptions were already stored; days with grace changed later keep the version they were calculated with.
+
+## Deployed (checked 16 Dec 2026 ~09:30 UTC)
+
+- [V] Testing runs Work `4bfada0` (contains `d7394be`): ECS `work-api` and `work-employee-portal` images tagged `testing-4bfada0`, rolled out 09:21-09:22 UTC. The API change and the /me website marks are live on Testing.
+- [V] App builds with the change: Android APK `work-mobile-testing-1.0.45` or later (latest 1.0.46), iPhone `work-mobile-iphone-testing-1.0.67` or later (latest 1.0.73).
