@@ -1,0 +1,45 @@
+import { writeFileSync } from 'node:fs';
+import { expect, it, vi } from 'vitest';
+
+// Local-only: the admin's real "Bank transfer list" report, its API reads sent to the scenario API
+// as the payroll approver (the role that releases payment).
+vi.mock('../shell/api-request', () => {
+  const go = async (path: string) => {
+    const token = await (await fetch('http://127.0.0.1:3998/?sub=payroll-approver')).text();
+    return fetch(`http://127.0.0.1:3999/api/v1${path}`, { headers: { authorization: `Bearer ${token}` } });
+  };
+  return {
+    MFA_REQUIRED: 'work.mfa_required',
+    problemCodeOf: async () => undefined,
+    apiOutcome: async (path: string) => {
+      const r = await go(path);
+      if (r.ok) return { kind: 'ok', value: await r.json() };
+      return { kind: r.status === 403 ? 'forbidden' : r.status === 404 ? 'missing' : 'unavailable' };
+    },
+    apiRead: async (path: string) => {
+      const r = await go(path);
+      return r.ok ? await r.json() : undefined;
+    },
+  };
+});
+
+it('builds the November bank transfer list', { timeout: 60_000 }, async () => {
+  const { buildReport } = await import('../reports/build');
+  const { writeXlsx } = await import('../reports/xlsx');
+  const { translator } = await import('../shell/locale');
+  const runId = process.env.SCN_RUN ?? '';
+  for (const language of ['en', 'ar'] as const) {
+    const book = await buildReport('bank-transfer', {
+      language,
+      t: translator(language),
+      from: '2026-11-01',
+      to: '2026-11-30',
+      runId,
+      company: 'Munaxa Test Company',
+      today: '2026-12-01',
+    });
+    writeFileSync(`/tmp/scn/bank-transfer-2026-11-${language}.xlsx`, writeXlsx(book));
+    writeFileSync(`/tmp/scn/bank-transfer-2026-11-${language}.json`, JSON.stringify(book, null, 1));
+    expect(book.sheets.length).toBeGreaterThan(0);
+  }
+});

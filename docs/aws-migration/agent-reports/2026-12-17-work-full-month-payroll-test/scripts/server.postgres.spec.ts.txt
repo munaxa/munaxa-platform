@@ -1,0 +1,95 @@
+import { writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { loadProcessEnvironment } from '@work/config';
+import { Client } from 'pg';
+import { it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+
+import { platformGrantFor } from '../identity/platform-grants.js';
+import { workPermissionCatalogue } from '../identity/work-permission-catalogue.js';
+import {
+  CONNECTION,
+  ISSUER,
+  KID,
+  PASSWORD,
+  RUNTIME,
+  admitTo,
+  applyRuntimeGrants,
+  bindTo,
+  keys,
+  mintToken,
+  stageEnvironment,
+  startIdentityStandIn,
+} from '../tenancy/cross-tenant.fixture.js';
+
+// Local-only scenario server: real AppModule, real PostgreSQL (RLS role), real ES256 tokens.
+it('serves the full-month scenario', { timeout: 6 * 3600_000 }, async () => {
+  const identity = await startIdentityStandIn(new Set());
+  const admin = new Client({ connectionString: CONNECTION });
+  await admin.connect();
+  await applyRuntimeGrants(admin);
+  const reuse = process.env.SCN_TENANT;
+  const tenant = reuse ?? (await admin.query<{ id: string }>('select app_uuid_v7() as id')).rows[0]!.id;
+  const ORG = 'org-scenario';
+  if (reuse === undefined) await bindTo(admin, tenant, ORG);
+  const catalogue = new Set(workPermissionCatalogue().map(platformGrantFor));
+  const roles = JSON.parse(readFileSync('/tmp/scn/work-roles.json', 'utf8')) as { key: string; grants: string[] }[];
+  const grantsOf = (...keys: string[]) => [...new Set(roles.filter((r) => keys.includes(r.key)).flatMap((r) => r.grants))];
+  const ROLE_OF: Record<string, string[]> = {
+    'hr-admin': grantsOf('work-org-admin', 'work-hr-admin', 'work-payroll-admin', 'work-salary-viewer', 'work-employee'),
+    'payroll-approver': grantsOf('work-payroll-approver', 'work-salary-viewer', 'work-employee'),
+    'line-manager': grantsOf('work-manager', 'work-employee'),
+    employee: grantsOf('work-employee'),
+    'company-doctor': grantsOf('work-company-doctor', 'work-employee'),
+  };
+  const unknown = Object.values(ROLE_OF).flat().filter((g) => !catalogue.has(g));
+  writeFileSync('/tmp/scn/unknown-grants.json', JSON.stringify([...new Set(unknown)]));
+  const all = ROLE_OF['hr-admin'] ?? [];
+  const subjects = Object.keys(ROLE_OF);
+  const tokens: Record<string, string> = {};
+  vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true, now: new Date('2026-10-25T06:00:00Z') });
+  for (const sub of subjects) {
+    if (reuse === undefined) await admitTo(admin, sub, tenant);
+    tokens[sub] = mintToken(sub, ORG, ROLE_OF[sub] ?? []).token;
+  }
+  const url = new URL(CONNECTION ?? '');
+  url.username = RUNTIME;
+  url.password = PASSWORD;
+  stageEnvironment({
+    NODE_ENV: 'test',
+    APP_NAME: 'munaxa-work-scenario',
+    APP_VERSION: '0.0.0-test',
+    DATABASE_URL: url.toString(),
+    LOG_LEVEL: 'error',
+    OPENAPI_ENABLED: 'true',
+    LICENSING_MODE: 'NONE',
+    PLATFORM_AUTH_ISSUER: ISSUER,
+    PLATFORM_AUTH_AUDIENCE: 'munaxa-work',
+    PLATFORM_AUTH_ALGORITHM: 'ES256',
+    PLATFORM_AUTH_PUBLIC_KEYS: JSON.stringify([{ kid: KID, publicKey: keys.publicKey }]),
+    PLATFORM_AUTH_INTROSPECTION_URL: identity.url,
+    PLATFORM_AUTH_REVOCATION_CACHE_MS: '0',
+  });
+  const { AppModule } = await import('../app.module.js');
+  const { configureApplication } = await import('../application.setup.js');
+  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn'] });
+  configureApplication(app, loadProcessEnvironment());
+  await app.init();
+  await new Promise<void>((done) => (app.getHttpServer() as Server).listen(3999, '127.0.0.1', done));
+  writeFileSync('/tmp/scn/session.json', JSON.stringify({ tenant, tokens }, null, 1));
+  createServer((rq, rs) => {
+    const q = new URL(rq.url ?? '/', 'http://x').searchParams;
+    const at = q.get('at');
+    if (at !== null) {
+      vi.setSystemTime(new Date(at));
+      rs.end(new Date().toISOString());
+      return;
+    }
+    const sub = q.get('sub') ?? '';
+    rs.end(mintToken(sub, ORG, ROLE_OF[sub] ?? []).token);
+  }).listen(3998, '127.0.0.1');
+  await new Promise(() => undefined);
+});

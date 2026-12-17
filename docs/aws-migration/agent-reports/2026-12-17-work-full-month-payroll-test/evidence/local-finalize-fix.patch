@@ -1,0 +1,18 @@
+diff --git a/packages/modules/payroll/src/application/finalization.use-case.ts b/packages/modules/payroll/src/application/finalization.use-case.ts
+index 1e72cc7..b4467be 100644
+--- a/packages/modules/payroll/src/application/finalization.use-case.ts
++++ b/packages/modules/payroll/src/application/finalization.use-case.ts
+@@ -198,7 +198,12 @@ const generate = async (
+ 
+   const accounts = journalAccountsOf(context.group);
+ 
+-  for (const result of context.results) {
++  for (const loaded of context.results) {
++    // LOCAL TEST ONLY (17 Dec scenario): the result is read without its lines; give it its deductions.
++    const result = {
++      ...loaded,
++      deductions: await dependencies.stores.deductions.forResult(transaction, loaded.payrollResultId),
++    };
+     const allocation = allocations.get(result.employmentId);
+     const centre = allocation?.costCenterId;
+     const unit = allocation?.unitId;

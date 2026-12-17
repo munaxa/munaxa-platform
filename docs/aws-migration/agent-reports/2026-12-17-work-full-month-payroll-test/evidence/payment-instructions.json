@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "paymentInstructionId": "01a2310c-0128-7005-8a7f-4d50183fe44f",
+   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+   "amount": {
+    "amountMinor": "912500",
+    "amount": "912.500",
+    "currencyCode": "JOD",
+    "currencyExponent": 3
+   },
+   "paymentDate": "2026-11-30",
+   "paymentMethodCode": "bank-transfer",
+   "paymentReference": "2026-11:01a23067-35d0-7003-b0ff-ceb25d5d2c42",
+   "status": "prepared",
+   "payeeAccountRef": "JO53CBJO0010000000123456789012",
+   "payeeAccountHolder": "Omar Test Haddad",
+   "payeeAccountSincePrevious": "first",
+   "payeeAccountRecordedBy": "user:f742b1e2-35f9-4b16-8565-34337354ead1",
+   "payeeAccountRecordedAt": "2026-10-26T07:00:00.040Z"
+  }
+ ],
+ "total": 1
+}
