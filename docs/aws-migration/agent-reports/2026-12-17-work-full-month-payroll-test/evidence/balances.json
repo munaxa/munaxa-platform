@@ -1,66 +1,66 @@
 {
- "items": [
-  {
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "leaveTypeId": "01a171db-ea0c-7000-a6bf-adfe03107346",
-   "leaveYearStart": "2026-01-01",
-   "leaveYearEnd": "2026-12-31",
-   "openingMinutes": 0,
-   "accruedMinutes": 1122,
-   "carriedInMinutes": 0,
-   "consumedMinutes": 480,
-   "adjustedMinutes": 0,
-   "expiredMinutes": 0,
-   "carriedOutMinutes": 0,
-   "availableMinutes": 642,
-   "entriesDigest": "318eb0659a4537eeff954f2243fcce07302a7f814c2153c70ce8a9a74e890a4e",
-   "entryCount": 2,
-   "calculatedAt": "2026-11-05T09:00:00.020Z",
-   "earnedByMonth": [
+  "items": [
     {
-     "month": "2026-11",
-     "earnedMinutes": 561
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "leaveTypeId": "01a171db-ea0c-7000-a6bf-adfe03107346",
+      "leaveYearStart": "2026-01-01",
+      "leaveYearEnd": "2026-12-31",
+      "openingMinutes": 0,
+      "accruedMinutes": 1122,
+      "carriedInMinutes": 0,
+      "consumedMinutes": 480,
+      "adjustedMinutes": 0,
+      "expiredMinutes": 0,
+      "carriedOutMinutes": 0,
+      "availableMinutes": 642,
+      "entriesDigest": "318eb0659a4537eeff954f2243fcce07302a7f814c2153c70ce8a9a74e890a4e",
+      "entryCount": 2,
+      "calculatedAt": "2026-11-05T09:00:00.020Z",
+      "earnedByMonth": [
+        {
+          "month": "2026-11",
+          "earnedMinutes": 561
+        },
+        {
+          "month": "2026-12",
+          "earnedMinutes": 1122
+        }
+      ]
     },
     {
-     "month": "2026-12",
-     "earnedMinutes": 1122
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "leaveTypeId": "01a171db-ea34-7001-8d3f-dca37cf9da48",
+      "leaveYearStart": "2026-01-01",
+      "leaveYearEnd": "2026-12-31",
+      "openingMinutes": 0,
+      "accruedMinutes": 0,
+      "carriedInMinutes": 0,
+      "consumedMinutes": 480,
+      "adjustedMinutes": 0,
+      "expiredMinutes": 0,
+      "carriedOutMinutes": 0,
+      "availableMinutes": -480,
+      "entriesDigest": "b010b04fd4a8c22c707b9b1d0ea417f5ea2cf9a7ae33f0702f453c53d25310a9",
+      "entryCount": 1,
+      "calculatedAt": "2026-11-18T07:00:00.040Z"
+    },
+    {
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "leaveTypeId": "01a171db-ea5c-7000-b0bf-8c4ff06aa741",
+      "leaveYearStart": "2026-01-01",
+      "leaveYearEnd": "2026-12-31",
+      "openingMinutes": 0,
+      "accruedMinutes": 0,
+      "carriedInMinutes": 0,
+      "consumedMinutes": 180,
+      "adjustedMinutes": 0,
+      "expiredMinutes": 0,
+      "carriedOutMinutes": 0,
+      "availableMinutes": -180,
+      "entriesDigest": "d30379ccb7d74970ebdfd21c390bf9bdb255034db98ef7237f4f9ef806c0dc1f",
+      "entryCount": 1,
+      "calculatedAt": "2026-11-22T09:00:00.020Z"
     }
-   ]
-  },
-  {
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "leaveTypeId": "01a171db-ea34-7001-8d3f-dca37cf9da48",
-   "leaveYearStart": "2026-01-01",
-   "leaveYearEnd": "2026-12-31",
-   "openingMinutes": 0,
-   "accruedMinutes": 0,
-   "carriedInMinutes": 0,
-   "consumedMinutes": 480,
-   "adjustedMinutes": 0,
-   "expiredMinutes": 0,
-   "carriedOutMinutes": 0,
-   "availableMinutes": -480,
-   "entriesDigest": "b010b04fd4a8c22c707b9b1d0ea417f5ea2cf9a7ae33f0702f453c53d25310a9",
-   "entryCount": 1,
-   "calculatedAt": "2026-11-18T07:00:00.040Z"
-  },
-  {
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "leaveTypeId": "01a171db-ea5c-7000-b0bf-8c4ff06aa741",
-   "leaveYearStart": "2026-01-01",
-   "leaveYearEnd": "2026-12-31",
-   "openingMinutes": 0,
-   "accruedMinutes": 0,
-   "carriedInMinutes": 0,
-   "consumedMinutes": 180,
-   "adjustedMinutes": 0,
-   "expiredMinutes": 0,
-   "carriedOutMinutes": 0,
-   "availableMinutes": -180,
-   "entriesDigest": "d30379ccb7d74970ebdfd21c390bf9bdb255034db98ef7237f4f9ef806c0dc1f",
-   "entryCount": 1,
-   "calculatedAt": "2026-11-22T09:00:00.020Z"
-  }
- ],
- "total": 3
+  ],
+  "total": 3
 }

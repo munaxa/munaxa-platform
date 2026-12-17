@@ -1,77 +1,77 @@
 {
- "items": [
-  {
-   "accountingLineId": "01a2310c-0128-7000-bebf-cfe1b9db804f",
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "direction": "debit",
-   "accountReference": "payroll-expense",
-   "amount": {
-    "amountMinor": "1000000",
-    "amount": "1000.000",
-    "currencyCode": "JOD",
-    "currencyExponent": 3
-   },
-   "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
-   "costCenterId": "00000000-0000-0000-0000-000000000000",
-   "purpose": "gross_pay"
-  },
-  {
-   "accountingLineId": "01a2310c-0128-7001-b43f-6f211776ef41",
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "direction": "debit",
-   "accountReference": "payroll-expense",
-   "amount": {
-    "amountMinor": "142500",
-    "amount": "142.500",
-    "currencyCode": "JOD",
-    "currencyExponent": 3
-   },
-   "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
-   "costCenterId": "00000000-0000-0000-0000-000000000000",
-   "purpose": "employer_social_security"
-  },
-  {
-   "accountingLineId": "01a2310c-0128-7002-837f-a5134980b745",
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "direction": "credit",
-   "accountReference": "payroll-deductions",
-   "amount": {
-    "amountMinor": "217500",
-    "amount": "217.500",
-    "currencyCode": "JOD",
-    "currencyExponent": 3
-   },
-   "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
-   "purpose": "social_security_payable"
-  },
-  {
-   "accountingLineId": "01a2310c-0128-7003-aa3f-2c45a11ebf4f",
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "direction": "credit",
-   "accountReference": "payroll-deductions",
-   "amount": {
-    "amountMinor": "12500",
-    "amount": "12.500",
-    "currencyCode": "JOD",
-    "currencyExponent": 3
-   },
-   "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
-   "purpose": "income_tax_payable"
-  },
-  {
-   "accountingLineId": "01a2310c-0128-7004-bebf-8e582a17f543",
-   "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-   "direction": "credit",
-   "accountReference": "payroll-payable",
-   "amount": {
-    "amountMinor": "912500",
-    "amount": "912.500",
-    "currencyCode": "JOD",
-    "currencyExponent": 3
-   },
-   "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
-   "purpose": "net_pay"
-  }
- ],
- "total": 5
+  "items": [
+    {
+      "accountingLineId": "01a2310c-0128-7000-bebf-cfe1b9db804f",
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "direction": "debit",
+      "accountReference": "payroll-expense",
+      "amount": {
+        "amountMinor": "1000000",
+        "amount": "1000.000",
+        "currencyCode": "JOD",
+        "currencyExponent": 3
+      },
+      "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
+      "costCenterId": "00000000-0000-0000-0000-000000000000",
+      "purpose": "gross_pay"
+    },
+    {
+      "accountingLineId": "01a2310c-0128-7001-b43f-6f211776ef41",
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "direction": "debit",
+      "accountReference": "payroll-expense",
+      "amount": {
+        "amountMinor": "142500",
+        "amount": "142.500",
+        "currencyCode": "JOD",
+        "currencyExponent": 3
+      },
+      "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
+      "costCenterId": "00000000-0000-0000-0000-000000000000",
+      "purpose": "employer_social_security"
+    },
+    {
+      "accountingLineId": "01a2310c-0128-7002-837f-a5134980b745",
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "direction": "credit",
+      "accountReference": "payroll-deductions",
+      "amount": {
+        "amountMinor": "217500",
+        "amount": "217.500",
+        "currencyCode": "JOD",
+        "currencyExponent": 3
+      },
+      "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
+      "purpose": "social_security_payable"
+    },
+    {
+      "accountingLineId": "01a2310c-0128-7003-aa3f-2c45a11ebf4f",
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "direction": "credit",
+      "accountReference": "payroll-deductions",
+      "amount": {
+        "amountMinor": "12500",
+        "amount": "12.500",
+        "currencyCode": "JOD",
+        "currencyExponent": 3
+      },
+      "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
+      "purpose": "income_tax_payable"
+    },
+    {
+      "accountingLineId": "01a2310c-0128-7004-bebf-8e582a17f543",
+      "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+      "direction": "credit",
+      "accountReference": "payroll-payable",
+      "amount": {
+        "amountMinor": "912500",
+        "amount": "912.500",
+        "currencyCode": "JOD",
+        "currencyExponent": 3
+      },
+      "journalReference": "01a23067-35a8-7000-bbbf-0ce5a95d914f:2026-11",
+      "purpose": "net_pay"
+    }
+  ],
+  "total": 5
 }

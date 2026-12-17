@@ -1,268 +1,254 @@
 {
- "run": {
-  "payrollRunId": "01a23067-35a8-7000-bbbf-0ce5a95d914f",
-  "payrollPeriodId": "01a23067-3594-7000-b0ff-074a666a2a4b",
-  "payrollGroupId": "01a17212-d864-7000-8cff-267f61a98847",
-  "runSequence": 1,
-  "runKind": "regular",
-  "status": "calculated",
-  "calculationVersion": 1,
-  "ruleSetDigest": "7658107b",
-  "eligibilityRuleVersion": 1,
-  "populationSize": 2,
-  "resultCount": 1,
-  "exceptionCount": 0,
-  "staleCount": 0,
-  "complete": true,
-  "populationDigest": "3c127b56",
-  "snapshotDigest": "fb629e19",
-  "calculatedAt": "2026-12-01T07:00:00.100Z",
-  "calculatedBy": "user:f742b1e2-35f9-4b16-8565-34337354ead1"
- },
- "results": {
-  "items": [
-   {
-    "payrollResultId": "01a23067-35d0-7003-b0ff-ceb25d5d2c42",
+  "run": {
     "payrollRunId": "01a23067-35a8-7000-bbbf-0ce5a95d914f",
+    "payrollPeriodId": "01a23067-3594-7000-b0ff-074a666a2a4b",
+    "payrollGroupId": "01a17212-d864-7000-8cff-267f61a98847",
+    "runSequence": 1,
+    "runKind": "regular",
+    "status": "calculated",
+    "calculationVersion": 1,
+    "ruleSetDigest": "7658107b",
+    "eligibilityRuleVersion": 1,
+    "populationSize": 2,
+    "resultCount": 1,
+    "exceptionCount": 0,
+    "staleCount": 0,
+    "complete": true,
+    "populationDigest": "3c127b56",
+    "snapshotDigest": "fb629e19",
+    "calculatedAt": "2026-12-01T07:00:00.100Z",
+    "calculatedBy": "user:f742b1e2-35f9-4b16-8565-34337354ead1"
+  },
+  "results": {
+    "items": [
+      {
+        "payrollResultId": "01a23067-35d0-7003-b0ff-ceb25d5d2c42",
+        "payrollRunId": "01a23067-35a8-7000-bbbf-0ce5a95d914f",
+        "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+        "currencyCode": "JOD",
+        "currencyExponent": 3,
+        "gross": {
+          "amountMinor": "1000000",
+          "amount": "1000.000",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "totalDeductions": {
+          "amountMinor": "87500",
+          "amount": "87.500",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "net": {
+          "amountMinor": "912500",
+          "amount": "912.500",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "snapshotDigest": "74349368",
+        "calculationVersion": 1,
+        "finalized": false
+      }
+    ],
+    "total": 1
+  },
+  "earnings-01a171a4-fbc8-7004-b57f-ce09648c464a": {
+    "items": [
+      {
+        "earningLineId": "01a23067-35d0-7000-b9ff-d54dcc90664e",
+        "sequence": 0,
+        "earningSource": "compensation_recurring",
+        "componentCode": "basic",
+        "payrollTreatmentCode": "ordinary",
+        "amount": {
+          "amountMinor": "1000000",
+          "amount": "1000.000",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "calculationReason": "full_period",
+        "detail": {
+          "roundingMode": "half-up"
+        },
+        "componentId": "01a17212-d850-7001-bbbf-45098860d145",
+        "sourceReference": "01a17212-d850-7001-bbbf-45098860d145",
+        "effectiveFrom": "2026-11-01"
+      }
+    ]
+  },
+  "deductions-01a171a4-fbc8-7004-b57f-ce09648c464a": {
+    "items": [
+      {
+        "deductionLineId": "01a23067-35d0-7001-9eff-5b83e9d6e845",
+        "sequence": 0,
+        "deductionSource": "statutory",
+        "deductionCode": "jo-ssc-employee",
+        "payrollTreatmentCode": "statutory",
+        "amount": {
+          "amountMinor": "75000",
+          "amount": "75.000",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "calculationReason": "jo_social_security_employee_share",
+        "detail": {
+          "statutory": {
+            "packId": "jo",
+            "ruleIds": ["JO-SSC-001", "JO-SSC-020"],
+            "warnings": [],
+            "packVersion": "2026.12.12-1",
+            "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
+            "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
+            "liabilityKind": "social_security",
+            "contributionWageMinor": "1000000",
+            "employeeRateBasisPoints": 750,
+            "employerRateBasisPoints": 1425,
+            "employerContributionMinor": "142500"
+          },
+          "statutorySourceCode": "JO-SSL-Art59-48"
+        },
+        "priority": 10
+      },
+      {
+        "deductionLineId": "01a23067-35d0-7002-927f-f278ca832944",
+        "sequence": 1,
+        "deductionSource": "statutory",
+        "deductionCode": "jo-income-tax",
+        "payrollTreatmentCode": "statutory",
+        "amount": {
+          "amountMinor": "12500",
+          "amount": "12.500",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "calculationReason": "jo_income_tax_withholding",
+        "detail": {
+          "statutory": {
+            "packId": "jo",
+            "ruleIds": ["JO-IT-001", "JO-NC-001", "JO-IT-010"],
+            "warnings": [],
+            "packVersion": "2026.12.12-1",
+            "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
+            "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
+            "liabilityKind": "income_tax"
+          },
+          "statutorySourceCode": "JO-ISTD-WHT-2-2019-Art3"
+        },
+        "priority": 11
+      }
+    ]
+  },
+  "payslip-01a171a4-fbc8-7004-b57f-ce09648c464a": {
+    "payrollResultId": "01a23067-35d0-7003-b0ff-ceb25d5d2c42",
     "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
+    "periodCode": "2026-11",
+    "periodStart": "2026-11-01",
+    "periodEnd": "2026-11-30",
+    "paymentDate": "2026-11-30",
     "currencyCode": "JOD",
     "currencyExponent": 3,
     "gross": {
-     "amountMinor": "1000000",
-     "amount": "1000.000",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
+      "amountMinor": "1000000",
+      "amount": "1000.000",
+      "currencyCode": "JOD",
+      "currencyExponent": 3
     },
     "totalDeductions": {
-     "amountMinor": "87500",
-     "amount": "87.500",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
+      "amountMinor": "87500",
+      "amount": "87.500",
+      "currencyCode": "JOD",
+      "currencyExponent": 3
     },
     "net": {
-     "amountMinor": "912500",
-     "amount": "912.500",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
+      "amountMinor": "912500",
+      "amount": "912.500",
+      "currencyCode": "JOD",
+      "currencyExponent": 3
     },
-    "snapshotDigest": "74349368",
+    "earnings": [
+      {
+        "earningLineId": "01a23067-35d0-7000-b9ff-d54dcc90664e",
+        "sequence": 0,
+        "earningSource": "compensation_recurring",
+        "componentCode": "basic",
+        "payrollTreatmentCode": "ordinary",
+        "amount": {
+          "amountMinor": "1000000",
+          "amount": "1000.000",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "calculationReason": "full_period",
+        "detail": {
+          "roundingMode": "half-up"
+        },
+        "componentId": "01a17212-d850-7001-bbbf-45098860d145",
+        "sourceReference": "01a17212-d850-7001-bbbf-45098860d145",
+        "effectiveFrom": "2026-11-01"
+      }
+    ],
+    "deductions": [
+      {
+        "deductionLineId": "01a23067-35d0-7001-9eff-5b83e9d6e845",
+        "sequence": 0,
+        "deductionSource": "statutory",
+        "deductionCode": "jo-ssc-employee",
+        "payrollTreatmentCode": "statutory",
+        "amount": {
+          "amountMinor": "75000",
+          "amount": "75.000",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "calculationReason": "jo_social_security_employee_share",
+        "detail": {
+          "statutory": {
+            "packId": "jo",
+            "ruleIds": ["JO-SSC-001", "JO-SSC-020"],
+            "warnings": [],
+            "packVersion": "2026.12.12-1",
+            "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
+            "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
+            "liabilityKind": "social_security",
+            "contributionWageMinor": "1000000",
+            "employeeRateBasisPoints": 750,
+            "employerRateBasisPoints": 1425,
+            "employerContributionMinor": "142500"
+          },
+          "statutorySourceCode": "JO-SSL-Art59-48"
+        },
+        "priority": 10
+      },
+      {
+        "deductionLineId": "01a23067-35d0-7002-927f-f278ca832944",
+        "sequence": 1,
+        "deductionSource": "statutory",
+        "deductionCode": "jo-income-tax",
+        "payrollTreatmentCode": "statutory",
+        "amount": {
+          "amountMinor": "12500",
+          "amount": "12.500",
+          "currencyCode": "JOD",
+          "currencyExponent": 3
+        },
+        "calculationReason": "jo_income_tax_withholding",
+        "detail": {
+          "statutory": {
+            "packId": "jo",
+            "ruleIds": ["JO-IT-001", "JO-NC-001", "JO-IT-010"],
+            "warnings": [],
+            "packVersion": "2026.12.12-1",
+            "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
+            "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
+            "liabilityKind": "income_tax"
+          },
+          "statutorySourceCode": "JO-ISTD-WHT-2-2019-Art3"
+        },
+        "priority": 11
+      }
+    ],
     "calculationVersion": 1,
+    "snapshotDigest": "74349368",
     "finalized": false
-   }
-  ],
-  "total": 1
- },
- "earnings-01a171a4-fbc8-7004-b57f-ce09648c464a": {
-  "items": [
-   {
-    "earningLineId": "01a23067-35d0-7000-b9ff-d54dcc90664e",
-    "sequence": 0,
-    "earningSource": "compensation_recurring",
-    "componentCode": "basic",
-    "payrollTreatmentCode": "ordinary",
-    "amount": {
-     "amountMinor": "1000000",
-     "amount": "1000.000",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
-    },
-    "calculationReason": "full_period",
-    "detail": {
-     "roundingMode": "half-up"
-    },
-    "componentId": "01a17212-d850-7001-bbbf-45098860d145",
-    "sourceReference": "01a17212-d850-7001-bbbf-45098860d145",
-    "effectiveFrom": "2026-11-01"
-   }
-  ]
- },
- "deductions-01a171a4-fbc8-7004-b57f-ce09648c464a": {
-  "items": [
-   {
-    "deductionLineId": "01a23067-35d0-7001-9eff-5b83e9d6e845",
-    "sequence": 0,
-    "deductionSource": "statutory",
-    "deductionCode": "jo-ssc-employee",
-    "payrollTreatmentCode": "statutory",
-    "amount": {
-     "amountMinor": "75000",
-     "amount": "75.000",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
-    },
-    "calculationReason": "jo_social_security_employee_share",
-    "detail": {
-     "statutory": {
-      "packId": "jo",
-      "ruleIds": [
-       "JO-SSC-001",
-       "JO-SSC-020"
-      ],
-      "warnings": [],
-      "packVersion": "2026.12.12-1",
-      "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
-      "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
-      "liabilityKind": "social_security",
-      "contributionWageMinor": "1000000",
-      "employeeRateBasisPoints": 750,
-      "employerRateBasisPoints": 1425,
-      "employerContributionMinor": "142500"
-     },
-     "statutorySourceCode": "JO-SSL-Art59-48"
-    },
-    "priority": 10
-   },
-   {
-    "deductionLineId": "01a23067-35d0-7002-927f-f278ca832944",
-    "sequence": 1,
-    "deductionSource": "statutory",
-    "deductionCode": "jo-income-tax",
-    "payrollTreatmentCode": "statutory",
-    "amount": {
-     "amountMinor": "12500",
-     "amount": "12.500",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
-    },
-    "calculationReason": "jo_income_tax_withholding",
-    "detail": {
-     "statutory": {
-      "packId": "jo",
-      "ruleIds": [
-       "JO-IT-001",
-       "JO-NC-001",
-       "JO-IT-010"
-      ],
-      "warnings": [],
-      "packVersion": "2026.12.12-1",
-      "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
-      "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
-      "liabilityKind": "income_tax"
-     },
-     "statutorySourceCode": "JO-ISTD-WHT-2-2019-Art3"
-    },
-    "priority": 11
-   }
-  ]
- },
- "payslip-01a171a4-fbc8-7004-b57f-ce09648c464a": {
-  "payrollResultId": "01a23067-35d0-7003-b0ff-ceb25d5d2c42",
-  "employmentId": "01a171a4-fbc8-7004-b57f-ce09648c464a",
-  "periodCode": "2026-11",
-  "periodStart": "2026-11-01",
-  "periodEnd": "2026-11-30",
-  "paymentDate": "2026-11-30",
-  "currencyCode": "JOD",
-  "currencyExponent": 3,
-  "gross": {
-   "amountMinor": "1000000",
-   "amount": "1000.000",
-   "currencyCode": "JOD",
-   "currencyExponent": 3
-  },
-  "totalDeductions": {
-   "amountMinor": "87500",
-   "amount": "87.500",
-   "currencyCode": "JOD",
-   "currencyExponent": 3
-  },
-  "net": {
-   "amountMinor": "912500",
-   "amount": "912.500",
-   "currencyCode": "JOD",
-   "currencyExponent": 3
-  },
-  "earnings": [
-   {
-    "earningLineId": "01a23067-35d0-7000-b9ff-d54dcc90664e",
-    "sequence": 0,
-    "earningSource": "compensation_recurring",
-    "componentCode": "basic",
-    "payrollTreatmentCode": "ordinary",
-    "amount": {
-     "amountMinor": "1000000",
-     "amount": "1000.000",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
-    },
-    "calculationReason": "full_period",
-    "detail": {
-     "roundingMode": "half-up"
-    },
-    "componentId": "01a17212-d850-7001-bbbf-45098860d145",
-    "sourceReference": "01a17212-d850-7001-bbbf-45098860d145",
-    "effectiveFrom": "2026-11-01"
-   }
-  ],
-  "deductions": [
-   {
-    "deductionLineId": "01a23067-35d0-7001-9eff-5b83e9d6e845",
-    "sequence": 0,
-    "deductionSource": "statutory",
-    "deductionCode": "jo-ssc-employee",
-    "payrollTreatmentCode": "statutory",
-    "amount": {
-     "amountMinor": "75000",
-     "amount": "75.000",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
-    },
-    "calculationReason": "jo_social_security_employee_share",
-    "detail": {
-     "statutory": {
-      "packId": "jo",
-      "ruleIds": [
-       "JO-SSC-001",
-       "JO-SSC-020"
-      ],
-      "warnings": [],
-      "packVersion": "2026.12.12-1",
-      "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
-      "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
-      "liabilityKind": "social_security",
-      "contributionWageMinor": "1000000",
-      "employeeRateBasisPoints": 750,
-      "employerRateBasisPoints": 1425,
-      "employerContributionMinor": "142500"
-     },
-     "statutorySourceCode": "JO-SSL-Art59-48"
-    },
-    "priority": 10
-   },
-   {
-    "deductionLineId": "01a23067-35d0-7002-927f-f278ca832944",
-    "sequence": 1,
-    "deductionSource": "statutory",
-    "deductionCode": "jo-income-tax",
-    "payrollTreatmentCode": "statutory",
-    "amount": {
-     "amountMinor": "12500",
-     "amount": "12.500",
-     "currencyCode": "JOD",
-     "currencyExponent": 3
-    },
-    "calculationReason": "jo_income_tax_withholding",
-    "detail": {
-     "statutory": {
-      "packId": "jo",
-      "ruleIds": [
-       "JO-IT-001",
-       "JO-NC-001",
-       "JO-IT-010"
-      ],
-      "warnings": [],
-      "packVersion": "2026.12.12-1",
-      "explanationAr": "إجمالي الراتب: 1000.000 دينار\nالضمان الاجتماعي:\n  - لا يوجد أجر مسجل لعام 2026: احتُسب من الراتب الثابت لهذا الشهر، 1000.000 دينار\n  - الأجر الخاضع للاقتطاع = 1000.000 دينار (دون الحد الأعلى 3733.000 دينار)\n  - حصة المؤمن عليه 7.5% (شيخوخة وعجز ووفاة 6.5% + تعطل 1%) × 1000.000 = 75.000 دينار\n  - حصة صاحب العمل 14.25% (شيخوخة 11% + إصابات عمل 2% + أمومة 0.75% + تعطل 0.5%) × 1000.000 = 142.500 دينار، يدفعها صاحب العمل ولا تُقتطع من الراتب\nضريبة الدخل:\n  - الإعفاء الشخصي: 9000.000 دينار سنوياً (Law Art. 9(أ)(1))\n  - إعفاءات السنة = 9000.000 دينار (750.000 دينار شهرياً)\n  - الخاضع للضريبة للسنة = 1000.000 × 12 − 9000.000 = 3000.000 دينار\n  - 5% × (3000.000 − 0.000) = 150.000 دينار\n  - ضريبة الدخل لهذا الشهر = 150.000 ÷ 12 = 12.500 دينار\n  - ضريبة الدخل المقتطعة هذا الشهر: 12.500 دينار\nصافي الراتب: 912.500 دينار\nيدفع صاحب العمل أيضاً 142.500 دينار للضمان الاجتماعي عنك، ولا يُقتطع من راتبك.",
-      "explanationEn": "Gross salary: JOD 1000.000\nSocial Security:\n  - No wage recorded for 2026: worked out from this month's fixed pay, JOD 1000.000\n  - Contribution wage = JOD 1000.000 (below the ceiling JOD 3733.000)\n  - Employee share 7.5% (old age, disability and death 6.5% + unemployment 1%) × JOD 1000.000 = JOD 75.000\n  - Employer share 14.25% (old age 11% + work injury 2% + maternity 0.75% + unemployment 0.5%) × JOD 1000.000 = JOD 142.500, paid by the employer, not deducted\nIncome tax:\n  - Personal exemption: JOD 9000.000 per year (Law Art. 9(أ)(1))\n  - Exemptions for the year = JOD 9000.000 (JOD 750.000 a month)\n  - Taxable for the year = JOD 1000.000 × 12 − 9000.000 = JOD 3000.000\n  - 5% × (JOD 3000.000 − 0.000) = JOD 150.000\n  - Income tax this month = JOD 150.000 ÷ 12 = JOD 12.500\n  - Income tax withheld this month: JOD 12.500\nNet salary: JOD 912.500\nThe employer also pays JOD 142.500 to Social Security for you. It is not taken from your salary.",
-      "liabilityKind": "income_tax"
-     },
-     "statutorySourceCode": "JO-ISTD-WHT-2-2019-Art3"
-    },
-    "priority": 11
-   }
-  ],
-  "calculationVersion": 1,
-  "snapshotDigest": "74349368",
-  "finalized": false
- }
+  }
 }
