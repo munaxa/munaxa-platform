@@ -234,7 +234,7 @@ run "docs_munaxa_sign_in_client_is_bound_to_one_organisation" {
     docs_munaxa_sign_in      = { tenant = "munaxa-internal", client_id = "docs-munaxa-group" }
   }
 
-  # identity_oidc_clients already refuses "*" (an organisation key only); docs_munaxa_sign_in
-  # refuses it again in case that ever changes (review L-1). Terraform stops at the first.
-  expect_failures = [var.identity_oidc_clients]
+  # identity_oidc_clients accepts "*" since cloud_setup (multi-organisation clients), so
+  # docs_munaxa_sign_in is what refuses it here (review L-1).
+  expect_failures = [var.docs_munaxa_sign_in]
 }

@@ -131,15 +131,21 @@ locals {
 # Identity as an OIDC provider (identity_oidc_clients, munaxa-identity ADR-0008): the switch and the
 # public client list in Identity's `id|organisation|uri uri;...` form. The secrets are their own
 # secret, <env>/identity-oidc-clients (data.tf). Empty adds nothing, so the environment is unchanged.
+# With cloud_setup (cloud-setup.tf), Docs' and Work's own `*` clients join the list, may invite,
+# and may create organisations (IDENTITY_OIDC_ORGANISATION_CLIENTS).
 locals {
+  identity_oidc_invite_all = concat(var.identity_oidc_invite_clients, local.cloud_client_ids)
+
   identity_oidc_environment = length(var.identity_oidc_clients) == 0 ? {} : merge({
     IDENTITY_OIDC_PROVIDER = "enabled"
     IDENTITY_OIDC_CLIENTS = join(";", [
-      for c in var.identity_oidc_clients : "${c.client_id}|${c.organisation}|${join(" ", c.redirect_uris)}"
+      for c in concat(var.identity_oidc_clients, local.cloud_oidc_clients) : "${c.client_id}|${c.organisation}|${join(" ", c.redirect_uris)}"
     ])
-    }, length(var.identity_oidc_invite_clients) == 0 ? {} : {
+    }, length(local.identity_oidc_invite_all) == 0 ? {} : {
     IDENTITY_OIDC_ACCOUNT_INVITES = "enabled"
-    IDENTITY_OIDC_INVITE_CLIENTS  = join(",", var.identity_oidc_invite_clients)
+    IDENTITY_OIDC_INVITE_CLIENTS  = join(",", local.identity_oidc_invite_all)
+    }, length(local.cloud_client_ids) == 0 ? {} : {
+    IDENTITY_OIDC_ORGANISATION_CLIENTS = join(",", local.cloud_client_ids)
   })
 }
 
@@ -193,7 +199,7 @@ module "identity" {
     secret_arn = data.aws_secretsmanager_secret.identity_oidc_clients[0].arn
     key        = "IDENTITY_OIDC_CLIENT_SECRETS"
     version_id = lookup(var.secret_version_ids, "identity-oidc-clients", "")
-  }], [for e in local.docs_munaxa_secret : merge(e, { name = "IDENTITY_OIDC_CLIENT_SECRETS_EXTRA" })])
+  }], [for e in local.docs_munaxa_secret : merge(e, { name = "IDENTITY_OIDC_CLIENT_SECRETS_EXTRA" })], local.identity_cloud_secrets)
 
   # Identity's security state (rate limits, lockouts, MFA challenges and attempts, TOTP replay
   # markers, reauthentication markers, the permission cache) lives in one Redis-protocol store
@@ -634,7 +640,7 @@ module "work_api" {
     # Without it the per-address limits see the ALB's address, so one busy client used up the
     # anonymous budget for everybody (2026-12-13 speed and security audit, S-2).
     TRUST_PROXY_HOPS = local.proxy_hops
-  }, local.work_grant_environment, local.work_push_environment)
+  }, local.work_grant_environment, local.work_push_environment, local.work_cloud_environment)
   secret_arn = aws_secretsmanager_secret.service["work-api"].arn
 
   # Its own tenants' document objects only: Work keys every file tenants/<tenantId>/documents/<id>.
@@ -650,7 +656,7 @@ module "work_api" {
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["work-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "work-api"))]
   secret_version_id = lookup(var.secret_version_ids, "work-api", "")
-  extra_secrets     = contains(keys(local.control_token_secret), "work-api") ? [local.control_token_secret["work-api"]] : []
+  extra_secrets     = concat(contains(keys(local.control_token_secret), "work-api") ? [local.control_token_secret["work-api"]] : [], local.work_cloud_secrets)
 
   health_check_command = local.node_health["work-api"]
   create_service       = local.running
