@@ -64,3 +64,15 @@ each version, like every other secret here.
   `munaxa-shared-deployer-nonprod-cd` needs the same two ARNs (session's auto mode blocked the
   change; owner decides). Without it, the next automatic Docs image update fails at PassRole.
 - **[O] Step 3:** apply (owner Approve twice in GitHub); step 4 docs-db-admin at the next Testing start.
+
+## Addendum, 18 Dec 18:20 UTC: applied
+
+- **[V]** Live CD deployer policy `munaxa-shared-deployer-nonprod-cd` v4: the two docs-cloud-setup
+  roles added to `CdPassTaskRolesOnly` (owner "Yes, add the two roles" on a card 13:30 UTC).
+- **[V]** platform#505 merged; AWS Terraform nonprod apply
+  [50351786990](https://github.com/munaxa/munaxa-platform/actions/runs/50351786990): plan matched
+  the 17 declared changes, owner approved both steps, apply succeeded. Task definition
+  `munaxa-nonprod-docs-cloud-setup:1` exists; no ECS service (Testing down).
+- **[O] Left for the next Testing start** (aws-session up does not do it): run the `docs-db-admin`
+  task once (CREATEDB + `edms_directory`), then a Control New customer with Work and Docs in the
+  cloud to check both reach "done".
