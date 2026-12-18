@@ -569,8 +569,8 @@ variable "identity_oidc_clients" {
   }
 
   validation {
-    condition     = alltrue([for c in var.identity_oidc_clients : can(regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", c.organisation))])
-    error_message = "identity_oidc_clients organisation is an Identity organisation key."
+    condition     = alltrue([for c in var.identity_oidc_clients : c.organisation == "*" || can(regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", c.organisation))])
+    error_message = "identity_oidc_clients organisation is an Identity organisation key, or * for a multi-organisation client."
   }
 
   # Production Identity refuses anything else at boot; refusing it here keeps a plan from shipping it.
@@ -617,6 +617,31 @@ variable "docs_munaxa_sign_in" {
     # Bound to one organisation (review L-1): Docs does not read the token's org, so a "*" client
     # would let people of any organisation it serves into this one tenant.
     error_message = "docs_munaxa_sign_in.client_id must be an identity_oidc_clients entry bound to one organisation (not *) whose redirect_uris include https://<hosts.docs>/auth/federation/callback."
+  }
+}
+
+variable "cloud_setup" {
+  description = "Docs and Work make a new cloud customer by themselves from Control's New customer, like School (cloud-setup.tf; munaxa-identity#85, munaxa-work#187, munaxa-docs#203 and #204, report 2026-12-17-docs-work-cloud-setup). Each product's own Identity client serving organisation * (Identity's look follows the work- or docs- prefix). Their secrets are three secrets written inside AWS, never by Terraform (cloud-setup.tf). Null leaves it off."
+  type = object({
+    work_client_id = string
+    docs_client_id = string
+  })
+  default = null
+
+  validation {
+    condition     = var.cloud_setup == null || (can(regex("^work-[a-z0-9-]{1,59}$", var.cloud_setup.work_client_id)) && can(regex("^docs-[a-z0-9-]{1,59}$", var.cloud_setup.docs_client_id)))
+    error_message = "cloud_setup.work_client_id starts with work- and cloud_setup.docs_client_id with docs-."
+  }
+
+  # Identity's OIDC provider must already be on (identity_oidc_clients, which also needs the hardened
+  # image) and must not know these ids for another purpose; Docs must exist to make Docs customers.
+  validation {
+    condition = var.cloud_setup == null || try(
+      length(var.identity_oidc_clients) > 0 &&
+      length(setintersection([for c in var.identity_oidc_clients : c.client_id], [var.cloud_setup.work_client_id, var.cloud_setup.docs_client_id])) == 0 &&
+      var.hosts.docs != null,
+    false)
+    error_message = "cloud_setup needs identity_oidc_clients (the provider on), hosts.docs, and client ids not already in identity_oidc_clients."
   }
 }
 

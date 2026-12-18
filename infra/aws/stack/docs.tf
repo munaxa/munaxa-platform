@@ -114,7 +114,7 @@ locals {
     # MUNAXA_SIGN_IN_CLIENT_SECRETS from <env>/identity-oidc-client-docs (data.tf).
     MUNAXA_SIGN_IN_ISSUER  = local.https.identity
     MUNAXA_SIGN_IN_TENANTS = "${var.docs_munaxa_sign_in.tenant}=${var.docs_munaxa_sign_in.client_id}"
-  })
+  }, local.docs_cloud_environment)
 
   # Redis reads its password from the environment and writes it to a config file with a shell
   # built-in, so it never appears in a process argument list (as Docs Production).
@@ -177,6 +177,7 @@ module "docs_api" {
   extra_secrets = concat(
     local.docs_token_delivered ? [local.control_token_secret["docs-api"]] : [],
     [for e in local.docs_munaxa_secret : merge(e, { name = "MUNAXA_SIGN_IN_CLIENT_SECRETS" })],
+    local.docs_cloud_secrets,
   )
 
   sidecars = [merge(local.docs_redis_container, {
@@ -305,7 +306,11 @@ module "docs_scanner" {
 # post-migrate SQL are docs-migrate's job (below, DC-01).
 
 locals {
-  docs_dbadmin_sql = join("\n", [
+  # The cluster roles and the tenant database, then (cloud_setup, cloud-setup.tf) CREATEDB and the
+  # directory database, then the checks: one script, one psql run.
+  docs_dbadmin_sql = join("\n", concat(local.docs_dbadmin_sql_roles, local.docs_dbadmin_cloud_sql, local.docs_dbadmin_sql_checks))
+
+  docs_dbadmin_sql_roles = [
     "\\set ON_ERROR_STOP on",
     "DO $$ BEGIN SET log_min_error_statement TO panic; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'log_min_error_statement unchanged'; END $$;",
     # First: it only reads and checks the owner URL, and refuses before any role statement runs.
@@ -325,13 +330,16 @@ locals {
     "-- Like db-bootstrap.sh: no other role may connect to the tenant database.",
     "SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', :'tenant_db') \\gexec",
     "SELECT format('GRANT CONNECT ON DATABASE %I TO edms_owner, edms_app, edms_backup', :'tenant_db') \\gexec",
+  ]
+
+  docs_dbadmin_sql_checks = [
     "-- edms_backup bypasses RLS on a shared instance, so it may connect to Docs databases only. Each",
     "-- product database already refuses PUBLIC (db-bootstrap.sh); postgres and template1 hold no data.",
     "-- Stop if anything else is open to it (reviewer R-14).",
     "DO $$ DECLARE open_dbs text; BEGIN SELECT string_agg(datname, ', ') INTO open_dbs FROM pg_database WHERE datallowconn AND datname NOT LIKE 'edms\\_%' AND datname NOT IN ('postgres', 'template1', 'rdsadmin') AND has_database_privilege('edms_backup', datname, 'CONNECT'); IF open_dbs IS NOT NULL THEN RAISE EXCEPTION 'edms_backup can connect to non-Docs databases: %', open_dbs; END IF; END $$;",
     "SELECT rolname, rolcanlogin, rolbypassrls FROM pg_roles WHERE rolname LIKE 'edms_%' ORDER BY rolname;",
     "SELECT datname, pg_get_userbyid(datdba) AS owner FROM pg_database WHERE datname = :'tenant_db';",
-  ])
+  ]
 }
 
 resource "aws_iam_role" "docs_db_admin_execution" {
@@ -570,7 +578,8 @@ resource "aws_ecs_task_definition" "docs_provision" {
       linuxParameters        = { capabilities = { add = [], drop = ["ALL"] } }
       command                = ["node", "apps/api/dist/provision.js"]
       # Without MUNAXA_SIGN_IN_*: provisioning signs nobody in and holds no client secret.
-      environment = [for k, v in merge({ for k, v in local.docs_api_environment : k => v if !startswith(k, "MUNAXA_SIGN_IN_") }, {
+      # Nor the cloud directory settings: provisioning serves its one tenant (ON_PREMISE, no catalogue).
+      environment = [for k, v in merge({ for k, v in local.docs_api_environment : k => v if !startswith(k, "MUNAXA_SIGN_IN_") && !startswith(k, "TENANT_") }, {
         DEPLOYMENT_PROFILE      = "ON_PREMISE"
         QUEUE_CONSUMERS_ENABLED = "false"
         TENANT_SLUG             = var.docs_tenant.slug
