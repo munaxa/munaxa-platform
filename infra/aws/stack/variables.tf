@@ -634,14 +634,16 @@ variable "cloud_setup" {
   }
 
   # Identity's OIDC provider must already be on (identity_oidc_clients, which also needs the hardened
-  # image) and must not know these ids for another purpose; Docs must exist to make Docs customers.
+  # image) and must not know these ids for another purpose; Docs must exist to make Docs customers;
+  # both clients invite the first administrator, and an invitation is an email.
   validation {
     condition = var.cloud_setup == null || try(
       length(var.identity_oidc_clients) > 0 &&
       length(setintersection([for c in var.identity_oidc_clients : c.client_id], [var.cloud_setup.work_client_id, var.cloud_setup.docs_client_id])) == 0 &&
-      var.hosts.docs != null,
+      var.hosts.docs != null &&
+      var.identity_email_config != null,
     false)
-    error_message = "cloud_setup needs identity_oidc_clients (the provider on), hosts.docs, and client ids not already in identity_oidc_clients."
+    error_message = "cloud_setup needs identity_oidc_clients (the provider on), hosts.docs, identity_email_config (the first administrator is invited by email), and client ids not already in identity_oidc_clients."
   }
 }
 

@@ -139,6 +139,7 @@ run "cloud_setup_wires_each_product_to_its_own_secret" {
     }
     identity_security_config     = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
     identity_oidc_clients        = [{ client_id = "school-munaxa-demo", organisation = "munaxa-group", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] }]
+    identity_email_config        = { from_address = "no-reply@mail.munaxa.com" }
     identity_oidc_invite_clients = ["school-munaxa-demo"]
     cloud_setup                  = { work_client_id = "work-nonprod", docs_client_id = "docs-nonprod" }
   }
