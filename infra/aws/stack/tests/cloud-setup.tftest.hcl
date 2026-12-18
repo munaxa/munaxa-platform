@@ -76,7 +76,7 @@ variables {
 }
 
 run "cloud_setup_wires_each_product_to_its_own_secret" {
-  command = plan
+  command = apply # work-api's task definition is known only after apply (its bucket ARN)
 
   override_resource {
     target          = aws_secretsmanager_secret.service["identity"]
