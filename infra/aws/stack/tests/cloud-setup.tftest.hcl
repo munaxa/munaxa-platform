@@ -158,20 +158,20 @@ run "cloud_setup_wires_each_product_to_its_own_secret" {
   assert {
     condition = {
       for s in jsondecode(module.identity[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
-      }["IDENTITY_OIDC_CLIENT_SECRETS_CLOUD"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-oidc-cloud-clients-Aa1111:CLIENT_SECRETS::00000000-0000-4000-8000-000000000011"
+    }["IDENTITY_OIDC_CLIENT_SECRETS_CLOUD"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-oidc-cloud-clients-Aa1111:CLIENT_SECRETS::00000000-0000-4000-8000-000000000011"
     error_message = "Identity reads the joined cloud client secrets, pinned."
   }
   assert {
     condition = {
       for e in jsondecode(module.work_api[0].task_definition_container_definitions)[0].environment : e.name => e.value
       if startswith(e.name, "WORK_CLOUD_SETUP")
-      } == { WORK_CLOUD_SETUP = "enabled", WORK_CLOUD_SETUP_CLIENT_ID = "work-nonprod" }
+    } == { WORK_CLOUD_SETUP = "enabled", WORK_CLOUD_SETUP_CLIENT_ID = "work-nonprod" }
     error_message = "work-api runs the setup worker as its own client."
   }
   assert {
     condition = {
       for s in jsondecode(module.work_api[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
-      }["WORK_CLOUD_SETUP_CLIENT_SECRET"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/work-cloud-setup-client-Bb2222:CLIENT_SECRET::00000000-0000-4000-8000-000000000012"
+    }["WORK_CLOUD_SETUP_CLIENT_SECRET"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/work-cloud-setup-client-Bb2222:CLIENT_SECRET::00000000-0000-4000-8000-000000000012"
     error_message = "work-api reads only its own client secret, pinned."
   }
   assert {
@@ -193,7 +193,7 @@ run "cloud_setup_wires_each_product_to_its_own_secret" {
   assert {
     condition = {
       for s in jsondecode(module.docs_api[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
-      }["MUNAXA_SIGN_IN_CLIENT_SECRETS_CLOUD"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/docs-cloud-setup-client-Cc3333:CLIENT_SECRETS::00000000-0000-4000-8000-000000000013"
+    }["MUNAXA_SIGN_IN_CLIENT_SECRETS_CLOUD"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/docs-cloud-setup-client-Cc3333:CLIENT_SECRETS::00000000-0000-4000-8000-000000000013"
     error_message = "docs-api reads its own cloud client secret, pinned."
   }
   assert {
@@ -212,7 +212,7 @@ run "cloud_setup_wires_each_product_to_its_own_secret" {
   assert {
     condition = {
       for s in jsondecode(module.docs_cloud_setup[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
-      }["DATABASE_MIGRATION_URL"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/docs-migrate-StUvWx:DATABASE_MIGRATION_URL::00000000-0000-4000-8000-000000000006"
+    }["DATABASE_MIGRATION_URL"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/docs-migrate-StUvWx:DATABASE_MIGRATION_URL::00000000-0000-4000-8000-000000000006"
     error_message = "docs-cloud-setup reads the owner URL docs-migrate uses, at the same pin, and no copy of it."
   }
   assert {
