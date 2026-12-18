@@ -46,3 +46,21 @@ each version, like every other secret here.
   own role needs a Work migration + secret; tracked for a later round.
 - **[U]** Terraform could not run in this session (download blocked); format, validate and plan
   tests ran in CI only.
+
+## Addendum, 18 Dec 13:30 UTC: switch-on started (AWS connector connected)
+
+- **[V] Step 1 done:** the three secrets were created inside AWS by the root connector (KMS
+  `alias/munaxa-nonprod-data`, values from `GetRandomPassword`, never returned). Versions:
+  identity-oidc-cloud-clients `3d0707dc…`, work-cloud-setup-client `afc328dc…`,
+  docs-cloud-setup-client `ea0e9e62…`.
+- **[V] Images:** Testing's continuous deployment had already moved Identity (5bd8051), Work
+  (4d450f8), Control (57b624a) and Docs (3fa4b54) to builds that contain all the changes; no
+  pin is needed in `nonprod.tfvars`.
+- **Step 2 (this PR):** `cloud_setup` and the three pins in `nonprod.tfvars`;
+  `nonprod.expected-changes.json` declares the 17 changes (3 task definitions + 3 execution
+  policies, docs-db-admin, 10 creates for docs-cloud-setup; no ECS service while Testing is down).
+- **[O] Bootstrap:** `testing_cd_task_roles` gains the two docs-cloud-setup roles, so Testing's
+  automatic deployment may pass them to ECS. The live policy
+  `munaxa-shared-deployer-nonprod-cd` needs the same two ARNs (session's auto mode blocked the
+  change; owner decides). Without it, the next automatic Docs image update fails at PassRole.
+- **[O] Step 3:** apply (owner Approve twice in GitHub); step 4 docs-db-admin at the next Testing start.
