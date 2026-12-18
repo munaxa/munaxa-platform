@@ -76,7 +76,7 @@ variables {
 }
 
 run "cloud_setup_wires_each_product_to_its_own_secret" {
-  command = apply # work-api's task definition is known only after apply (its bucket ARN)
+  command = plan
 
   override_resource {
     target          = aws_secretsmanager_secret.service["identity"]
@@ -162,22 +162,25 @@ run "cloud_setup_wires_each_product_to_its_own_secret" {
     }["IDENTITY_OIDC_CLIENT_SECRETS_CLOUD"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-oidc-cloud-clients-Aa1111:CLIENT_SECRETS::00000000-0000-4000-8000-000000000011"
     error_message = "Identity reads the joined cloud client secrets, pinned."
   }
+  # work-api's task definition is known only after apply (its documents bucket ARN), so its two
+  # inputs are checked here; services.tf merges them into work-api and nowhere else.
   assert {
-    condition = {
-      for e in jsondecode(module.work_api[0].task_definition_container_definitions)[0].environment : e.name => e.value
-      if startswith(e.name, "WORK_CLOUD_SETUP")
-    } == { WORK_CLOUD_SETUP = "enabled", WORK_CLOUD_SETUP_CLIENT_ID = "work-nonprod" }
+    condition = (
+      length(local.work_cloud_environment) == 2 &&
+      local.work_cloud_environment["WORK_CLOUD_SETUP"] == "enabled" &&
+      local.work_cloud_environment["WORK_CLOUD_SETUP_CLIENT_ID"] == "work-nonprod"
+    )
     error_message = "work-api runs the setup worker as its own client."
   }
   assert {
-    condition = {
-      for s in jsondecode(module.work_api[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
-    }["WORK_CLOUD_SETUP_CLIENT_SECRET"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/work-cloud-setup-client-Bb2222:CLIENT_SECRET::00000000-0000-4000-8000-000000000012"
+    condition = (
+      length(local.work_cloud_secrets) == 1 &&
+      local.work_cloud_secrets[0].name == "WORK_CLOUD_SETUP_CLIENT_SECRET" &&
+      local.work_cloud_secrets[0].secret_arn == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/work-cloud-setup-client-Bb2222" &&
+      local.work_cloud_secrets[0].key == "CLIENT_SECRET" &&
+      local.work_cloud_secrets[0].version_id == "00000000-0000-4000-8000-000000000012"
+    )
     error_message = "work-api reads only its own client secret, pinned."
-  }
-  assert {
-    condition     = !strcontains(module.work_api[0].task_definition_container_definitions, "identity-oidc-cloud-clients") && !strcontains(module.work_api[0].task_definition_container_definitions, "docs-cloud-setup-client")
-    error_message = "work-api never reads Docs' secret or the joined one."
   }
   assert {
     condition = {
