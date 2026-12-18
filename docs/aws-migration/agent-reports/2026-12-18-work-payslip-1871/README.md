@@ -27,3 +27,10 @@ Settings this needs in Work: allowance class "Site allowance", provident fund em
 profile, and a fixed "Other deductions" of 14.813.
 
 Pictures: `payslip-en.png`, `payslip-ar.png`. No code changed, nothing deployed.
+
+## If the company pays only 12 salaries a year (owner question)
+
+"Extra salaries a year" = 0, so social security is 7.5% of basic 1,871 = **140.325** (allowance still
+outside). Income tax (36.267), provident fund (37.420) and other deductions (14.813) do not change.
+Total deductions 228.825, **net 1,842.175** (11.694 more each month). Pictures:
+`payslip-12-salaries-en.png`, `payslip-12-salaries-ar.png`.
