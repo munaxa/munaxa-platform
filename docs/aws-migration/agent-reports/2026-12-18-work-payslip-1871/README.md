@@ -34,3 +34,19 @@ Pictures: `payslip-en.png`, `payslip-ar.png`. No code changed, nothing deployed.
 outside). Income tax (36.267), provident fund (37.420) and other deductions (14.813) do not change.
 Total deductions 228.825, **net 1,842.175** (11.694 more each month). Pictures:
 `payslip-12-salaries-en.png`, `payslip-12-salaries-ar.png`.
+
+## With a bonus of 4,187.249 and other deductions 1.000 (owner question)
+
+Bonus as `jo.variable_bonus` (taxed, outside social security), 13th-salary setting kept.
+
+| Line | JOD |
+| --- | ---: |
+| Basic + site allowance + bonus | 6,258.249 |
+| Social security (unchanged) | -152.019 |
+| Income tax (month x 12, yearly brackets / 12) | -981.229 |
+| Provident fund | -37.420 |
+| Other deductions | -1.000 |
+| **Net salary** | **5,086.581** |
+
+The accountant's third slip (12 Dec) had 4,187.349 and net 5,086.656; Work gives that exactly for .349.
+Pictures: `payslip-bonus-en.png`, `payslip-bonus-ar.png`.
