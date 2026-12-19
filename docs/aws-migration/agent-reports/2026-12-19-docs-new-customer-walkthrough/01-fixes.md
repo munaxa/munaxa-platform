@@ -4,7 +4,7 @@ Follow-up to [00-lead-orchestrator.md](00-lead-orchestrator.md).
 
 - **Owner pick (19 Dec, 11:02 UTC):** "Fix bugs and build all 3".
 - **Owner decision on check-in (12:07 and 12:13 UTC):** strict same file name, plus the rest of the proposal.
-- **Code:** [munaxa-docs#208](https://github.com/munaxa/munaxa-docs/pull/208), branch `claude/project-thread-me1om7`.
+- **Code:** [munaxa-docs#208](https://github.com/munaxa/munaxa-docs/pull/208), **merged** to main as `5b0dff4`.
 - **Not deployed.** Testing stays off until the owner says start.
 
 ## Result
@@ -70,7 +70,7 @@ Tested: closing "Quality management" and giving Authors "Add and edit" hid the d
 ## Tests
 
 - API unit: 1145 passed. Web logic and a11y: 548 passed. i18n, contracts and domain: passed.
-- CI on #208: all 12 checks green (integration, end-to-end, images, smoke).
+- CI on #208: all checks green before merge (integration, end-to-end, images, smoke). One search end-to-end test failed once and passed on its single re-run and in the twin run on the same commit.
 - **Screenshot baselines:** this session cannot download CI artifacts (the network blocks the storage host). The new Home and Approvals baselines were taken from CI's own screenshots, printed into the job log by a temporary step that was removed in the next commit.
 
 ## Deviation from design doc 08 §6
