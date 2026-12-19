@@ -13,16 +13,20 @@ Not deployed. Testing stays off until the owner says start.
 6. "Every editable document should have the footer."
 7. Variables for the footer data, so a company can design its own block and put the values wherever it wants.
 8. DWG card: picked "Free: draw on the PDF copy" (10:29 UTC).
+9. Show sample documents (samples made and posted in the thread).
+10. The fields must be listed in Docs, so users pick them instead of remembering them (10:44 UTC).
+11. The footer is always in English (10:45 UTC).
 
 ## Built (docs#205)
 
 | Part | What it does |
 | --- | --- |
-| PDF footer (`preview/infrastructure/document-footer.ts`) | Band of 34 pt added under every page of the PDF rendition at serve time: `Doc. No.: <number>-R2`, `Controlled copy from Munaxa Docs`, `Page i / n`. English and Arabic (IBM Plex Sans Arabic embedded, shaped with fontkit; "Munaxa" stays Latin). Honours rotated pages. Drawn after the watermark, never over the company's own footer. |
+| PDF footer (`preview/infrastructure/document-footer.ts`) | Band of 34 pt added under every page of the PDF rendition at serve time: `Doc. No.: <number>-R2`, `Controlled copy from Munaxa Docs`, `Page i / n`. Always English, whatever the reader's language (owner, 10:45 UTC); the Arabic layout (IBM Plex Sans Arabic, fontkit shaping) stays in the code, unused. Honours rotated pages. Drawn after the watermark, never over the company's own footer. |
 | Where it shows | Viewer, Print, and a new **Download approved copy** button. Only for a numbered document whose served revision is Published or Superseded. A new approval changes it by itself; history revisions print their own label. |
 | In-file footer (`preview/domain/ooxml-footer.ts`) | The approved copy of a `.docx`, `.xlsx` or `.pptx` is the same file with the footer inside: Word locked footer block with live page fields (appended to the company footer, or a new footer), Excel printed footer on every sheet, PowerPoint text box on every slide. Restamping replaces the old stamp. |
 | Variables | `{{DocNo}}`, `{{Number}}`, `{{Revision}}` (first issue `R0`), `{{ApprovedDate}}` (dd/MM/yyyy, tenant timezone), `{{Title}}`, typed anywhere (header, footer, title block, cell, slide). If any is present they are filled and no standard footer is added. Works when Word splits the text across runs. |
 | Safety | Office files are read through the existing bounded ZIP reader (entry count, expansion ratio, size caps). A file that cannot be stamped is refused, never served without its number. A level that demands a watermark gets the stamped PDF instead of the editable file. Download approved copy needs `document:download` plus the level's allow-download, and is audited synchronously. |
+| Fields list in Docs | A **Document number fields** button in the upload dialog and the document viewer opens the list: each field, what it becomes, an example, a Copy button, and a ready footer line to copy. English and Arabic screens. |
 | Search | A number typed as printed (`...-0042-R2`, `... Rev. B`) finds the document. |
 | Drawing template (`docs/templates/drawing/`) | A3 and A1 sheets: border, title block holding the variables, 12 mm clear strip at the bottom for the footer (hint on a non-plotting layer). DXF R2013, because no tool available here writes DWG safely; AutoCAD "Save As DWG" once. |
 
