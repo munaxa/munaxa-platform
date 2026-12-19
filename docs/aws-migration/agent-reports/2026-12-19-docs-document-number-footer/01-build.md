@@ -1,7 +1,7 @@
 # Docs document number footer: build (19 Dec 2026)
 
 Thread: "Print document number on approved Docs". Code: munaxa-docs PR #205 (branch `claude/project-thread-tcrfdq`).
-Not deployed. Testing stays off until the owner says start.
+MERGED 19 Dec 2026 as 9e1aacf. Not deployed. Testing stays off until the owner says start.
 
 ## What the owner asked, in order
 
