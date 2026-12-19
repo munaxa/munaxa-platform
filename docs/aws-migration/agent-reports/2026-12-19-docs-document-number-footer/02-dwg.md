@@ -33,6 +33,12 @@ The owner sent a real DWG from another office: AutoCAD 2004 format, about 600 KB
 
 Pictures: `dwg-template-draft.png` and `dwg-template-approved.png` show the A3 template sample; `dwg-title-block-field.png` shows the owner's title block.
 
+## Follow-up: templates and closed polylines (munaxa-docs [#207](https://github.com/munaxa/munaxa-docs/pull/207), MERGED `f8eb3c1`)
+
+- **Templates:** the owner sent an example engineering title block. The A3/A1 templates now use a tall title block down the right-hand side: notes, revisions, status, company and logo, client, consultant, project / site, title, scale / date approved / drawn / checked, and project no. / drawing no. / revision. Docs fills Drawing no. `{{Number}}`, Revision `{{Revision}}`, Date approved `{{ApprovedDate}}`, Title `{{Title}}`, the top revision row and a bottom `Doc. No.: {{DocNo}}` line. See `dwg-template-right-title-block-approved.png`.
+- **Owner confirmed (11:58 UTC):** in real use the customer keeps their own title block and types the fields where they want them; the template is only a starting point.
+- **Bug fixed:** LibreDWG marks a closed LWPOLYLINE with flag 512, not bit 1, so borders and boxes were missing one side. Fixed, with a spec.
+
 ## Limits
 
 - **Coverage:** model space only, everything drawn in black, no line types, line weights or raster images.
