@@ -2,7 +2,7 @@
 
 - **Date:** 19 Dec 2026
 - **Asked by:** Tamer (owner), thread "Print document number on approved Docs"
-- **Status:** proposal only. Nothing built, no code PR. Waiting for the owner to pick a footer (standing rule: new features are proposed first).
+- **Status:** proposal. **Owner decision 19 Dec 10:08 UTC: option A (number and revision, like his sample)** - he first tapped B on the card, then wrote "Go with option 1 not 2". He also asked that the same footer show in the Docs viewer and update by itself when a new revision is approved (it does: the footer is drawn at serve time from the revision being shown). Build follows in a munaxa-docs PR.
 - **Repository checked:** munaxa-docs main `3fa4b54`.
 
 ## Owner ask
@@ -22,7 +22,7 @@ Live canvas: https://claude.ai/artifact/S1HiuVW96PYfGdKYRAjNhG (owner's own view
 | B - add approval date **[R]** | `Doc. No. QMS-HR-F-2026-0042 \| Revision 2 \| Approved 18/12/2026` / `Controlled copy from Munaxa Docs. Search this number to see the current revision.` / `Page 1 / 1` | [option-b-en-ar.png](option-b-en-ar.png) |
 | C - B plus a QR code | Same as B with a QR code that opens the document in Docs (sign-in and permission still needed) | [option-c-en-ar.png](option-c-en-ar.png) |
 
-Recommended: **B** - paper alone answers "which revision, approved when" without a login, and it stays compact.
+Recommended on the card: **B** - paper alone answers "which revision, approved when" without a login, and it stays compact.
 
 ## What Docs already does [V]
 
