@@ -72,3 +72,16 @@ approval of the video and caption.
 Owner approved on 16 Dec 00:16 Amman ("Post in linkedin and facebook and instagram today at best time"). Scheduled for
 16 Dec 10:00 Amman (Facebook peak hours and the LinkedIn page's best window, Wed 9 AM to 12 PM): LinkedIn via Socialync
 (post S58uBnFal9tCK2iIthbo), Facebook and Instagram reels via Metricool (post 470183807), with the caption shown in the thread.
+
+## Addendum 21 Dec: iPhone wallpaper and "Payday" post
+
+- Owner (21 Dec 01:04 Amman): "Can you create munaxa iphone 16 wallpaper for me?" Four 1179x2556 wallpapers
+  (A Glow, B Contour on Munaxa navy, C Outline, D Daylight) drawn from the Munaxa symbol in `@munaxa/platform`
+  (smoothed with a distance field so the mark stays crisp at full size). Preview: `iphone-wallpapers-preview.jpg`;
+  files in the project folder `designs/2026-12-21-munaxa-iphone-wallpaper/`.
+- Owner (01:06): "new post for work on all three social today at 10 am". Drafted "Payday, without the spreadsheet."
+  (1080x1350, real payslip screen from the Work app at main, sample data, employee Sally Haj), shown with its caption;
+  owner tapped "Yes, schedule it" (01:10). Scheduled 21 Dec 10:00 Amman: LinkedIn via Socialync
+  (oa2Qezue0g2v69CqbQSV), Facebook and Instagram via Metricool (477582057). Picture: `payday-post.jpg`. Every claim is
+  a built feature (SSC, yearly-bracket income tax, provident fund, 13th/14th, bank transfer list, payroll journal,
+  payslips in the app, checked against accountant payslips on 12 Dec).
