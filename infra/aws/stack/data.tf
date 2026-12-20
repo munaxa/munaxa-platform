@@ -249,6 +249,33 @@ data "aws_secretsmanager_secret" "identity_oidc_client_docs" {
   name  = "${local.prefix}/identity-oidc-client-docs"
 }
 
+# Docs Company email (docs_company_mail): the sealing key for saved company passwords and the
+# Microsoft client secret, in their own secret <env>/docs-company-mail (JSON keys SEALING_KEY and
+# MICROSOFT_CLIENT_SECRET), written inside AWS by docs-testing-secrets.sh company-mail before the
+# apply that turns it on. Not a Terraform resource (Terraform could only create it empty); metadata
+# only is read here, never the value; a plan fails if the owner has not created it.
+data "aws_secretsmanager_secret" "docs_company_mail" {
+  count = var.docs_company_mail == null ? 0 : 1
+  name  = "${local.prefix}/docs-company-mail"
+}
+
+locals {
+  docs_company_mail_secrets = var.docs_company_mail == null ? [] : concat([{
+    name       = "MAIL_SETTINGS_SEALING_KEY"
+    secret_arn = data.aws_secretsmanager_secret.docs_company_mail[0].arn
+    key        = "SEALING_KEY"
+    version_id = lookup(var.secret_version_ids, "docs-company-mail", "")
+    }], var.docs_company_mail.microsoft_client_id == null ? [] : [{
+    name       = "MAIL_OAUTH_MICROSOFT_CLIENT_SECRET"
+    secret_arn = data.aws_secretsmanager_secret.docs_company_mail[0].arn
+    key        = "MICROSOFT_CLIENT_SECRET"
+    version_id = lookup(var.secret_version_ids, "docs-company-mail", "")
+  }])
+  docs_company_mail_environment = try(var.docs_company_mail.microsoft_client_id, null) == null ? {} : {
+    MAIL_OAUTH_MICROSOFT_CLIENT_ID = var.docs_company_mail.microsoft_client_id
+  }
+}
+
 locals {
   docs_munaxa_secret = var.docs_munaxa_sign_in == null ? [] : [{
     secret_arn = data.aws_secretsmanager_secret.identity_oidc_client_docs[0].arn

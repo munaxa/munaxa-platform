@@ -24,6 +24,13 @@
 #                       the docs-provision task: TENANT_ID (from the catalogue), ADMIN_EMAIL, ADMIN_NAME
 #                       (typed), ADMIN_PASSWORD (hidden, typed twice, 16 to 256 characters).
 #   provision-delete    Deletes that one-run secret immediately (no recovery window), after the run.
+#   company-mail        Docs "Company email" (munaxa-docs Settings > Company email, 20 Dec 2026): creates
+#                       or updates munaxa-nonprod/docs-company-mail, its own secret (not a bundle key):
+#                       SEALING_KEY (generated here once and then kept: a new one makes every saved
+#                       company password unreadable) and, optionally, MICROSOFT_CLIENT_SECRET (the
+#                       Entra app's client secret Value, hidden input; empty keeps the stored one).
+#                       Run it BEFORE the apply that sets docs_company_mail, then send Claude the
+#                       version_id line. Never reads or changes any docs bundle.
 #   status              Metadata only: versions, labels, tenant id. Reads no value except the catalogue's
 #                       tenant id, inside this process.
 #
@@ -56,9 +63,9 @@ ulimit -c 0 # no core file can ever hold a value
 MODE=${1:-}
 KEY_ARG=${2:-}
 case "$MODE" in
-  bundles | provision-create | provision-delete | status) [[ $# -eq 1 ]] || { echo "ABORT USAGE"; exit 2; } ;;
+  bundles | provision-create | provision-delete | company-mail | status) [[ $# -eq 1 ]] || { echo "ABORT USAGE"; exit 2; } ;;
   replace-key) [[ $# -eq 2 && ($KEY_ARG == CONTROL_PLANE_TOKEN || $KEY_ARG == MAIL_RESEND_API_KEY) ]] || { echo "ABORT USAGE replace-key CONTROL_PLANE_TOKEN|MAIL_RESEND_API_KEY"; exit 2; } ;;
-  *) echo "ABORT USAGE bundles|replace-key KEY|provision-create|provision-delete|status"; exit 2 ;;
+  *) echo "ABORT USAGE bundles|replace-key KEY|provision-create|provision-delete|company-mail|status"; exit 2 ;;
 esac
 unset TMPDIR PYTHONPATH PYTHONHOME PYTHONSTARTUP PYTHONINSPECT PYTHONWARNINGS AWS_PROFILE AWS_ENDPOINT_URL \
   AWS_ENDPOINT_URL_SECRETS_MANAGER AWS_ENDPOINT_URL_STS AWS_ENDPOINT_URL_RDS AWS_CA_BUNDLE AWS_ACCESS_KEY_ID \
@@ -99,6 +106,10 @@ SLUG, TENANT_NAME, TENANT_DB = "munaxa-internal", "Munaxa Internal", "edms_munax
 API, OPERATOR, MIGRATE = f"{PREFIX}/docs-api", f"{PREFIX}/docs-operator", f"{PREFIX}/docs-migrate"
 PROVISION = f"{PREFIX}/docs-provision/{SLUG}"
 PROVISION_PURPOSE = "docs-provision-one-run"
+# Company email (infra/aws/stack/data.tf docs_company_mail): its own secret, written only here.
+COMPANY_MAIL = f"{PREFIX}/docs-company-mail"
+COMPANY_MAIL_PURPOSE = "docs-company-mail"
+GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 # The exact keys infra/aws/stack/docs.tf injects (docs_app_keys, docs_operator_keys, docs_migrate_keys,
 # docs_provision_keys). ECS refuses to start a task whose bundle lacks one.
 API_KEYS = ["DATABASE_URL", "TENANT_CATALOGUE", "REDIS_URL", "REDIS_PASSWORD", "JWT_ACCESS_SECRET",
@@ -700,6 +711,86 @@ if MODE == "provision-delete":
     cleanup()
     say("PROVISION SECRET DELETED")
     say(f"secret          {meta['ARN']}")
+    sys.exit(0)
+
+# ---- company-mail: the sealing key and the Microsoft client secret, in their own secret ----------
+if MODE == "company-mail":
+    meta = describe(COMPANY_MAIL, must_exist=False)
+    current = None
+    stored = {}
+    if meta is not None:
+        tags = {t.get("Key"): t.get("Value") for t in meta.get("Tags", []) if isinstance(t, dict)}
+        if tags.get("Purpose") != COMPANY_MAIL_PURPOSE:
+            stop("COMPANY_MAIL_SECRET_NOT_MADE_BY_THIS_SCRIPT (no Purpose tag; nothing written)")
+        state, current = state_of(COMPANY_MAIL)
+        if current is not None:
+            got = call("secretsmanager", "get-secret-value", {"SecretId": COMPANY_MAIL, "VersionId": current})
+            if got.get("Name") != COMPANY_MAIL or got.get("VersionId") != current or not isinstance(got.get("SecretString"), str):
+                stop("READ_RESPONSE_MISMATCH company-mail")
+            try:
+                stored = json.loads(got["SecretString"], object_pairs_hook=no_duplicates)
+            except ValueError:
+                stop("NOT_VALID_JSON_OR_DUPLICATE_KEY company-mail")
+            del got
+            if (not isinstance(stored, dict) or "SEALING_KEY" not in stored
+                    or not set(stored) <= {"SEALING_KEY", "MICROSOFT_CLIENT_SECRET"}
+                    or not all(isinstance(v, str) and v for v in stored.values())
+                    or not URLSAFE.fullmatch(stored["SEALING_KEY"])):
+                stop("KEYS_UNEXPECTED company-mail")
+    say(f"company_mail    {COMPANY_MAIL}: {'absent' if meta is None else ('current ' + str(current))}")
+    say(f"sealing_key     {'kept (already stored)' if 'SEALING_KEY' in stored else 'new (generated here)'}")
+    say(f"microsoft       {'stored' if 'MICROSOFT_CLIENT_SECRET' in stored else 'none'}")
+    say("PREFLIGHT OK    nothing written yet")
+    new_ms = hidden("Microsoft Entra client secret VALUE for Docs company email (hidden; Enter alone keeps the current one): ").strip()
+    if new_ms:
+        if GUID.fullmatch(new_ms):
+            stop("MICROSOFT_SECRET_IS_THE_SECRET_ID (paste the Value column, not the Secret ID)")
+        if new_ms.startswith("GOCSPX-") or not re.fullmatch(r"[A-Za-z0-9~._-]{30,64}", new_ms):
+            stop("MICROSOFT_SECRET_FORMAT")
+    value = dict(stored)
+    if "SEALING_KEY" not in value:
+        key = ""
+        while not URLSAFE.fullmatch(key):
+            key = secrets.token_urlsafe(48)[:64]
+        value["SEALING_KEY"] = key
+        del key
+    if new_ms:
+        value["MICROSOFT_CLIENT_SECRET"] = new_ms
+    del new_ms
+    if value == stored:
+        cleanup()
+        say("NOTHING TO CHANGE   nothing written")
+        sys.exit(0)
+    confirm("WRITE", f"write a new version of {COMPANY_MAIL}")
+    text = json.dumps(value, separators=(",", ":"), ensure_ascii=True)
+    keys = sorted(value)
+    del value, stored
+    token = str(uuid.uuid4())
+    PHASE = "write-sent"
+    if meta is None:
+        out = call("secretsmanager", "create-secret", {
+            "Name": COMPANY_MAIL, "KmsKeyId": KMS_KEY, "SecretString": text, "ClientRequestToken": token,
+            "Description": "Docs company email: sealing key and Microsoft client secret (owner, docs-testing-secrets.sh company-mail)",
+            "Tags": [{"Key": "Project", "Value": "munaxa"}, {"Key": "Environment", "Value": "nonprod"},
+                     {"Key": "Purpose", "Value": COMPANY_MAIL_PURPOSE}]})
+        if out.get("Name") != COMPANY_MAIL or out.get("VersionId") != token:
+            stop("CREATE_RESPONSE_UNEXPECTED")
+        meta = describe(COMPANY_MAIL)
+        back, _v = read(COMPANY_MAIL, token, keys)
+        same = back == text
+        del back, _v
+        if not same:
+            stop("WRITTEN_VALUE_DIFFERS company-mail")
+    else:
+        # write() checks the labels again, sends one version, reads it back and checks the labels.
+        token = write(COMPANY_MAIL, json.loads(text), current)
+    del text
+    cleanup()
+    say("COMPANY MAIL SECRET WRITTEN VERIFIED")
+    say(f"secret          {meta['ARN']}")
+    say(f"version_id      docs-company-mail {token}")
+    say(f"keys            {' '.join(keys)}")
+    say("SEND CLAUDE     the version_id and keys lines above, nothing else")
     sys.exit(0)
 
 stop("MODE")

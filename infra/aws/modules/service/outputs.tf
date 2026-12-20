@@ -87,3 +87,8 @@ output "task_role_policy_json" {
   description = "The task role's policy as given (for plan tests); null without a task role."
   value       = var.task_role_policy_json
 }
+
+output "internet_egress_ports" {
+  description = "Extra internet egress rules besides 443, by port (Docs Company email: 587 and 465)."
+  value       = { for port, rule in aws_vpc_security_group_egress_rule.internet : port => rule.cidr_ipv4 }
+}
