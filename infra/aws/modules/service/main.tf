@@ -153,6 +153,19 @@ resource "aws_vpc_security_group_egress_rule" "https" {
   cidr_ipv4         = "0.0.0.0/0"
 }
 
+# Mail submission to a company's own server (Docs Company email). The application checks every
+# address it connects to is public; this rule only opens the two submission ports.
+resource "aws_vpc_security_group_egress_rule" "internet" {
+  for_each = toset([for p in var.egress_internet_ports : tostring(p)])
+
+  security_group_id = aws_security_group.this.id
+  description       = "Mail submission on ${each.key} to customer mail servers"
+  ip_protocol       = "tcp"
+  from_port         = tonumber(each.key)
+  to_port           = tonumber(each.key)
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
 resource "aws_vpc_security_group_egress_rule" "database" {
   count = var.connect_database ? 1 : 0
 

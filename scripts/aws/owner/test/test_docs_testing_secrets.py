@@ -21,6 +21,9 @@ KMS = "arn:aws:kms:eu-central-1:229251310592:key/45eda044-092a-4f31-9243-3f95486
 HOST = "munaxa-nonprod-pg.cjw44yig4u0v.eu-central-1.rds.amazonaws.com"
 API, OP, MIG = "munaxa-nonprod/docs-api", "munaxa-nonprod/docs-operator", "munaxa-nonprod/docs-migrate"
 PROV = "munaxa-nonprod/docs-provision/munaxa-internal"
+CMAIL = "munaxa-nonprod/docs-company-mail"
+MS_SECRET = "FAKEVALUE~msClientSecret.0123456789_ab"
+MS_SECRET_2 = "FAKEVALUE~msClientSecret.9876543210_cd"
 RESEND = "re_FAKEVALUEresendKey0123456789"
 CONTROL = "mxc_0b6f7c1e-2f43-4e7a-9d0c-1a2b3c4d5e6f_FAKEVALUEcontrolSecret0123456789abcdefABCD"
 ADMIN_PW = "FAKEVALUE-admin-password-1234"
@@ -388,6 +391,65 @@ class DocsTestingSecretsTest(unittest.TestCase):
         out = p.stdout.decode()
         self.assertEqual(p.returncode, 0, out)
         self.assertNotIn("FAKEVALUE", out)
+
+    # ---- company-mail ------------------------------------------------------------------------
+    def test_company_mail_creates_its_own_secret_with_a_new_sealing_key(self):
+        self.fill()
+        api_before = self.h.current(API)
+        rc, out = self.h.run("company-mail", answers=["", "WRITE"])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("COMPANY MAIL SECRET WRITTEN VERIFIED", out)
+        self.assertIn("keys            SEALING_KEY", out)
+        value = self.h.current(CMAIL)
+        self.assertEqual(sorted(value), ["SEALING_KEY"])
+        self.assertRegex(value["SEALING_KEY"], r"^[A-Za-z0-9_-]{64}$")
+        self.assertEqual(self.h.current(API), api_before, "no docs bundle is touched")
+        tags = {t["Key"]: t["Value"] for t in self.h.secrets()[CMAIL]["tags"]}
+        self.assertEqual(tags.get("Purpose"), "docs-company-mail")
+        self.assertEqual(self.h.secrets()[CMAIL]["kms"], KMS)
+        self.assertClean(out)
+
+    def test_company_mail_keeps_the_sealing_key_and_adds_the_microsoft_secret(self):
+        self.fill()
+        self.h.run("company-mail", answers=["", "WRITE"])
+        key = self.h.current(CMAIL)["SEALING_KEY"]
+        rc, out = self.h.run("company-mail", answers=[MS_SECRET, "WRITE"])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("sealing_key     kept", out)
+        value = self.h.current(CMAIL)
+        self.assertEqual(value, {"SEALING_KEY": key, "MICROSOFT_CLIENT_SECRET": MS_SECRET})
+        rc, out = self.h.run("company-mail", answers=[MS_SECRET_2, "WRITE"])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.h.current(CMAIL), {"SEALING_KEY": key, "MICROSOFT_CLIENT_SECRET": MS_SECRET_2})
+        self.assertClean(out)
+
+    def test_company_mail_with_nothing_new_writes_nothing(self):
+        self.fill()
+        self.h.run("company-mail", answers=["", "WRITE"])
+        n = len(self.puts())
+        rc, out = self.h.run("company-mail", answers=[""])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("NOTHING TO CHANGE", out)
+        self.assertEqual(len(self.puts()), n)
+
+    def test_company_mail_refuses_the_secret_id_or_a_google_secret(self):
+        self.fill()
+        n = len(self.puts())
+        for bad in ("0b6f7c1e-2f43-4e7a-9d0c-1a2b3c4d5e6f", "GOCSPX-FAKEVALUEgoogleSecret01234", "short"):
+            rc, out = self.h.run("company-mail", answers=[bad, "WRITE"])
+            self.assertNotEqual(rc, 0, out)
+            self.assertIn("NOTHING WRITTEN", out)
+            self.assertNotIn("FAKEVALUE", out)
+        self.assertEqual(len(self.puts()), n)
+
+    def test_company_mail_not_confirmed_writes_nothing(self):
+        self.fill()
+        n = len(self.puts())
+        rc, out = self.h.run("company-mail", answers=[MS_SECRET, "no"])
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("NOT_CONFIRMED", out)
+        self.assertEqual(len(self.puts()), n)
+        self.assertClean(out)
 
     def test_provision_delete_refuses_a_secret_without_the_purpose_tag(self):
         self.fill()

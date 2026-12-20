@@ -114,7 +114,7 @@ locals {
     # MUNAXA_SIGN_IN_CLIENT_SECRETS from <env>/identity-oidc-client-docs (data.tf).
     MUNAXA_SIGN_IN_ISSUER  = local.https.identity
     MUNAXA_SIGN_IN_TENANTS = "${var.docs_munaxa_sign_in.tenant}=${var.docs_munaxa_sign_in.client_id}"
-  }, local.docs_cloud_environment)
+  }, local.docs_cloud_environment, local.docs_company_mail_environment)
 
   # Redis reads its password from the environment and writes it to a config file with a shell
   # built-in, so it never appears in a process argument list (as Docs Production).
@@ -178,6 +178,7 @@ module "docs_api" {
     local.docs_token_delivered ? [local.control_token_secret["docs-api"]] : [],
     [for e in local.docs_munaxa_secret : merge(e, { name = "MUNAXA_SIGN_IN_CLIENT_SECRETS" })],
     local.docs_cloud_secrets,
+    local.docs_company_mail_secrets,
   )
 
   sidecars = [merge(local.docs_redis_container, {
@@ -225,6 +226,8 @@ module "docs_api" {
   register_discovery         = true
   ingress_security_group_ids = { docs-web = module.docs_web[0].security_group_id }
   egress_to                  = { docs-scanner = { port = 1344, security_group_id = module.docs_scanner[0].security_group_id } }
+  # Company email: SMTP submission to a company's own server (587 STARTTLS, 465 TLS).
+  egress_internet_ports = var.docs_company_mail == null ? [] : [587, 465]
 }
 
 module "docs_web" {

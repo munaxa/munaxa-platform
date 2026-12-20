@@ -864,6 +864,20 @@ variable "docs_mail_from_address" {
   default = "docs@notify.munaxa.com"
 }
 
+variable "docs_company_mail" {
+  description = "Docs Company email (munaxa-docs Settings > Company email, owner 20 Dec 2026): a company admin sends Docs notifications from its own server. Non-null turns it on: docs-api gets MAIL_SETTINGS_SEALING_KEY (and, with microsoft_client_id, Sign in with Microsoft) from <env>/docs-company-mail, written by scripts/aws/owner/docs-testing-secrets.sh company-mail BEFORE this apply, and outbound 587/465. Google stays off until Google verifies the app. Null leaves it off."
+  type = object({
+    # The Entra app registration's Application (client) ID: public, not a secret.
+    microsoft_client_id = optional(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.docs_company_mail == null || try(var.docs_company_mail.microsoft_client_id == null || can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", var.docs_company_mail.microsoft_client_id)), false)
+    error_message = "docs_company_mail.microsoft_client_id is the Entra Application (client) ID, a lowercase GUID."
+  }
+}
+
 variable "docs_outbound_http_allowlist_extra" {
   description = "Hosts the Docs API may call besides Control (OUTBOUND_HTTP_ALLOWLIST), lowercase, optionally with a leading dot."
   type        = list(string)

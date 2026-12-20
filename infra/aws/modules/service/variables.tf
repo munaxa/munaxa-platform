@@ -355,6 +355,17 @@ variable "egress_to" {
   default = {}
 }
 
+variable "egress_internet_ports" {
+  description = "Extra TCP ports this service may reach on the internet (0.0.0.0/0) besides 443. Docs API: 587 and 465, to a company's own mail server (Company email)."
+  type        = list(number)
+  default     = []
+
+  validation {
+    condition     = alltrue([for p in var.egress_internet_ports : contains([465, 587], p)])
+    error_message = "Only the mail submission ports 465 and 587 are allowed here."
+  }
+}
+
 variable "register_discovery" {
   description = "Register the service in discovery_namespace_id."
   type        = bool
