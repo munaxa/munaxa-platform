@@ -19,7 +19,7 @@ This review covers the build Tamer approved on 20 Dec (report [2026-12-20-data-a
 
 - **Round 1: 0 Critical, 0 High, 4 Medium, 5 Low, 4 Info.** Details are in [01-findings.md](01-findings.md).
 - **Re-check: every finding is fixed or documented, so 0 are open** ([02-recheck.md](02-recheck.md)).
-- Security is unaffected, but when this report was written 3 CI jobs were red on formatting and file size (identity "verify" prettier; work prettier plus the 400-line budget). The builder thread is fixing them.
+- 3 CI jobs were red at the re-checked heads (formatting, and a file over the size budget). They were fixed in identity d2be668 and work 26bbd2f, which only reformat and move code.
 
 ## What held up from the start [V]
 

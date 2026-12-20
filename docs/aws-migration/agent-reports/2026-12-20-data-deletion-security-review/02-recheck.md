@@ -22,4 +22,4 @@ Heads: control 48f084e, docs 7ec0e4c, work 8b02c26, school 8c91aeb, identity f2d
 
 - School has no deletion task in AWS yet, and school-api no longer has the version rights. Cloud School deletions can't run in AWS until a School deletion task is added (nothing is deleted wrongly in the meantime).
 - Control signs one approval per pending item on each pass (a KMS Sign call each time). This is fine at current volumes.
-- CI at these heads when written: control, docs green; identity "verify" red (prettier, docs/adr/0011); work red (prettier on cloud-deletion.worker.spec.ts, and cloud-deletion.worker.ts 434 lines over the 400-line budget). These are formatting and size only, and the builder thread is fixing them.
+- CI: the red jobs at those heads (prettier, and the 400-line budget) were fixed in identity d2be668 (ADR formatting) and work 26bbd2f (spec formatting; the S3 eraser moved unchanged into `cloud-deletion.eraser.ts` with the same `tenants/<uuid>/` guard, so the worker is 385 lines). I read both: no change to behaviour.
