@@ -11,8 +11,8 @@
 
 | ID | Severity | Finding | Status |
 | --- | --- | --- | --- |
-| L-1 | Low | "Save and sell" / "Stop selling" can strand a running cloud setup | Sent to builder |
-| L-2 | Low | A failed new-organisation request can block the real owner's Add an app | Sent to builder |
+| L-1 | Low | "Save and sell" / "Stop selling" can strand a running cloud setup | Fixed in a8dec7b |
+| L-2 | Low | A failed new-organisation request can block the real owner's Add an app | Fixed in a8dec7b |
 | I-1 | Info | Ownership proof for `existingOrganisation` holds | No change |
 | I-2 | Info | Direct `POST /admin/onboarding` join check is looser than the Add an app check (pre-existing) | Optional |
 | I-3 | Info | `GET /admin/customers` shows nothing new to `customers:read` | No change |
