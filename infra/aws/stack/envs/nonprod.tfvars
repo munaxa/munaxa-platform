@@ -200,6 +200,17 @@ identity_email_config = {
   from_address = "no-reply@mail.munaxa.com"
 }
 
+# Control's reminder emails, 30 and 7 days before a cancelled customer's data is deleted (owner
+# 20 Dec 2026: "Do the resend issue and publish"). No deletion is handed out until the 7-day email went
+# out. The key is CONTROL_EMAIL_RESEND_API_KEY in control-api version 8be4c6f6 (pinned below).
+control_email_config = {
+  from_address = "no-reply@mail.munaxa.com"
+}
+
+# Docs email (20 Dec 2026, owner "Fix it"): the real Resend key is now in docs-api f50731ca. Send from the
+# domain verified in Resend (mail.munaxa.com), not the default notify.munaxa.com.
+docs_mail_from_address = "docs@mail.munaxa.com"
+
 # Docs signs in with Munaxa in one click (owner 1 Dec 2026: "Work and docs asks for organization";
 # owner card 11:56 UTC "Yes, do all Testing steps"; report 2026-12-01-docs-sign-in-with-munaxa;
 # identity#57, docs#198, platform#274). The Docs tenant munaxa-internal signs in through the
@@ -314,9 +325,9 @@ identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-
 secret_version_ids = {
   identity         = "ee802a9a-4f60-465c-8b86-c17f283474d6"
   identity-migrate = "a3cc6622-df66-4787-bae7-83ccfec56ff4"
-  control-api      = "655501d8-19f2-4190-9460-960b6464a1a2"
+  control-api      = "8be4c6f6-fdc1-4561-b7ee-a60c511a2ab6" # 20 Dec: + CONTROL_EMAIL_RESEND_API_KEY (copied from identity ee802a9a)
   control-migrate  = "ee66de8e-9ab8-4f72-8db8-11c631c1e0e0"
-  docs-api         = "43690bf5-5c66-4e83-8b21-9263f523816c"
+  docs-api         = "f50731ca-1f5a-4296-a4d1-4c5992fc48cd" # 20 Dec: real MAIL_RESEND_API_KEY (copied from identity ee802a9a), was the pending placeholder
   docs-operator    = "85c17e64-1cec-4edd-80a2-59c5c06306d5"
   docs-migrate     = "b9b569c4-c9d7-49ae-935f-a59ee4da6a14"
   work-api         = "f3eaaee9-37a0-409e-833f-fbd81b03cab5"

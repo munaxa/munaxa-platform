@@ -146,7 +146,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/control-api",
                             "key": "DATABASE_URL",
-                            "version": "655501d8-19f2-4190-9460-960b6464a1a2"
+                            "version": "8be4c6f6-fdc1-4561-b7ee-a60c511a2ab6"
                         },
                         "WORK_APP_URL": {
                             "form": "full",

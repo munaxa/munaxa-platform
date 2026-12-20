@@ -93,7 +93,7 @@ OPTIONAL_KEYS = SSO_KEYS + [RESEND_KEY]
 # The Docs bundle and the version Testing pins for it (nonprod.tfvars secret_version_ids.docs-api).
 # copy-from-docs reads MAIL_RESEND_API_KEY from exactly this version, never from a newer one.
 DOCS_BUNDLE = f"{PREFIX}/docs-api"
-DOCS_PINNED = "43690bf5-5c66-4e83-8b21-9263f523816c"
+DOCS_PINNED = "f50731ca-1f5a-4296-a4d1-4c5992fc48cd"
 DOCS_KEY = "MAIL_RESEND_API_KEY"
 # The identity version a write builds on (the Testing pin): 6619f4e2 = 3a9814de (company sign-in client secrets
 # identity-sso-secrets.sh) plus the Resend key (add-key, 29 Nov 12:33 UTC). A write builds on it only;
