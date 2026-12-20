@@ -4,6 +4,7 @@
 - Reviewed: munaxa-work PR #188, branch `claude/project-thread-xu3ltn`, head `53e59b6` (165 files, 14 commits, owner test fixes of 20 Dec). No migrations.
 - Type: independent, read-only code review. The reviewer does not push code and does not merge #188.
 - Result: **0 Critical, 0 High, 1 Medium, 3 Low, 7 Info.** Findings sent to the builder thread ("Collect and fix issues from today's test") to fix on the same PR.
+- **Recheck at head `3cc4848`: M-1, L-1, L-2 and L-3 all fixed. 0 open Critical/High/Medium/Low.** See "Recheck" at the end.
 
 ## In plain words
 
@@ -101,3 +102,16 @@ is similar but held to `attendance.export`; fine as is.
 - Client: SoftLinks, GoToSignIn, refresh 4xx handling, calendar components (client only).
 
 Reviewer: Claude (thread "Review today's Work fixes security"). Requested by Tamer.
+
+## Recheck of the fixes (head `3cc4848`, commit "Security review fixes (work#188)")
+
+| Finding | Fix | Verdict |
+|---|---|---|
+| M-1 | `placementsFit` (not empty, unique positions, `0 <= position < cycleLengthDays`) and all day rows built before the first insert in `nextSchedule`; `changeShiftHandler` now throws when a rota cannot follow the changed shift, so the whole change rolls back; DTO adds `IsArray`, `ArrayNotEmpty`, `ArrayMaxSize(366)`; new test proves a position of 365 is refused, the rota count is unchanged and the old rota stays published. The only write after the inserts that can fail (the version-checked supersede) throws a conflict, which rolls back. | Fixed |
+| L-1 | `/documents/[id]/file` refuses with 403 unless `Sec-Fetch-Site` is `same-origin` or `none` (absent = non-browser client, which carries no HR cookies from another site). | Fixed |
+| L-2 | HR's own kind is sent as `own:<words>` with `deductionSource` `voluntary`, so it can never equal a system treatment code; payroll DTO adds `MaxLength(70)` and `Matches(^(code|own:[^\p{Cc}<>]{1,60})$)`; the admin hides the `own:` prefix. | Fixed |
+| L-3 | Planned counts only for dates from 31 days back to 7 days ahead; per tenant + date cached for 60 seconds in the API process (at most 200 keys, tenant in the key, only employment ids kept); attendance days still read fresh. | Fixed |
+
+New Info (no change needed): the `own:` pattern still allows invisible format characters (for example
+right-to-left marks), which Arabic text needs; React escapes the value and Excel writes it as an inline
+string, so there is no injection path.
