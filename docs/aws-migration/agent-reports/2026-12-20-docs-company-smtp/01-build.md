@@ -68,4 +68,17 @@ Google's app verification (sensitive scope); until then the screen shows "Not av
 
 ## Security review
 
-Requested; findings and fixes are added here as an addendum.
+[02-security-review.md](02-security-review.md): 0 Critical, 0 High, 0 Medium, 3 Low, 5 Info. All three
+Lows fixed in munaxa-docs `da97479` and re-checked:
+
+- L-1: the SSRF address check now judges IPv6 by its bytes (mapped, compatible, NAT64 and 6to4 forms
+  are judged as their IPv4), adds the missing reserved ranges, and refuses IPv6 literals as a server name.
+- L-2: the Munaxa fallback quotes and escapes the sender name; a sender name cannot contain `@`.
+- L-3: the connected mailbox comes only from verified claims (Microsoft `preferred_username`, Google
+  `email` with `email_verified`); Microsoft sends as the signed-in mailbox (no `from`), so with Microsoft
+  the mailbox's own display name is shown, not the sender name typed on the screen.
+
+Info items accepted for now: I-1 (a token rotated during Save is not kept; the next send refreshes it),
+I-2 (signing in again switches live mail to the new mailbox without a Save), I-3 to I-5 as in the review.
+
+munaxa-docs#212 merged as `1f44be8`. Not deployed.
