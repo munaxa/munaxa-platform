@@ -60,23 +60,59 @@ jobs:
       matrix:
         arch: [arm64, amd64]
         image:
-          - { name: identity-api, repo: munaxa-identity, file: apps/api/Dockerfile, target: runtime }
-          - { name: identity-migrate, repo: munaxa-identity, file: apps/api/Dockerfile, target: migrate }
+          - {
+              name: identity-api,
+              repo: munaxa-identity,
+              file: apps/api/Dockerfile,
+              target: runtime,
+            }
+          - {
+              name: identity-migrate,
+              repo: munaxa-identity,
+              file: apps/api/Dockerfile,
+              target: migrate,
+            }
           - { name: control-api, repo: munaxa-control, file: Dockerfile, target: api }
           - { name: control-migrate, repo: munaxa-control, file: Dockerfile, target: migrate }
           - { name: control-portal, repo: munaxa-control, file: Dockerfile, target: portal }
           - { name: work-api, repo: munaxa-work, file: apps/api/Dockerfile, target: runtime }
           - { name: work-migrate, repo: munaxa-work, file: apps/api/Dockerfile, target: migrate }
           - { name: work-admin, repo: munaxa-work, file: apps/admin/Dockerfile, target: runtime }
-          - { name: work-employee-portal, repo: munaxa-work, file: apps/employee-portal/Dockerfile, target: runtime }
-          - { name: work-manager-portal, repo: munaxa-work, file: apps/manager-portal/Dockerfile, target: runtime }
+          - {
+              name: work-employee-portal,
+              repo: munaxa-work,
+              file: apps/employee-portal/Dockerfile,
+              target: runtime,
+            }
+          - {
+              name: work-manager-portal,
+              repo: munaxa-work,
+              file: apps/manager-portal/Dockerfile,
+              target: runtime,
+            }
           - { name: docs-api, repo: munaxa-docs, file: Dockerfile, target: api }
           - { name: docs-web, repo: munaxa-docs, file: Dockerfile, target: web }
-          - { name: docs-worker, repo: munaxa-docs, file: Dockerfile, target: worker }
+          - {
+              name: docs-antivirus,
+              repo: munaxa-docs,
+              file: infra/antivirus/Dockerfile,
+              context: infra/antivirus,
+            }
           - { name: docs-migrate, repo: munaxa-docs, file: Dockerfile, target: migrate }
           - { name: school-api, repo: munaxa-school, file: apps/api/Dockerfile, target: runtime }
-          - { name: school-migrate, repo: munaxa-school, file: apps/api/Dockerfile, target: migrate }
-          - { name: school-admin, repo: munaxa-school, file: apps/admin/Dockerfile, target: runtime, school_admin: true }
+          - {
+              name: school-migrate,
+              repo: munaxa-school,
+              file: apps/api/Dockerfile,
+              target: migrate,
+            }
+          - {
+              name: school-admin,
+              repo: munaxa-school,
+              file: apps/admin/Dockerfile,
+              target: runtime,
+              school_admin: true,
+            }
     steps:
       - name: Check out ${{ matrix.image.repo }} at main
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -121,16 +157,25 @@ jobs:
           TARGET: ${{ matrix.image.target }}
           ARCH: ${{ matrix.arch }}
           SCHOOL_ADMIN: ${{ matrix.image.school_admin && 'yes' || 'no' }}
+          CONTEXT: ${{ matrix.image.context || '.' }}
           SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
           args=()
+          if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); fi
           if [ "$SCHOOL_ADMIN" = yes ]; then
             args+=(--build-arg "NEXT_PUBLIC_API_URL=https://${DEMO_SCHOOL_HOST}/api/v1" --build-arg NEXT_PUBLIC_ENV=staging)
           fi
-          docker buildx build \
+          # On failure, the end of the build output becomes an annotation, so the reason is readable
+          # from the check run itself (no secret is ever printed by these builds).
+          report() {
+            tail -n 40 build.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt
+            echo "::error title=Build of $NAME ($ARCH) failed::$(cat tail.txt)"
+          }
+          trap 'report' ERR
+          docker buildx build --progress plain \
             --platform "linux/$ARCH" \
-            -f "$FILE" --target "$TARGET" \
+            -f "$FILE" \
             --secret "id=npm_token,src=$RUNNER_TEMP/token" \
             --secret "id=node_auth_token,src=$RUNNER_TEMP/token" \
             --secret "id=github_token,src=$RUNNER_TEMP/token" \
@@ -138,7 +183,8 @@ jobs:
             --label "org.opencontainers.image.revision=$SHA" \
             --provenance=false --sbom=false \
             "${args[@]}" \
-            -t "munaxa-demo/$NAME:latest" --load .
+            -t "munaxa-demo/$NAME:latest" --load "$CONTEXT" > build.log 2>&1
+          trap - ERR
           rm -f "$RUNNER_TEMP/token" "$RUNNER_TEMP/npmrc"
           mkdir -p out
           docker save "munaxa-demo/$NAME:latest" | gzip -6 > "out/$NAME-$ARCH.tar.gz"
