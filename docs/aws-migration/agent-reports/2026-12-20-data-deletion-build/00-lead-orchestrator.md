@@ -54,6 +54,7 @@ found 0 Critical, 0 High, 4 Medium, 5 Low, 4 Info. All were fixed:
 - **I-1: the RDS final snapshot** taken if the whole database instance is ever deleted is kept until someone deletes it. It is not part of a customer deletion. When an environment is retired, the operator deletes that snapshot within 35 days or the terms are not met.
 - **Own-server (on-premises) customers**: their data is on their servers; nothing here touches it.
 - Control keeps the customer's name, subscription and invoices (Munaxa's own business records).
+- Control signs one approval per waiting deletion on every 30-second pass (one KMS Sign call each). Deletions are rare, so the cost is negligible; noted by the re-check.
 
 ## Nothing is deployed. Steps to switch it on [O]
 
