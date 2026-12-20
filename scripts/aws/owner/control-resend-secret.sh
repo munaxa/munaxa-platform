@@ -88,7 +88,7 @@ OPTIONAL_KEYS = [RESEND_KEY]
 # The Docs bundle and the version Testing pins for it (nonprod.tfvars secret_version_ids.docs-api).
 # copy-from-docs reads MAIL_RESEND_API_KEY from exactly this version, never from a newer one.
 DOCS_BUNDLE = f"{PREFIX}/docs-api"
-DOCS_PINNED = "43690bf5-5c66-4e83-8b21-9263f523816c"
+DOCS_PINNED = "f50731ca-1f5a-4296-a4d1-4c5992fc48cd"
 DOCS_KEY = "MAIL_RESEND_API_KEY"
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
