@@ -3,7 +3,7 @@
 **Owner pick (20 Dec 12:59 UTC): "Build all seven"** from the
 [proposal](../2026-12-20-control-simpler-proposal/00-proposal.md).
 
-- PR: [munaxa/munaxa-control#35](https://github.com/munaxa/munaxa-control/pull/35), branch `claude/project-thread-cklg94`.
+- PR: [munaxa/munaxa-control#35](https://github.com/munaxa/munaxa-control/pull/35), **MERGED** as `b13c7ef` (20 Dec 2026).
 - **Not deployed.** Testing needs a new Control image and the owner's yes. No database migration.
 - Security review: [2026-12-20-control-simpler-security-review](../2026-12-20-control-simpler-security-review/). It found 0 Critical, 0 High, 0 Medium and 2 Low. Both Lows were fixed in `a8dec7b`, and the re-check leaves 0 open.
 
