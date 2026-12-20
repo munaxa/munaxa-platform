@@ -646,30 +646,12 @@ module "work_api" {
   # Its own tenants' document objects only: Work keys every file tenants/<tenantId>/documents/<id>.
   task_role_policy_json = jsonencode({
     Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "TenantDocuments"
-        Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:GetObject"]
-        Resource = ["${local.work_files_bucket.arn}/tenants/*"]
-      },
-      # A cancelled cloud customer's files, every stored version, once Control's 90 days are up
-      # (munaxa-work#189 CloudDeletionWorker): the bucket keeps old versions, so a plain delete
-      # would leave them.
-      {
-        Sid      = "DeleteCancelledTenantDocuments"
-        Effect   = "Allow"
-        Action   = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
-        Resource = ["${local.work_files_bucket.arn}/tenants/*"]
-      },
-      {
-        Sid       = "ListTenantDocumentVersions"
-        Effect    = "Allow"
-        Action    = ["s3:ListBucketVersions"]
-        Resource  = [local.work_files_bucket.arn]
-        Condition = { StringLike = { "s3:prefix" = ["tenants/*"] } }
-      },
-    ]
+    Statement = [{
+      Sid      = "TenantDocuments"
+      Effect   = "Allow"
+      Action   = ["s3:PutObject", "s3:GetObject"]
+      Resource = ["${local.work_files_bucket.arn}/tenants/*"]
+    }]
   })
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["work-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "work-api"))]
@@ -821,11 +803,9 @@ module "school_api" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "TenantObjects"
-        Effect = "Allow"
-        # DeleteObjectVersion: a cancelled cloud school's files, every stored version, once
-        # Control's 90 days are up (munaxa-school#68 DeletionWorker).
-        Action   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject", "s3:DeleteObjectVersion"]
+        Sid      = "TenantObjects"
+        Effect   = "Allow"
+        Action   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
         Resource = ["${local.school_files_bucket.arn}/tenants/*"]
       },
       {
@@ -833,13 +813,6 @@ module "school_api" {
         Effect   = "Allow"
         Action   = ["s3:ListBucket"]
         Resource = [local.school_files_bucket.arn]
-      },
-      {
-        Sid       = "ListTenantObjectVersions"
-        Effect    = "Allow"
-        Action    = ["s3:ListBucketVersions"]
-        Resource  = [local.school_files_bucket.arn]
-        Condition = { StringLike = { "s3:prefix" = ["tenants/*"] } }
       },
     ]
   })

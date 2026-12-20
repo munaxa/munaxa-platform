@@ -1,7 +1,8 @@
 # Deleting a cancelled cloud customer's data (owner decision 20 Dec 2026; munaxa-control#37,
 # munaxa-docs#211, munaxa-work#189, munaxa-school#68): Control mails the 30- and 7-day reminders
-# through Resend only when control_email_config is set, and every deletion worker may erase every
-# stored version of its own tenants' files, through the S3 endpoint, and nothing more. Applied runs
+# through Resend only when control_email_config is set; Work deletes in a task of its own, as the
+# owner, with the storage rights to erase every version of its tenants' files, and the APIs hold
+# none of them (security review 20 Dec, M-2). Applied runs
 # against a mocked AWS provider (no credentials, no AWS call). Digests and ARNs are PLACEHOLDERS.
 #
 #   terraform init -backend=false && terraform test -filter=tests/data-deletion.tftest.hcl
@@ -149,43 +150,35 @@ run "control_email_refuses_a_bad_sender" {
   expect_failures = [var.control_email_config]
 }
 
-run "deletion_workers_erase_every_version_of_their_own_files_only" {
+run "the_apis_hold_no_deletion_rights" {
   command = apply
 
-  # Work: delete and list versions under tenants/ only.
+  # Security review 20 Dec, M-2: the internet-facing APIs never erase old versions of files.
   assert {
     condition = (
-      contains(jsondecode(module.work_api[0].task_role_policy_json).Statement, {
-        Sid      = "DeleteCancelledTenantDocuments"
+      jsondecode(module.work_api[0].task_role_policy_json).Statement == [{
+        Sid      = "TenantDocuments"
         Effect   = "Allow"
-        Action   = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
+        Action   = ["s3:PutObject", "s3:GetObject"]
         Resource = ["${local.work_files_bucket.arn}/tenants/*"]
-      }) &&
-      contains(jsondecode(module.work_api[0].task_role_policy_json).Statement, {
-        Sid       = "ListTenantDocumentVersions"
-        Effect    = "Allow"
-        Action    = ["s3:ListBucketVersions"]
-        Resource  = [local.work_files_bucket.arn]
-        Condition = { StringLike = { "s3:prefix" = ["tenants/*"] } }
-      })
+      }]
     )
-    error_message = "Work may erase every version of its tenants' files, under tenants/ only."
+    error_message = "work-api may only put and get its tenants' files."
   }
-
-  # School: the same, under its own bucket's tenants/.
   assert {
     condition = (
-      contains(jsondecode(module.school_api[0].task_role_policy_json).Statement[0].Action, "s3:DeleteObjectVersion") &&
-      jsondecode(module.school_api[0].task_role_policy_json).Statement[0].Resource == ["${local.school_files_bucket.arn}/tenants/*"] &&
-      jsondecode(module.school_api[0].task_role_policy_json).Statement[2].Condition.StringLike["s3:prefix"] == ["tenants/*"]
+      !strcontains(module.school_api[0].task_role_policy_json, "DeleteObjectVersion") &&
+      !strcontains(module.school_api[0].task_role_policy_json, "ListBucketVersions")
     )
-    error_message = "School may erase every version of its schools' files, under tenants/ only."
+    error_message = "school-api holds no version rights."
+  }
+  assert {
+    condition     = length(module.work_cloud_deletion) == 0
+    error_message = "No deletion task unless work_data_deletion is on."
   }
 
-  # Docs: docs-cloud-setup's role (cloud-setup.tf) gains the same two actions on the Docs bucket; its
-  # policy is only known after a real apply (the bucket ARN), so it is not asserted here.
-
-  # The S3 endpoint lets the version actions through, to Munaxa's own buckets only.
+  # The S3 endpoint lets the version actions through, to Munaxa's own buckets only (the deletion
+  # tasks and docs-cloud-setup use them).
   assert {
     condition = (
       contains(jsondecode(aws_vpc_endpoint.s3.policy).Statement[1].Action, "s3:DeleteObjectVersion") &&
@@ -193,4 +186,72 @@ run "deletion_workers_erase_every_version_of_their_own_files_only" {
     )
     error_message = "The S3 endpoint passes the version actions for Munaxa's own buckets."
   }
+}
+
+run "work_deletion_runs_alone_as_the_owner_with_its_own_rights" {
+  command = apply
+
+  variables {
+    identity_email_config        = { from_address = "no-reply@mail.munaxa.com" }
+    identity_oidc_clients        = [{ client_id = "school-munaxa-demo", organisation = "munaxa-group", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] }]
+    identity_oidc_invite_clients = ["school-munaxa-demo"]
+    cloud_setup                  = { work_client_id = "work-nonprod", docs_client_id = "docs-nonprod" }
+    work_data_deletion           = true
+    secret_version_ids = {
+      work-migrate            = "00000000-0000-4000-8000-000000000021"
+      work-cloud-setup-client = "00000000-0000-4000-8000-000000000012"
+    }
+  }
+
+  assert {
+    condition = (
+      jsondecode(module.work_cloud_deletion[0].task_role_policy_json).Statement == [
+        {
+          Sid      = "EraseCancelledTenantDocuments"
+          Effect   = "Allow"
+          Action   = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
+          Resource = ["${local.work_files_bucket.arn}/tenants/*"]
+        },
+        {
+          Sid       = "ListTenantDocumentVersions"
+          Effect    = "Allow"
+          Action    = ["s3:ListBucketVersions"]
+          Resource  = [local.work_files_bucket.arn]
+          Condition = { StringLike = { "s3:prefix" = ["tenants/*"] } }
+        },
+      ]
+    )
+    error_message = "The deletion task may erase every version of its tenants' files, under tenants/ only."
+  }
+  assert {
+    condition = (
+      jsondecode(module.work_cloud_deletion[0].task_definition_container_definitions)[0].command == ["node", "dist/cloud-deletion.js"] &&
+      [for e in jsondecode(module.work_cloud_deletion[0].task_definition_container_definitions)[0].environment : e.value if e.name == "WORK_CLOUD_DELETION"] == ["enabled"] &&
+      length([for e in jsondecode(module.work_cloud_deletion[0].task_definition_container_definitions)[0].environment : e if e.name == "WORK_CLOUD_SETUP"]) == 0
+    )
+    error_message = "The task runs the deletion entry point only, not cloud setup."
+  }
+  assert {
+    condition = (
+      {
+        for s in jsondecode(module.work_cloud_deletion[0].task_definition_container_definitions)[0].secrets : s.name => s.valueFrom
+      }["DATABASE_URL"] == "${aws_secretsmanager_secret.service["work-migrate"].arn}:DATABASE_MIGRATION_URL::00000000-0000-4000-8000-000000000021" &&
+      length([for s in jsondecode(module.work_cloud_deletion[0].task_definition_container_definitions)[0].secrets : s if s.name == "DATABASE_URL"]) == 1
+    )
+    error_message = "The task connects as the owner (the only role that may close and purge), never as work_app."
+  }
+  assert {
+    condition     = contains(keys(local.work_cloud_environment), "WORK_CLOUD_SETUP") && !contains(keys(local.work_cloud_environment), "WORK_CLOUD_DELETION")
+    error_message = "work-api keeps cloud setup and never runs the deletion."
+  }
+}
+
+run "work_deletion_needs_cloud_setup" {
+  command = plan
+
+  variables {
+    work_data_deletion = true
+  }
+
+  expect_failures = [var.work_data_deletion]
 }
