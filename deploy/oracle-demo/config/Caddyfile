@@ -1,0 +1,195 @@
+# The demo's front door: the routing of Testing's load balancer (infra/aws/stack services.tf,
+# docs.tf, work-portals.tf, edge.tf), on one server.
+#
+# Two ways in, and only these two (no port is published on the server):
+#   :443  from the demo's own containers, which reach every public name here (compose.yml maps the
+#         names to this container). TLS from Caddy's internal CA, which the products trust.
+#   :80   from cloudflared only (the Cloudflare tunnel). Cloudflare has already ended TLS, so the
+#         visitor's scheme is https and the visitor's address is Cf-Connecting-Ip; both are set
+#         here. The products trust two hops (TRUST_PROXY_HOPS=2): this front door and cloudflared.
+{
+	admin off
+	auto_https disable_redirects
+	servers :80 {
+		trusted_proxies static {$DEMO_SUBNET}
+	}
+	skip_install_trust
+}
+
+(from_tunnel) {
+	request_header X-Forwarded-Proto https
+	request_header X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
+}
+
+(security_headers) {
+	header -Server
+}
+
+# --- Identity ---------------------------------------------------------------------------------
+(id_routes) {
+	import security_headers
+	reverse_proxy identity:4001
+}
+https://{$ID_HOST} {
+	tls internal
+	import id_routes
+}
+http://{$ID_HOST} {
+	import from_tunnel
+	import id_routes
+}
+
+# --- Control: the product-facing API only (rule 20/21), everything else refused ----------------
+(control_api_routes) {
+	import security_headers
+	@product path /api/v1/products/* /api/v1/licensing/* /health/*
+	handle @product {
+		reverse_proxy control-api:3100
+	}
+	handle {
+		respond "Forbidden" 403
+	}
+}
+https://{$CONTROL_API_HOST} {
+	tls internal
+	import control_api_routes
+}
+http://{$CONTROL_API_HOST} {
+	import from_tunnel
+	import control_api_routes
+}
+
+# --- Control portal (operators). Behind a second password as well as Identity two-step sign-in,
+# the stand-in for Testing's operator address allow-list. ------------------------------------------
+(operator_routes) {
+	import security_headers
+	basic_auth {
+		operator {$OPERATOR_GATE_HASH}
+	}
+	handle /api/auth/* {
+		reverse_proxy identity:4001
+	}
+	handle {
+		reverse_proxy control-portal:3200
+	}
+}
+http://{$OPERATOR_HOST} {
+	import from_tunnel
+	import operator_routes
+}
+
+# --- Work -------------------------------------------------------------------------------------
+(work_routes) {
+	import security_headers
+	handle /api/auth/* {
+		reverse_proxy identity:4001
+	}
+	handle /api/v1/* {
+		reverse_proxy work-api:3000
+	}
+	handle /health/ready {
+		reverse_proxy work-api:3000
+	}
+	@me path /me /me/*
+	handle @me {
+		reverse_proxy work-employee-portal:3002
+	}
+	@team path /team /team/*
+	handle @team {
+		reverse_proxy work-manager-portal:3003
+	}
+	handle {
+		reverse_proxy work-admin:3001
+	}
+}
+https://{$WORK_HOST} {
+	tls internal
+	import work_routes
+}
+http://{$WORK_HOST} {
+	import from_tunnel
+	import work_routes
+}
+
+# The Work demo loader only (bin/first-setup.sh). The loader refuses every munaxa.com name outside
+# Testing, by design, so on the demo network it reaches Work by this reserved .test name instead.
+# Only the loader job resolves it, and the products still see their own name.
+https://work.demo.test {
+	tls internal
+	request_header Host {$WORK_HOST}
+	import work_routes
+}
+
+# --- School -----------------------------------------------------------------------------------
+(school_routes) {
+	import security_headers
+	handle /api/v1/* {
+		reverse_proxy school-api:4000
+	}
+	handle {
+		reverse_proxy school-admin:3000
+	}
+}
+https://{$SCHOOL_HOST} {
+	tls internal
+	import school_routes
+}
+http://{$SCHOOL_HOST} {
+	import from_tunnel
+	import school_routes
+}
+
+# --- Docs -------------------------------------------------------------------------------------
+(docs_routes) {
+	import security_headers
+	handle /api/v1/preview/stream* {
+		reverse_proxy docs-api:3001
+	}
+	handle {
+		reverse_proxy docs-web:3000
+	}
+}
+https://{$DOCS_HOST} {
+	tls internal
+	import docs_routes
+}
+http://{$DOCS_HOST} {
+	import from_tunnel
+	import docs_routes
+}
+
+# --- File storage: each bucket is its own name (config/demo.conf). The Host is passed unchanged,
+# because the signatures of presigned links cover it. ---------------------------------------------
+(files_routes) {
+	reverse_proxy files:3900
+}
+https://{$WORK_FILES_HOST}, https://{$SCHOOL_FILES_HOST}, https://{$DOCS_FILES_HOST} {
+	tls internal
+	import files_routes
+}
+http://{$WORK_FILES_HOST}, http://{$SCHOOL_FILES_HOST}, http://{$DOCS_FILES_HOST} {
+	import from_tunnel
+	import files_routes
+}
+
+# --- Captured email: the demo sends no real email. The products post to "api.resend.com", which
+# only the demo's own network resolves here; the page that shows the captured mail needs a password.
+https://api.resend.com {
+	tls internal
+	reverse_proxy mail-relay:8080
+}
+http://{$MAIL_HOST} {
+	import from_tunnel
+	# Sending is for mail-relay on the demo network only; the page and its API need the password.
+	handle /api/v1/send* {
+		respond "Forbidden" 403
+	}
+	handle {
+		reverse_proxy mailpit:8025
+	}
+}
+
+# Anything else, from either side.
+:80 {
+	respond "Not found" 404
+}

@@ -1,0 +1,397 @@
+# The always-on Munaxa demo: every Munaxa product on one server (README.md).
+#
+# Run through bin/demo.sh, which sets DEMO_HOME and the names from config/demo.conf. The images are
+# the products' own release Dockerfiles, built by .github/workflows/oracle-demo-images.yml and loaded
+# by bin/fetch-images.sh as munaxa-demo/<name>:latest.
+#
+# No port is published: the only way in from outside is the Cloudflare tunnel (cloudflared), which
+# reaches the front door on the demo network. Every container drops all Linux capabilities and may
+# not gain privileges, except where a line below says why not.
+
+name: munaxa-demo
+
+x-hardened: &hardened
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [demo]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+# Every public name, and api.resend.com, resolve to the front door on this network.
+x-names: &names
+  extra_hosts:
+    - '${ID_HOST}:${FRONT_DOOR_IP}'
+    - '${CONTROL_API_HOST}:${FRONT_DOOR_IP}'
+    - '${WORK_HOST}:${FRONT_DOOR_IP}'
+    - '${SCHOOL_HOST}:${FRONT_DOOR_IP}'
+    - '${DOCS_HOST}:${FRONT_DOOR_IP}'
+    - '${WORK_FILES_HOST}:${FRONT_DOOR_IP}'
+    - '${SCHOOL_FILES_HOST}:${FRONT_DOOR_IP}'
+    - '${DOCS_FILES_HOST}:${FRONT_DOOR_IP}'
+    - 'api.resend.com:${FRONT_DOOR_IP}'
+
+x-app: &app
+  <<: [*hardened, *names]
+  volumes:
+    - ${DEMO_HOME}/ca:/demo-ca:ro
+    - ${DEMO_HOME}/secrets/identity-signing.pem:/run/demo-secrets/identity-signing.pem:ro
+    - ${DEMO_HOME}/secrets/control-licence.pem:/run/demo-secrets/control-licence.pem:ro
+
+# One-off jobs (migrations, setup): run with `bin/demo.sh run <name>`, never started by `up`.
+x-job: &job
+  <<: *app
+  restart: 'no'
+  profiles: [jobs]
+
+networks:
+  demo:
+    ipam:
+      config:
+        - subnet: ${DEMO_SUBNET}
+
+services:
+  # --- Shared pieces ----------------------------------------------------------------------------
+  postgres:
+    <<: *hardened
+    image: postgres:17-alpine
+    # The entrypoint starts as root, prepares the data folder and switches to the postgres user.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    env_file: ${DEMO_HOME}/secrets/postgres.env
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/run/pg-tls/postgres-tls.crt
+      - -c
+      - ssl_key_file=/run/pg-tls/postgres-tls.key
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=512MB
+    volumes:
+      - ${DEMO_HOME}/data/postgres:/var/lib/postgresql/data
+      - ${DEMO_HOME}/secrets/postgres-tls.crt:/run/pg-tls/postgres-tls.crt:ro
+      - ${DEMO_HOME}/secrets/postgres-tls.key:/run/pg-tls/postgres-tls.key:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  identity-cache:
+    <<: *hardened
+    image: valkey/valkey:8-alpine
+    user: '999:999'
+    env_file: ${DEMO_HOME}/secrets/identity-cache.env
+    entrypoint: [sh, -c]
+    command:
+      - umask 077 && printf 'requirepass %s\n' "$$REDIS_PASSWORD" > /tmp/valkey.conf && exec valkey-server /tmp/valkey.conf --port 6379 --maxmemory 128mb --maxmemory-policy noeviction --save '' --appendonly no
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG']
+      interval: 10s
+      retries: 5
+
+  docs-cache:
+    <<: *hardened
+    image: redis:7-alpine
+    user: '999:999'
+    env_file: ${DEMO_HOME}/secrets/docs-cache.env
+    entrypoint: [sh, -c]
+    command:
+      - umask 077 && printf 'requirepass %s\n' "$$REDIS_PASSWORD" > /tmp/redis.conf && exec redis-server /tmp/redis.conf --port 6379 --maxmemory 192mb --maxmemory-policy noeviction --save '' --appendonly no
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 10s
+      retries: 5
+
+  # S3-compatible file storage (Garage; MinIO no longer publishes images). No port is published:
+  # the front door passes each bucket's name to it.
+  files:
+    <<: *hardened
+    image: dxflrs/garage:v2.1.0
+    user: '1000:1000'
+    env_file: ${DEMO_HOME}/secrets/files.env
+    volumes:
+      - ./config/garage.toml:/etc/garage.toml:ro
+      - ${DEMO_HOME}/data/files:/var/lib/garage
+
+  mailpit:
+    <<: *hardened
+    image: axllent/mailpit:latest
+    user: '1000:1000'
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: '5000'
+      MP_UI_AUTH_FILE: /run/mail/ui-auth
+      # Only mail-relay posts to the send API (the front door refuses it from outside).
+      MP_SEND_API_AUTH_ACCEPT_ANY: 'true'
+    volumes:
+      - ${DEMO_HOME}/data/mail:/data
+      - ${DEMO_HOME}/secrets/mail-ui-auth:/run/mail/ui-auth:ro
+
+  mail-relay:
+    <<: *hardened
+    image: node:22-alpine
+    user: '1000:1000'
+    env_file: ${DEMO_HOME}/secrets/mail.env
+    environment:
+      MAILPIT_URL: http://mailpit:8025
+    command: [node, /relay/relay.mjs]
+    volumes:
+      - ./mail-relay:/relay:ro
+    read_only: true
+
+  front-door:
+    <<: *hardened
+    image: caddy:2-alpine
+    # Binds :80 and :443 inside its own network namespace only; nothing is published on the host.
+    cap_add: [NET_BIND_SERVICE]
+    env_file: ${DEMO_HOME}/secrets/front-door.env
+    environment:
+      ID_HOST: ${ID_HOST}
+      CONTROL_API_HOST: ${CONTROL_API_HOST}
+      OPERATOR_HOST: ${OPERATOR_HOST}
+      WORK_HOST: ${WORK_HOST}
+      SCHOOL_HOST: ${SCHOOL_HOST}
+      DOCS_HOST: ${DOCS_HOST}
+      MAIL_HOST: ${MAIL_HOST}
+      WORK_FILES_HOST: ${WORK_FILES_HOST}
+      SCHOOL_FILES_HOST: ${SCHOOL_FILES_HOST}
+      DOCS_FILES_HOST: ${DOCS_FILES_HOST}
+      DEMO_SUBNET: ${DEMO_SUBNET}
+    networks:
+      demo:
+        ipv4_address: ${FRONT_DOOR_IP}
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DEMO_HOME}/data/caddy:/data
+
+  cloudflared:
+    <<: *hardened
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: [tunnel, --no-autoupdate, run]
+    env_file: ${DEMO_HOME}/secrets/tunnel.env
+
+  # --- Identity ---------------------------------------------------------------------------------
+  identity:
+    <<: *app
+    image: munaxa-demo/identity-api:latest
+    env_file: ${DEMO_HOME}/secrets/identity.env
+    read_only: true
+    depends_on:
+      identity-cache: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4001/api/auth/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      retries: 10
+      start_period: 30s
+
+  identity-migrate:
+    <<: *job
+    image: munaxa-demo/identity-migrate:latest
+    env_file: ${DEMO_HOME}/secrets/identity-migrate.env
+
+  identity-bootstrap:
+    <<: *job
+    image: munaxa-demo/identity-api:latest
+    env_file: ${DEMO_HOME}/secrets/identity-bootstrap.env
+
+  # --- Control ----------------------------------------------------------------------------------
+  control-api:
+    <<: *app
+    image: munaxa-demo/control-api:latest
+    env_file: ${DEMO_HOME}/secrets/control-api.env
+    read_only: true
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3100/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      retries: 10
+      start_period: 30s
+
+  control-migrate:
+    <<: *job
+    image: munaxa-demo/control-migrate:latest
+    env_file: ${DEMO_HOME}/secrets/control-migrate.env
+
+  control-seed:
+    <<: *job
+    image: munaxa-demo/control-api:latest
+    env_file: ${DEMO_HOME}/secrets/control-api.env
+    volumes:
+      - ./seed:/seed:ro
+      - ${DEMO_HOME}/ca:/demo-ca:ro
+      - ${DEMO_HOME}/secrets/control-licence.pem:/run/demo-secrets/control-licence.pem:ro
+
+  control-portal:
+    <<: *app
+    image: munaxa-demo/control-portal:latest
+    env_file: ${DEMO_HOME}/secrets/control-portal.env
+    depends_on: [control-api]
+
+  # --- Work -------------------------------------------------------------------------------------
+  work-api:
+    <<: *app
+    image: munaxa-demo/work-api:latest
+    env_file: ${DEMO_HOME}/secrets/work-api.env
+    read_only: true
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      retries: 10
+      start_period: 30s
+
+  work-migrate:
+    <<: *job
+    image: munaxa-demo/work-migrate:latest
+    env_file: ${DEMO_HOME}/secrets/work-migrate.env
+
+  work-admin:
+    <<: *app
+    image: munaxa-demo/work-admin:latest
+    env_file: ${DEMO_HOME}/secrets/work-admin.env
+    depends_on: [work-api]
+
+  work-employee-portal:
+    <<: *app
+    image: munaxa-demo/work-employee-portal:latest
+    env_file: ${DEMO_HOME}/secrets/work-employee-portal.env
+    depends_on: [work-api]
+
+  work-manager-portal:
+    <<: *app
+    image: munaxa-demo/work-manager-portal:latest
+    env_file: ${DEMO_HOME}/secrets/work-manager-portal.env
+    depends_on: [work-api]
+
+  # --- School -----------------------------------------------------------------------------------
+  school-api:
+    <<: *app
+    image: munaxa-demo/school-api:latest
+    env_file: ${DEMO_HOME}/secrets/school-api.env
+    read_only: true
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4000/api/v1/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      retries: 10
+      start_period: 30s
+
+  school-migrate:
+    <<: *job
+    image: munaxa-demo/school-migrate:latest
+    env_file: ${DEMO_HOME}/secrets/school-migrate.env
+
+  school-admin:
+    <<: *app
+    image: munaxa-demo/school-admin:latest
+    env_file: ${DEMO_HOME}/secrets/school-admin.env
+    depends_on: [school-api]
+
+  # --- Docs -------------------------------------------------------------------------------------
+  docs-antivirus:
+    <<: *hardened
+    image: munaxa-demo/docs-antivirus:latest
+    volumes:
+      - ${DEMO_HOME}/data/clamav:/var/lib/clamav
+
+  docs-api:
+    <<: *app
+    image: munaxa-demo/docs-api:latest
+    env_file: ${DEMO_HOME}/secrets/docs-api.env
+    read_only: true
+    depends_on:
+      postgres: { condition: service_healthy }
+      docs-cache: { condition: service_healthy }
+
+  docs-web:
+    <<: *app
+    image: munaxa-demo/docs-web:latest
+    env_file: ${DEMO_HOME}/secrets/docs-web.env
+    read_only: true
+    depends_on: [docs-api]
+
+  docs-migrate:
+    <<: *job
+    image: munaxa-demo/docs-migrate:latest
+    env_file: ${DEMO_HOME}/secrets/docs-migrate.env
+    read_only: true
+
+  docs-provision:
+    <<: *job
+    image: munaxa-demo/docs-api:latest
+    env_file: ${DEMO_HOME}/secrets/docs-provision.env
+    command: [node, apps/api/dist/provision.js]
+    read_only: true
+
+  # The products' database bootstrap (infra/aws/stack/scripts/db-bootstrap.sh) and Docs' cluster
+  # roles, as Testing's db-admin and docs-db-admin tasks run them.
+  db-admin:
+    <<: *job
+    image: postgres:17-alpine
+    user: '70:70'
+    env_file: ${DEMO_HOME}/secrets/db-admin.env
+    environment:
+      HOME: /tmp
+    entrypoint: [sh, /demo/bin/db-admin.sh]
+    volumes:
+      - ./bin:/demo/bin:ro
+      - ../../infra/aws/stack/scripts:/demo/stack-scripts:ro
+
+  # The Work demo company (munaxa-work tooling/testing-data, Node built-ins only), loaded through the
+  # Work API like any client. bin/first-setup.sh downloads the loader and writes its password file.
+  work-loader:
+    <<: *hardened
+    image: node:22-alpine
+    profiles: [jobs]
+    restart: 'no'
+    user: '1000:1000'
+    read_only: true
+    working_dir: /loader
+    extra_hosts:
+      - 'work.demo.test:${FRONT_DOOR_IP}'
+    environment:
+      NODE_EXTRA_CA_CERTS: /demo-ca/root.crt
+      WORK_BASE_URL: https://work.demo.test
+      IDENTITY_ORIGIN: https://${WORK_HOST}
+      IDENTITY_ORGANISATION: ${ORGANISATION_SLUG}
+      LOADER_IDENTIFIER: ${LOADER_EMAIL}
+      LOADER_PASSWORD_FILE: /run/loader/password
+    volumes:
+      - ${DEMO_HOME}/tools/work-testing-data:/loader:ro
+      - ${DEMO_HOME}/ca:/demo-ca:ro
+      - ${DEMO_HOME}/secrets/loader:/run/loader:ro
