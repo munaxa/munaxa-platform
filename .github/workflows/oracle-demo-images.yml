@@ -1,0 +1,195 @@
+# Images for the always-on Munaxa demo server (deploy/oracle-demo/, thread "Set up an always-on
+# Munaxa demo on Oracle", 20 Dec 2026). Separate from Testing and production: nothing here touches
+# AWS, ECR or the release tags, and this workflow holds no AWS or Oracle credential.
+#
+# What it does: builds every Munaxa server image from the products' own Dockerfiles at their
+# current main, for arm64 (the Oracle Ampere server) and amd64 (to try the same stack on any PC),
+# saves each one as a compressed `docker save` file, and attaches the files to ONE pre-release of
+# this repository, tag `oracle-demo-images`, replacing the previous files. The demo server
+# downloads them from there and needs no registry login and no token.
+#
+# Why a public release: the five product repositories and this one are public, so the images hold
+# nothing the source does not already show. The @munaxa/* registry credential reaches each build
+# only as a BuildKit secret, which is never written into a layer or the image history; the builds
+# are the products' own Dockerfiles, which already guarantee that.
+#
+#   Pull request touching this file:  build everything, publish nothing.
+#   Dispatch, nightly, or a push to main touching deploy/oracle-demo:  build, then replace the files
+#   of the `oracle-demo-images` pre-release.
+#
+# School's website compiles its API address into the bundle (NEXT_PUBLIC_API_URL), so its image is
+# built for the demo's own School address, DEMO_SCHOOL_HOST below.
+
+name: Oracle demo images
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/oracle-demo-images.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/oracle-demo-images.yml'
+      - 'deploy/oracle-demo/**'
+  schedule:
+    - cron: '23 1 * * *' # every night, 01:23 UTC (04:23 Amman), so the demo follows main
+  workflow_dispatch:
+
+concurrency:
+  group: oracle-demo-images-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEMO_SCHOOL_HOST: demo-school.munaxa.com
+  RELEASE_TAG: oracle-demo-images
+
+jobs:
+  build:
+    name: ${{ matrix.image.name }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read # the @munaxa/* npm packages this repository publishes
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, amd64]
+        image:
+          - { name: identity-api, repo: munaxa-identity, file: apps/api/Dockerfile, target: runtime }
+          - { name: identity-migrate, repo: munaxa-identity, file: apps/api/Dockerfile, target: migrate }
+          - { name: control-api, repo: munaxa-control, file: Dockerfile, target: api }
+          - { name: control-migrate, repo: munaxa-control, file: Dockerfile, target: migrate }
+          - { name: control-portal, repo: munaxa-control, file: Dockerfile, target: portal }
+          - { name: work-api, repo: munaxa-work, file: apps/api/Dockerfile, target: runtime }
+          - { name: work-migrate, repo: munaxa-work, file: apps/api/Dockerfile, target: migrate }
+          - { name: work-admin, repo: munaxa-work, file: apps/admin/Dockerfile, target: runtime }
+          - { name: work-employee-portal, repo: munaxa-work, file: apps/employee-portal/Dockerfile, target: runtime }
+          - { name: work-manager-portal, repo: munaxa-work, file: apps/manager-portal/Dockerfile, target: runtime }
+          - { name: docs-api, repo: munaxa-docs, file: Dockerfile, target: api }
+          - { name: docs-web, repo: munaxa-docs, file: Dockerfile, target: web }
+          - { name: docs-worker, repo: munaxa-docs, file: Dockerfile, target: worker }
+          - { name: docs-migrate, repo: munaxa-docs, file: Dockerfile, target: migrate }
+          - { name: school-api, repo: munaxa-school, file: apps/api/Dockerfile, target: runtime }
+          - { name: school-migrate, repo: munaxa-school, file: apps/api/Dockerfile, target: migrate }
+          - { name: school-admin, repo: munaxa-school, file: apps/admin/Dockerfile, target: runtime, school_admin: true }
+    steps:
+      - name: Check out ${{ matrix.image.repo }} at main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: munaxa/${{ matrix.image.repo }}
+          ref: main
+          persist-credentials: false
+
+      - name: Record the commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Docker Hub mirror (mirror.gcr.io)
+        id: mirror
+        run: |
+          set -euo pipefail
+          # Base images are pinned by digest in every Dockerfile, so a mirror cannot substitute them.
+          conf="$RUNNER_TEMP/buildkitd.toml"
+          printf '[registry."docker.io"]\n  mirrors = ["mirror.gcr.io"]\n' > "$conf"
+          echo "config=$conf" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          buildkitd-config: ${{ steps.mirror.outputs.config }}
+
+      # The products' Dockerfiles take the @munaxa/* credential under four names (identity and work:
+      # npm_token; control: node_auth_token; school: github_token; docs: an npmrc file). Each is a
+      # BuildKit secret: mounted only for the install step, never in a layer or the history.
+      - name: Write the package-registry credential
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PLATFORM_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/token"
+          printf '@munaxa:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/npmrc"
+
+      - name: Build
+        env:
+          NAME: ${{ matrix.image.name }}
+          FILE: ${{ matrix.image.file }}
+          TARGET: ${{ matrix.image.target }}
+          ARCH: ${{ matrix.arch }}
+          SCHOOL_ADMIN: ${{ matrix.image.school_admin && 'yes' || 'no' }}
+          SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$SCHOOL_ADMIN" = yes ]; then
+            args+=(--build-arg "NEXT_PUBLIC_API_URL=https://${DEMO_SCHOOL_HOST}/api/v1" --build-arg NEXT_PUBLIC_ENV=staging)
+          fi
+          docker buildx build \
+            --platform "linux/$ARCH" \
+            -f "$FILE" --target "$TARGET" \
+            --secret "id=npm_token,src=$RUNNER_TEMP/token" \
+            --secret "id=node_auth_token,src=$RUNNER_TEMP/token" \
+            --secret "id=github_token,src=$RUNNER_TEMP/token" \
+            --secret "id=npmrc,src=$RUNNER_TEMP/npmrc" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --provenance=false --sbom=false \
+            "${args[@]}" \
+            -t "munaxa-demo/$NAME:latest" --load .
+          rm -f "$RUNNER_TEMP/token" "$RUNNER_TEMP/npmrc"
+          mkdir -p out
+          docker save "munaxa-demo/$NAME:latest" | gzip -6 > "out/$NAME-$ARCH.tar.gz"
+          printf '%s %s %s\n' "$NAME" "$ARCH" "$SHA" > "out/$NAME-$ARCH.source"
+          ls -lh out
+
+      - name: Keep the image for the release job
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: image-${{ matrix.image.name }}-${{ matrix.arch }}
+          path: out/
+          retention-days: 2
+          compression-level: 0
+
+  release:
+    name: Replace the files of the oracle-demo-images pre-release
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # the pre-release and its files only
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: image-*
+          merge-multiple: true
+          path: out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd out
+          # One manifest: which commit of which product each file was built from, and its checksum.
+          cat ./*.source | sort > SOURCES.txt
+          sha256sum ./*.tar.gz | sed 's# \./# #' | sort -k2 > SHA256SUMS.txt
+          rm -f ./*.source
+          if ! gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$REPO" --prerelease --target main \
+              --title "Oracle demo images" \
+              --notes "Images for the always-on Munaxa demo server (deploy/oracle-demo). Rebuilt every night from each product's main. Not a release of Munaxa."
+          fi
+          gh release upload "$RELEASE_TAG" --repo "$REPO" --clobber ./*.tar.gz SHA256SUMS.txt SOURCES.txt
+          {
+            echo "### Oracle demo images"
+            echo
+            echo '```'
+            cat SOURCES.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
