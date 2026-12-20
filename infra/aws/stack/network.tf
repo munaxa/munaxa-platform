@@ -115,10 +115,12 @@ resource "aws_vpc_endpoint" "s3" {
         Resource  = ["arn:aws:s3:::prod-${var.region}-starport-layer-bucket/*"]
       },
       {
+        # The version actions: a cancelled cloud customer's files, every stored version, are erased
+        # once Control's 90 days are up (Docs, Work and School deletion workers, 20 Dec 2026).
         Sid       = "OwnFileBuckets"
         Effect    = "Allow"
         Principal = "*"
-        Action    = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListBucket"]
+        Action    = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload", "s3:ListBucket", "s3:ListBucketVersions"]
         Resource = flatten([for b in local.buckets : [
           "arn:aws:s3:::${b.name}", "arn:aws:s3:::${b.name}/*",
         ]])
