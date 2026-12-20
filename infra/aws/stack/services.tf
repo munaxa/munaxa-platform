@@ -417,7 +417,7 @@ module "control_api" {
     LICENCE_SIGNING_KID        = var.control_licence_kid
     LICENCE_SIGNING_ALGORITHM  = "ES256"
     TRUST_PROXY_HOPS           = local.proxy_hops # the ALB, and Cloudflare with cloudflare_front
-  }, local.control_credential_delivery_environment)
+  }, local.control_credential_delivery_environment, local.control_email_environment)
   secret_arn        = aws_secretsmanager_secret.service["control-api"].arn
   secret_keys       = local.secret_keys["control-api"]
   secret_version_id = lookup(var.secret_version_ids, "control-api", "")

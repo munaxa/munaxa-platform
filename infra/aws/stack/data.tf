@@ -160,6 +160,7 @@ resource "aws_db_instance" "main" {
 # |   clients                | own secret, so adding a relying party never rewrites the identity   |
 # |                          | bundle (whose values nobody may read back to copy them)             |
 # | <env>/control-api        | DATABASE_URL                                                        |
+# |                          | + CONTROL_EMAIL_RESEND_API_KEY (only with control_email_config)     |
 # | <env>/work-api           | DATABASE_URL, PII_MATCH_SECRET, CONTROL_PLANE_TOKEN                 |
 # |                          | + IDENTITY_PRODUCT_CREDENTIAL (identity_organisation_api = enabled) |
 # | <env>/school-api         | DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET,                |
@@ -199,7 +200,7 @@ locals {
     docs-migrate = local.docs_migrate_keys
     } : {}, {
     identity         = local.identity_secret_keys
-    control-api      = ["DATABASE_URL"]
+    control-api      = concat(["DATABASE_URL"], local.control_email_secret_keys) # control-email.tf
     identity-migrate = ["DATABASE_MIGRATION_URL"]
     control-migrate  = ["DATABASE_MIGRATION_URL"]
     work-migrate     = ["DATABASE_MIGRATION_URL"]

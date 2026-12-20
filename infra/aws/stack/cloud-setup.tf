@@ -169,15 +169,17 @@ module "docs_cloud_setup" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "DocumentObjects"
-        Effect   = "Allow"
-        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"]
+        Sid    = "DocumentObjects"
+        Effect = "Allow"
+        # DeleteObjectVersion: a cancelled cloud customer's files, every stored version, once
+        # Control's 90 days are up (munaxa-docs#211 DocsCloudDeletion).
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion", "s3:AbortMultipartUpload"]
         Resource = ["${local.docs_bucket.arn}/*"]
       },
       {
         Sid      = "DocumentBucketListing"
         Effect   = "Allow"
-        Action   = ["s3:ListBucket"]
+        Action   = ["s3:ListBucket", "s3:ListBucketVersions"]
         Resource = [local.docs_bucket.arn]
       },
     ]
