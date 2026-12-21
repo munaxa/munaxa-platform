@@ -18,6 +18,15 @@ PR [munaxa-school#70](https://github.com/munaxa/munaxa-school/pull/70), branch `
 
 Owner: the big card in Finance and HR was not tidy with the text. Fix shown (`7-finance-big-card-fix.png`, `8-hr-big-card-fix.png`), owner "Ok its better": the big card stays short with its text and button together, and pages with five or more cards put them three to a row on wide screens.
 
+## Tables (owner 18:45-18:52 UTC)
+
+Owner: "Show me the tables to check if it need redesign". Real screenshots of today's tables (`tables/0-tables-before.png`: different header styles, names and actions on each table, CAPS statuses, Parents squeezed) and a Work-style mockup (`tables/0-tables-mockup.png`) were shown. **Owner picked "Build it on all tables".** Built in the same PR #70:
+- `globals.css`: every `Table` and `DataGrid` on School screens: white rounded panel with soft shadow, light teal header band with rounded ends, soft row lines; a table inside a card uses the card as its panel. Numbers no longer in a code font; status badges become soft pills.
+- `components/table-parts.tsx` + `lib/table-format.ts`: initials + name + Arabic name, one "Open", a "..." row menu, statuses in words, dates as "1 Sep 2025".
+- Students, HR & employees, Parents and Finance (largest accounts) laid out as the mockup. Students: Edit/Delete in the "..." menu. Parents: App access and Delete moved into the parent's window. Every Delete still asks first.
+- CAPS status codes in words on the other tables (finance, cards, attendance, JoFotara, timetable, subscription, student tabs). New i18n keys `table.*`, `people.studentStatus.*` (en, ar).
+- Real screenshots: `tables/1-` to `tables/8-` (English, Arabic, dark, row menu, parent window).
+
 ## Checks
 Admin `tsc` and `eslint` clean (2 older warnings in fleet/live-map), Prettier 3.9.6 clean. Pages viewed in a browser against a mock API in English, Arabic and dark mode: screenshots `1-` to `8-` here.
 
