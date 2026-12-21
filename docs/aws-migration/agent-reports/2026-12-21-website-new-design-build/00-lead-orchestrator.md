@@ -27,6 +27,12 @@ examples use employee Sally on 2,430 JOD. All screens use made-up data (no real 
 - `pnpm cf:build` + `wrangler dev`: 10 pages + sitemap return 200; desktop 1440 px and phone 390 px
   screenshots of 7 pages: no horizontal scroll, no console errors, no failed requests.
 
+## Live [V]
+
+munaxa/munaxa#281 merged as b90351b (21 Dec 2026, CI green). "Deploy Cloudflare" for b90351b succeeded.
+On www.munaxa.com all 10 pages return 200 with the new content (home "Pick the one you need", /work
+"Run payroll in Jordan" and 2,122.150, /docs "tamper-evident"); /work answered 40 of 40 requests with 200.
+
 ## Still open [O]
 
 - Cloudflare: turn on SSL/TLS > Edge Certificates > Always Use HTTPS (http://www still served without redirect).
