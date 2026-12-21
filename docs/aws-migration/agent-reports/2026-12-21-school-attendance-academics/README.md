@@ -31,3 +31,6 @@ Code: [munaxa-school#71](https://github.com/munaxa/munaxa-school/pull/71). No se
 
 ## Screenshots (real app, local preview)
 1-attendance, 2-homework-change, 3-homework-menu, 4-grades, 5-behaviour, 6-attendance-arabic, 7-behaviour-dark (.jpg in this folder).
+
+## Follow-up (20:32 UTC)
+Tamer asked for the four Attendance cards to line up with the big card. The shared card board now stretches the small cards to the big card's height on every page that uses it. See 8-dashboard-aligned and 9-finance-aligned.
