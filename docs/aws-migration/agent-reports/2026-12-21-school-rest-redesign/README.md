@@ -35,3 +35,5 @@ Thread: "Redesign School cards like Work". Code: [munaxa-school#72](https://gith
 ## Follow-up: picked tab in teal (owner, 21 Dec 22:02 UTC)
 
 Owner: "The selected tab color should be in school color and the tab it self connect with the page." Two real-screenshot looks shown; owner picked **Teal tab + teal top edge**. The picked folder tab is now dark teal (primary-800, white text; primary-600 in dark mode) and sits on a 4px teal top edge of its page, with no gap, on every page with folder tabs (student profile, Academics, Library, Inventory, Organization). CSS only (globals.css). Screenshots in `selected-tab/`.
+
+Owner then said "Do that for all tabs in school". The remaining tab bars now use the same teal folder tabs: Fees setup, the class page, Fleet & transport, and the employee profile. The employee profile also shows six tabs with the rest under More (it had up to 16), is as wide as the student profile, and its detail labels are no longer CAPS. Screenshots 09-14 are in `selected-tab/`.
