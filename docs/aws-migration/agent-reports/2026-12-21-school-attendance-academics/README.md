@@ -34,3 +34,6 @@ Code: [munaxa-school#71](https://github.com/munaxa/munaxa-school/pull/71). No se
 
 ## Follow-up (20:32 UTC)
 Tamer asked for the four Attendance cards to line up with the big card. The shared card board now stretches the small cards to the big card's height on every page that uses it. See 8-dashboard-aligned and 9-finance-aligned.
+
+## Follow-up (20:35 UTC)
+Tamer asked for the Homework, Grades and Behaviour buttons to act as real tabs, with the chosen tab joining its page, and for the tab text to scale with the tab. The tabs are now folder tabs: the picked tab and its page share one tinted panel. The tab text is 18px. See 10-13.
