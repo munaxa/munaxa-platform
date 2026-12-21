@@ -94,3 +94,11 @@ B Silk (the mark pressed into draped maroon satin), C Wadi Rum dusk (the mark as
 mesas), D Gold pattern (8-point star pattern with a gold mark in a medallion), E Stardust (the mark made of
 particles in a night sky). Preview: `iphone-wallpapers-round2-preview.jpg`; files in the project folder
 `designs/2026-12-21-munaxa-iphone-wallpaper/round-2/`.
+
+## Addendum 21 Dec (06:35 Amman): wallpapers round 3, mark only hinted
+
+Owner: "Good but try something not M obvious". Four wallpapers where the mark is only suggested: extreme close-ups of
+its rounded strokes as glass (night and day versions, a pair for iPhone dark and light mode) and as grooves in silk,
+and a gold contour map whose hills follow the strokes. Two ideas were dropped after checking: scattered 3D capsules
+(they read as medicine pills) and light beams (they read as an X). Preview: `iphone-wallpapers-round3-preview.jpg`;
+files in `designs/2026-12-21-munaxa-iphone-wallpaper/round-3/`.
