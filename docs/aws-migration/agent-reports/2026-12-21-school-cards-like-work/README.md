@@ -27,6 +27,11 @@ Owner: "Show me the tables to check if it need redesign". Real screenshots of to
 - CAPS status codes in words on the other tables (finance, cards, attendance, JoFotara, timetable, subscription, student tabs). New i18n keys `table.*`, `people.studentStatus.*` (en, ar).
 - Real screenshots: `tables/1-` to `tables/8-` (English, Arabic, dark, row menu, parent window).
 
+## Owner follow-ups on the tables (19:22-19:33 UTC)
+- "Open" is a plain button (no arrow); the "..." is an icon button (`tables/9-`).
+- "Copy the work's tables specs" + "page number inside the table" + "extend the title like work's table": `components/school-grid.tsx` (`SchoolGrid`) wraps the platform DataGrid on all 10 grid screens and draws Work's footer inside the table panel ("Showing 1-25 of 30" + numbered page buttons); `components/column-resize.tsx` (port of Work's) lets every column title be dragged wider, double click resets; the header stays in view while a long table scrolls (75% of the screen); Work's row and header spacing (`tables/10-` to `15-`, English, Arabic, dark).
+- Delete a student: the profile already shows Delete only for a record with nothing recorded (server `deletability`; anything with history must be withdrawn). Owner: "delete inside the profile" -> removed from the table's menu, which keeps Edit.
+
 ## Checks
 Admin `tsc` and `eslint` clean (2 older warnings in fleet/live-map), Prettier 3.9.6 clean. Pages viewed in a browser against a mock API in English, Arabic and dark mode: screenshots `1-` to `8-` here.
 
