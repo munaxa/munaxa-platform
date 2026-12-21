@@ -85,3 +85,12 @@ Owner approved on 16 Dec 00:16 Amman ("Post in linkedin and facebook and instagr
   (oa2Qezue0g2v69CqbQSV), Facebook and Instagram via Metricool (477582057). Picture: `payday-post.jpg`. Every claim is
   a built feature (SSC, yearly-bracket income tax, provident fund, 13th/14th, bank transfer list, payroll journal,
   payslips in the app, checked against accountant payslips on 12 Dec).
+
+## Addendum 21 Dec (06:20 Amman): wallpapers round 2
+
+Owner: "Challenge your self in iPhone wallpaper design". Five new 1179x2556 wallpapers, rendered by code with real
+lighting on a smooth 3D height map of the Munaxa mark: A Liquid glass (the mark as refracting glass over colour),
+B Silk (the mark pressed into draped maroon satin), C Wadi Rum dusk (the mark as the sun rising behind desert
+mesas), D Gold pattern (8-point star pattern with a gold mark in a medallion), E Stardust (the mark made of
+particles in a night sky). Preview: `iphone-wallpapers-round2-preview.jpg`; files in the project folder
+`designs/2026-12-21-munaxa-iphone-wallpaper/round-2/`.
