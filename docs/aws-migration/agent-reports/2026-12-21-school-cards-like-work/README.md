@@ -14,6 +14,10 @@ PR [munaxa-school#70](https://github.com/munaxa/munaxa-school/pull/70), branch `
 - Big card per page: Dashboard attendance today (Open attendance), Finance overdue accounts (Collections), My classes + class page missing homework, HR dashboard pending approvals (Leave), Transport over capacity, Collections overdue 90+ days. Students, Employees and My HR: light cards only.
 - No figure added or removed. Dashboard finance figures keep the privacy rules. 2 new i18n keys (en, ar).
 
+## Owner follow-up (18:41 UTC)
+
+Owner: the big card in Finance and HR was not tidy with the text. Fix shown (`7-finance-big-card-fix.png`, `8-hr-big-card-fix.png`), owner "Ok its better": the big card stays short with its text and button together, and pages with five or more cards put them three to a row on wide screens.
+
 ## Checks
 Admin `tsc` and `eslint` clean (2 older warnings in fleet/live-map), Prettier 3.9.6 clean. Pages viewed in a browser against a mock API in English, Arabic and dark mode: screenshots `1-` to `8-` here.
 
