@@ -1,0 +1,21 @@
+# School number cards like Work (21 Dec 2026)
+
+**Asked (Tamer, 21 Dec 2026 18:06 UTC):** "Can you redesign the school cards as we did in work? To not be as ai created, show me first."
+
+## What was shown and picked
+- Reference: Work's 13 Dec owner rule ("coloured cards are AI typical design, unify the colour, make one card big with the rest as rectangles"), `munaxa-work apps/admin/src/shell/stat-board.tsx`.
+- First mockup: big teal card + white cards. Owner asked for other designs: four looks shown (`mockup-four-options.png`: A big card + white, B one white strip, C one teal band, D ring + list).
+- Owner: "Show me big card and shadowed card not white" -> three shades (`mockup-shadowed-shades.png`). **Owner picked 1: very light teal** (card, 18:25 UTC).
+
+## Built
+PR [munaxa-school#70](https://github.com/munaxa/munaxa-school/pull/70), branch `claude/project-thread-dfkfz8`.
+- `apps/admin/src/components/stat-board.tsx`: `StatLead` (big dark teal `primary-800` card, optional button), `StatCard` (very light teal card, soft shadow, `primary-400` bar), `StatBoard`.
+- `SchoolStat` / `StatTile` now render `StatCard`; tinted tones (teal/sky/sand/rose) and tile icons removed. Colours come from the School palette tokens (munaxa-platform), none hand-picked.
+- Big card per page: Dashboard attendance today (Open attendance), Finance overdue accounts (Collections), My classes + class page missing homework, HR dashboard pending approvals (Leave), Transport over capacity, Collections overdue 90+ days. Students, Employees and My HR: light cards only.
+- No figure added or removed. Dashboard finance figures keep the privacy rules. 2 new i18n keys (en, ar).
+
+## Checks
+Admin `tsc` and `eslint` clean (2 older warnings in fleet/live-map), Prettier 3.9.6 clean. Pages viewed in a browser against a mock API in English, Arabic and dark mode: screenshots `1-` to `8-` here.
+
+## Not done
+Not deployed. It goes out with the next School image on Testing.
