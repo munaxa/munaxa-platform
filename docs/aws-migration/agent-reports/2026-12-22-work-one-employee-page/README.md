@@ -32,7 +32,7 @@ position and department, not like AMCO101". No code changed; nothing deployed.
 6. **Job description.** Owner wants the job description, written once on the position (the job
    profile), shown on the employee's page. The Organization API already stores a position
    `description` (English and Arabic), but the admin website has no field to write it and the demo
-   positions have none. The design shows it on the Job tab with "Write the description".
+   positions have none. The design shows it read only on the Job tab.
 
 7. **No way to change national ID, date of birth or nationality after hiring.** They are only typed
    in on "New employee"/"Add person" (`people/person-writes.ts`). The API already supports changing
@@ -54,7 +54,7 @@ Design canvas: https://claude.ai/artifact/TQAQMaT2SbND9hqFzKbtJR
   promotions, transfers, a past period before a rehire).
 - Job description from the position on the Job tab; changing the position brings its description.
 - Owner 13:29 UTC: the Add/Change position form (Settings, Company structure, Positions) gets a large
-  Job description box (English and Arabic, paste allowed); it shows on every holder's Job tab.
+  Job description box (English and Arabic, paste allowed); it shows, read only, on every holder's Job tab (owner 13:30 UTC: never typed per employee, it comes from the position).
 - Every box on every tab has its own Change button opening a side panel (Save, Cancel): all employee
   information is changed on this one page. Today it is split: contacts, address, emergency contact and
   name on the Profile page; department, position, manager, contract, leave, attendance, documents and
