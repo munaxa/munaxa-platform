@@ -53,6 +53,8 @@ Design canvas: https://claude.ai/artifact/TQAQMaT2SbND9hqFzKbtJR
 - Job tab: the job named as position and department, never as a number; history rows (hired,
   promotions, transfers, a past period before a rehire).
 - Job description from the position on the Job tab; changing the position brings its description.
+- Owner 13:29 UTC: the Add/Change position form (Settings, Company structure, Positions) gets a large
+  Job description box (English and Arabic, paste allowed); it shows on every holder's Job tab.
 - Every box on every tab has its own Change button opening a side panel (Save, Cancel): all employee
   information is changed on this one page. Today it is split: contacts, address, emergency contact and
   name on the Profile page; department, position, manager, contract, leave, attendance, documents and
