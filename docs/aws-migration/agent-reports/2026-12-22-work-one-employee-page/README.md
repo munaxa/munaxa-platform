@@ -34,6 +34,12 @@ position and department, not like AMCO101". No code changed; nothing deployed.
    `description` (English and Arabic), but the admin website has no field to write it and the demo
    positions have none. The design shows it on the Job tab with "Write the description".
 
+7. **No way to change national ID, date of birth or nationality after hiring.** They are only typed
+   in on "New employee"/"Add person" (`people/person-writes.ts`). The API already supports changing
+   them (`PATCH /people/:id` amend for date of birth, place of birth, gender, marital status;
+   `POST/PATCH /people/:id/identifiers` for national ID), but the admin website has no form. The
+   design adds Change buttons for both on the Personal tab.
+
 ## Proposed design (owner to approve before any build)
 
 Design canvas: https://claude.ai/artifact/TQAQMaT2SbND9hqFzKbtJR
