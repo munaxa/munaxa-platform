@@ -2,7 +2,7 @@
 
 Owner ask (Tamer, 22 Dec): redesign the Docs app "out of the box". Proposal: [2026-12-22-docs-redesign-proposal](../2026-12-22-docs-redesign-proposal/). Owner picked **Reading desk + revision line** (08:40 UTC), then asked for every other screen too ("Do the other docs screen also", "Finish all"). Owner approved the screens shown ("All are good and approve", 09:28 UTC).
 
-Code: **munaxa-docs#214** (branch `claude/project-thread-81owsd`). No server, database or permission change. Not deployed.
+Code: **munaxa-docs#214, MERGED 166c468** (22 Dec, CI green). No server, database or permission change. Not deployed.
 
 ## What changed
 
@@ -15,6 +15,11 @@ Code: **munaxa-docs#214** (branch `claude/project-thread-81owsd`). No server, da
 - **Settings:** each setting has a plain name and hint in English and Arabic. Owner asked (09:54 UTC) to redesign the cards: one light shadowed card per setting with a thin bar, two a row; name and status word on top, value with Save beside it, default and technical key at the foot, "Use the default" link when changed.
 - **Permissions:** first chain step reads "The whole organisation" instead of TENANT.
 - Labels everywhere are calm, not CAPS. Arabic (right to left) and dark mode checked on real screenshots.
+
+## Last fixes before merge
+
+- Owner (10:23 UTC): Status column cut in the document list. The list now keeps 900px before the details panel sits beside it; on a laptop screen the panel moves under the list (shots all-screens/43-45). Owner OK.
+- Picture tests flipped between CI runs. Cause: the CSS minifier rewrites `color-mix()` borders into a solid primary-500 fallback plus an `@supports` block, and builds replayed from the Turborepo cache let the fallback win (hard green edge). Fix: one plain token `--docs-edge` (primary-100, primary-900 in dark) for card and panel edges.
 
 ## Checks
 
