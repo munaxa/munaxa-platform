@@ -12,7 +12,7 @@ Code: **munaxa-docs#214** (branch `claude/project-thread-81owsd`). No server, da
 - **Every list:** one table look (dark green header band, calm labels, rounded shadowed panel), "Showing x of y", dates like "1 Sep 2025" (`lib/dates.ts`), filters named ("Status: any"), Add kept on the first row.
 - **Approvals:** big card "waiting for you" + overdue / due in 7 days / covering cards; Inbox/Decided as folder tabs. Notifications, Delegations, Recycle bin: folder tabs instead of dropdowns or pill switches.
 - **Reports:** report picker as cards. **Audit:** proper page frame. **Admin overview:** light cards.
-- **Settings:** each setting has a plain name and hint in English and Arabic; the technical key stays underneath in small text.
+- **Settings:** each setting has a plain name and hint in English and Arabic. Owner asked (09:54 UTC) to redesign the cards: one light shadowed card per setting with a thin bar, two a row; name and status word on top, value with Save beside it, default and technical key at the foot, "Use the default" link when changed.
 - **Permissions:** first chain step reads "The whole organisation" instead of TENANT.
 - Labels everywhere are calm, not CAPS. Arabic (right to left) and dark mode checked on real screenshots.
 
@@ -20,7 +20,7 @@ Code: **munaxa-docs#214** (branch `claude/project-thread-81owsd`). No server, da
 
 - Local real stack (Postgres 16, Redis, API, web, demo seed): typecheck, lint, 552 logic/accessibility tests and 80 i18n tests pass.
 - CI: picture baselines refreshed from CI's own renders (temporary CI step, removed before merge). E2E spec updated for the new Home heading. parse5 raised to 8.1.1 (audit GHSA-wp8c-jm64-5g84).
-- Real screenshots: project files `designs/2026-12-22-docs-reading-desk/built/` (01-06 Home and document page; all-screens/11-39 every other screen, Arabic, dark, sign-in).
+- Real screenshots: project files `designs/2026-12-22-docs-reading-desk/built/` (01-06 Home and document page; all-screens/11-42 every other screen, Arabic, dark, sign-in).
 
 ## Open points (not built, owner to decide)
 
