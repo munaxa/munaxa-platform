@@ -61,6 +61,24 @@ Design canvas: https://claude.ai/artifact/TQAQMaT2SbND9hqFzKbtJR
   the "Add person" form still requires it, `people/person-fields.tsx`).
 - No "Another job" button. "Rehire" appears only after the job has ended.
 
+## Hiring information on the Personal tab (owner 13:26 UTC: "add all required hiring information")
+
+Six boxes, each with Change. "Stored" = Work's People/Payroll already keeps it (mostly no admin form
+today); "new" = needs new server fields.
+
+| Box | Fields |
+| --- | --- |
+| Identity | full name EN/AR (stored), mother's name (new), date and place of birth, gender (stored), nationality, national number (stored as identifier) |
+| Family | marital status (stored), spouse name (new), number of children (new), children name + birth date (new), family book given, dependants exemption, disability count (stored in the Jordan tax profile) |
+| Contact | mobile, personal and work e-mail, home address, emergency contact (stored, already editable) |
+| Social security, tax and bank | social security number (new), SSC category, insured before 1 May 2010, tax residency (stored), bank and IBAN (stored) |
+| For non-Jordanians | passport, work permit, residence permit numbers and expiry (stored as identifiers with expiry) |
+| Education and background | education, experience, certificates, languages (stored), military service for Jordanian men (new) |
+
+Work permit and residence permit come from the Ministry of Labour rules for non-Jordanian workers
+(https://mol.gov.jo/EBV4.0/Root_Storage/EN/EB_Info_Page/Comprehensive_Guide_for_issuing_work_permits_9-6-2026.pdf).
+Religion and blood type are left out on purpose (sensitive, not needed for payroll or SSC).
+
 ## Status
 
 Waiting for the owner's OK on the design. Building it is a change to existing screens, not a new
