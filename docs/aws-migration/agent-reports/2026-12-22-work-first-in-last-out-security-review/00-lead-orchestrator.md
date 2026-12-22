@@ -99,5 +99,5 @@ clock-out and 0. [R] End the client span at the last `clock_in`/`clock_out`, as 
 
 ## Status
 
-Sent to the building thread on 22 Dec 2026. Re-check of the fixes will be added as
-`01-recheck.md` in this folder.
+Sent to the building thread on 22 Dec 2026. Re-check of the fixes is in
+[01-recheck.md](01-recheck.md): 0 open.
