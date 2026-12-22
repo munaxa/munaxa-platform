@@ -37,8 +37,11 @@ until 16:18 UTC with no errors and no new AMCO punches; numbers waiting with no 
 ## Testing [V]
 
 - Stopped at the owner's ask: `aws-session` down [51107945346](https://github.com/munaxa/munaxa-platform/actions/runs/51107945346) success (~16:29 UTC). Not started again (owner: "Dont atart").
-- Continuous deployment moves Testing's task definitions to every merged build while Testing is
-  down; nothing starts. The next `up` runs the migrations, including Work `20261222140000_person_family`
+- Testing's task definitions moved to every merged build while down; nothing started (0 services):
+  Work `804d859` (incl. work#194, #195), Docs `166c468` (docs#214; its main CI had failed once on a
+  browser screenshot error, re-run once, passed, then published), School `5874fb3` (#73-#75),
+  Identity `4b75401`, Control `cef2bed`. Deploy runs [51123284300](https://github.com/munaxa/munaxa-platform/actions/runs/51123284300) and
+  [51129835157](https://github.com/munaxa/munaxa-platform/actions/runs/51129835157). The next `up` runs the migrations, including Work `20261222140000_person_family`
   (work#194) and `20261222160000_fingerprint_ignored_numbers` (work#195), and School #75's table drop.
 
 ## Next start [O]
