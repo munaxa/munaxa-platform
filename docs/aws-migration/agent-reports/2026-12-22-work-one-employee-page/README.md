@@ -23,6 +23,17 @@ position and department, not like AMCO101". No code changed; nothing deployed.
    ended (409, `employments.controller.ts`: "This person already has an employment that has not
    ended"). So the button is a dead end. Owner confirms nobody has two jobs.
 
+4. **Owner's screenshot (13:17 UTC) confirms** the card shows "Operations Coordinator · Operations",
+   AMCO101, and an "Open their job" button. It also shows the person as "New, not yet active" with
+   an Activate button: the connector test loader activated the employment but left the person
+   record as a draft. Test data only; HR can press Activate.
+5. **Person number** (amco-p-101) is Work's internal number for the person record, not the national
+   ID. National IDs are kept separately as person identifiers. The design leaves the person number off.
+6. **Job description.** Owner wants the job description, written once on the position (the job
+   profile), shown on the employee's page. The Organization API already stores a position
+   `description` (English and Arabic), but the admin website has no field to write it and the demo
+   positions have none. The design shows it on the Job tab with "Write the description".
+
 ## Proposed design (owner to approve before any build)
 
 Design canvas: https://claude.ai/artifact/TQAQMaT2SbND9hqFzKbtJR
@@ -35,6 +46,7 @@ Design canvas: https://claude.ai/artifact/TQAQMaT2SbND9hqFzKbtJR
   (login and roles, relations, training, audit).
 - Job tab: the job named as position and department, never as a number; history rows (hired,
   promotions, transfers, a past period before a rehire).
+- Job description from the position on the Job tab; changing the position brings its description.
 - No "Another job" button. "Rehire" appears only after the job has ended.
 
 ## Status
