@@ -41,7 +41,7 @@ re-check 0 open.
 
 - Days already calculated under version 2 are redone only when they are marked stale; frozen days
   keep their figures. Nothing marks an open month stale on deploy.
-- Overtime from time away is only paid where the policy does not require overtime approval.
+- Pay: payroll never pays attendance's extra time (`overtimeCandidateMinutes` is carried, never turned into an earning line, ADR-0065). Overtime is paid only from an overtime claim the employee submitted and that was approved (owner asked to confirm, 22 Dec 2026).
 - Not deployed. Testing is off. Next Testing start needs new app builds (APK and iPhone) for the
   app figure; no migration.
 - Page design pick for the attendance day page is still with the owner (mockups on the design
