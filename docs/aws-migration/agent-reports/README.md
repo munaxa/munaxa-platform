@@ -338,3 +338,4 @@ Labels used in the reports: **[V]** verified, **[E]** estimated, **[R]** recomme
 - `infra/aws/README.md` and `infra/aws/CONTRACT.md` (this repository): the architecture, gates G1 to G9 and the shared contract.
 - Earlier working files (29 to 30 Oct: AWS foundation, licensing, status brief, Testing drafts) live in the project's shared files folder. The Testing agent reports there were copied byte for byte into `2026-10-30/`.
 - munaxa-docs: the retirement PRs (#169, #171 to #174) and the `terraform-eu-prod.yml` workflow runs listed in the retirement report.
+- 2026-12-22 [Work: one employee page (design only)](2026-12-22-work-one-employee-page/README.md): why Profile and Job are split, AMCO101 job shown only as a number, dead "Another job" button; one-page design for owner approval.
