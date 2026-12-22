@@ -102,3 +102,19 @@ its rounded strokes as glass (night and day versions, a pair for iPhone dark and
 and a gold contour map whose hills follow the strokes. Two ideas were dropped after checking: scattered 3D capsules
 (they read as medicine pills) and light beams (they read as an X). Preview: `iphone-wallpapers-round3-preview.jpg`;
 files in `designs/2026-12-21-munaxa-iphone-wallpaper/round-3/`.
+
+## Addendum 22 Dec (23:58 Amman): Munaxa Docs LinkedIn post, search by number
+
+Owner: "Post now on linkedin about docs and its feature, use document search by number screenshot". No existing
+screenshot searched by number (the stored ones searched the words "procedure" and "batch"), so a fresh one was taken
+from munaxa-docs main `fadd9a3` (the new "Reading desk" look). The real search screen and app frame were rendered
+from the Docs code in a scratch copy, with the platform packages built from munaxa-platform main, user Sally Haj,
+and the search `SOP-2026-0014`. Image 1080x1350 "Type the number. Find the document." with features that are built
+in Docs: approval steps, numbered revisions with the number on approved copies, check out and check in, audit trail,
+retention and legal hold, Arabic and English. No prices, no mobile number.
+
+The owner approved the exact text and image on a decision card. It was published on the Munaxa LinkedIn page on
+22 Dec at 23:59 Amman through Socialync:
+https://www.linkedin.com/feed/update/urn:li:share:7541245804871823360
+
+Preview: `docs-search-post-preview.jpg`. Files are in the project folder `marketing/2026-12-22-docs-search-post/`.
