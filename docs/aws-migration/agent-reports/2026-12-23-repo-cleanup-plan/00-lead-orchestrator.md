@@ -82,7 +82,7 @@ and CI read. Every image in the website repo is used by a page or the sitemap.
 | control #9, #13, #17; docs #182; identity #19, #24; work #32, #35 | 8 drafts from 12-24 Nov (OpenSSL D-SSL and package token) | Close: the real OpenSSL fix shipped 1 Dec; token change overtaken |
 | school #29 | draft 21 Nov, School sign-in switch | Close: replaced by Munaxa sign-in (26 Nov onward) |
 | platform #398, #404, #466, #572 | 4 report-only PRs | Depends on the report choice: merge if reports stay, close if reports are deleted |
-| platform #459 | Work marketing PDF pages report | Owner said 14 Dec not to merge; close (the PDF itself is in the project files) |
+| platform #459 | Work marketing PDF pages report | Owner said 14 Dec not to merge; close it |
 
 ## Branches (587 besides main) [V]
 
