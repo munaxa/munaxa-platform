@@ -1,14 +1,10 @@
 {
   "root": "stack-nonprod",
-  "intent": "TESTING UP 23 DEC 2026 (thread \"Improve the Control website\", live check of Docs and Work cloud setup): Identity gets IDENTITY_CONTROL_APPROVAL_KEY (Control's licence public key, already in control_licence_public_key), so a customer's second cloud product may join the organisation the first one made with Control's signed approval (munaxa-identity ADR-0011). Work was refused not-configured without it. = Identity's task definition replaced and its running service moved to it, nothing else.",
+  "intent": "TESTING DOWN 23 DEC 2026 (thread \"Improve the Control website\", live check of Docs and Work cloud setup): Identity gets IDENTITY_CONTROL_APPROVAL_KEY (Control's licence public key, already in control_licence_public_key), so a customer's second cloud product may join the organisation the first one made with Control's signed approval (munaxa-identity ADR-0011). Work was refused not-configured without it. Applied while Testing is down = Identity's task definition replaced, nothing else; the next session up starts Identity on it.",
   "changes": [
     {
       "address": "module.identity[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.identity[0].aws_ecs_service.this[0]",
-      "actions": ["update"]
     }
   ]
 }
