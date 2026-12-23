@@ -43,21 +43,35 @@ with the Add button.
 
 Merged: munaxa-docs#217 squash ba58e87 (all checks green).
 
-## Follow-up owner ask (09:58 UTC): a different separator for each part of a numbering rule (munaxa-docs#218)
+## Follow-up owner asks, all in munaxa-docs#218
 
-- Numbering rule builder: every part after the first has a separator picker at its start:
-  "Same (-)" (the rule's separator, default), `-`, `/`, `.`, `_` or None. Example `QMS/QA-2026.0042`.
-- Stored as optional `separatorBefore` on each segment (segments column is already jsonb):
-  no migration; existing rules render exactly as before.
-- Formatter and manual-number matching use each part's own separator; a dropped optional part takes
-  its separator with it; the first part in the number never gets one.
-- Safety check "optional part needs a separator" now checks both sides of the optional part, so two
-  different documents still cannot get the same number.
-- Issued numbers are stored and never re-rendered: a separator change affects only later numbers.
-- New domain tests (mixed separators, dropped optional part, first part, manual matching, refusal).
+1. **(09:58) A different separator for each part of a numbering rule.** Every part after the first
+   has a separator picker: "Same (-)" (the rule's, default), `-`, `/`, `.`, `_` or None, e.g.
+   `QMS/QA-2026.0042`. Optional `separatorBefore` per segment (jsonb, no migration; old rules
+   unchanged). Formatter and manual-number matching use it; a dropped optional part takes its
+   separator with it; the optional-part safety check covers both sides. Issued numbers never change.
+2. **(10:04) A document of a type with no approval got no number.** Numbers were only assigned at
+   approval, which such a type never reaches. Now the number is drawn and assigned on upload, in the
+   same transaction (reservation without a workflow instance, already allowed by the DB check).
+   Documents uploaded before this stay unnumbered (no backfill).
+3. **(10:05) The path at the top did not take you there.** "Documents" linked to a bare `/documents`,
+   which follows the remembered last folder (the one you are in), so it did nothing. Now
+   `/documents?start=1`. On the document page, library and folder are links and the document title is
+   the last item. Path links underline on hover. Document-page visual baselines refreshed.
+4. **(10:08) On/off switches not aligned with their text.** The switch sat on the label's text line.
+   All `SwitchField`s (31) and the boolean Settings cards now use one centred row, hint below.
+5. **(10:11-10:12) Right-click like Windows Explorer.** Folder rail: Open, New folder, Add document
+   (uploads into that folder), Properties (name, description, location, subfolders), Permissions.
+   Document list: Open, Properties (side panel), Permissions, Download. Items follow the reader's
+   permissions (`folder:manage`, `document:create`, `document:permission:manage`); the API still
+   checks every write.
+6. **(10:17) How to fill Key and Code.** Every admin add form fills an empty Code from the name's
+   initials (`Standard Operating Procedure` -> `SOP`) and an empty Key as `lower-case-words`, until
+   the person types there; existing records untouched. Hints now explain each with an example (en + ar).
+
+The owner's second screenshot ("Also link here", confidentiality level warning) is the same warning,
+already covered by #217.
 
 ## Status
 
-Not deployed: both reach Testing at the next Docs update (no migration needed).
-Owner's second screenshot ("Also link here", confidentiality level warning) is the same warning,
-already covered by #217.
+Not deployed: everything reaches Testing at the next Docs update (no migration needed).
