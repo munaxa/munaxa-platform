@@ -43,7 +43,7 @@ with the Add button.
 
 Merged: munaxa-docs#217 squash ba58e87 (all checks green).
 
-## Follow-up owner asks, all in munaxa-docs#218
+## Follow-up owner asks, all in munaxa-docs#218 (MERGED, squash 9716dc3, all 24 checks green)
 
 1. **(09:58) A different separator for each part of a numbering rule.** Every part after the first
    has a separator picker: "Same (-)" (the rule's, default), `-`, `/`, `.`, `_` or None, e.g.
@@ -57,7 +57,7 @@ Merged: munaxa-docs#217 squash ba58e87 (all checks green).
 3. **(10:05) The path at the top did not take you there.** "Documents" linked to a bare `/documents`,
    which follows the remembered last folder (the one you are in), so it did nothing. Now
    `/documents?start=1`. On the document page, library and folder are links and the document title is
-   the last item. Path links underline on hover. Document-page visual baselines refreshed.
+   the last item. Path links underline on hover. Document-page visual baselines refreshed (taken from CI).
 4. **(10:08) On/off switches not aligned with their text.** The switch sat on the label's text line.
    All `SwitchField`s (31) and the boolean Settings cards now use one centred row, hint below.
 5. **(10:11-10:12) Right-click like Windows Explorer.** Folder rail: Open, New folder, Add document
@@ -73,5 +73,9 @@ The owner's second screenshot ("Also link here", confidentiality level warning) 
 already covered by #217.
 
 ## Status
+
+Integration fixtures (antivirus, idempotency) used a numbering rule with no segments, which the
+product refuses; with item 2 every number was the same empty string, so they now use one counter.
+
 
 Not deployed: everything reaches Testing at the next Docs update (no migration needed).
