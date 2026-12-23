@@ -146,10 +146,6 @@ locals {
     IDENTITY_OIDC_INVITE_CLIENTS  = join(",", local.identity_oidc_invite_all)
     }, length(local.cloud_client_ids) == 0 ? {} : {
     IDENTITY_OIDC_ORGANISATION_CLIENTS = join(",", local.cloud_client_ids)
-    # The second product of one customer joins the organisation the first one made, with an
-    # approval Control signs with its licence key (munaxa-identity ADR-0011); Identity checks it
-    # with that key's public half. Without it every second product is refused (not-configured).
-    IDENTITY_CONTROL_APPROVAL_KEY = var.control_licence_public_key
   })
 }
 

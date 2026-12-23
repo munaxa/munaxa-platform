@@ -162,12 +162,6 @@ run "cloud_setup_wires_each_product_to_its_own_secret" {
     }["IDENTITY_OIDC_CLIENT_SECRETS_CLOUD"] == "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/identity-oidc-cloud-clients-Aa1111:CLIENT_SECRETS::00000000-0000-4000-8000-000000000011"
     error_message = "Identity reads the joined cloud client secrets, pinned."
   }
-  assert {
-    condition = {
-      for e in jsondecode(module.identity[0].task_definition_container_definitions)[0].environment : e.name => e.value
-    }["IDENTITY_CONTROL_APPROVAL_KEY"] == "-----BEGIN PUBLIC KEY-----\ntest\n-----END PUBLIC KEY-----"
-    error_message = "Identity checks Control's approvals (a customer's second product) with the licence key's public half."
-  }
   # work-api's task definition is known only after apply (its documents bucket ARN), so its two
   # inputs are checked here; services.tf merges them into work-api and nowhere else.
   assert {
