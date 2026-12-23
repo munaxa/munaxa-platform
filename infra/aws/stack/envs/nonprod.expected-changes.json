@@ -1,33 +1,13 @@
 {
   "root": "stack-nonprod",
-  "intent": "TESTING START 22 DEC 2026 (owner test of the fingerprint connector, thread \"Test the fingerprint connector with 100 employees\"): applies the merged but not yet applied settings of platform#527 (deletion workers may erase old file versions: S3 gateway endpoint policy and docs-cloud-setup task policy gain DeleteObjectVersion/ListBucketVersions; Control reminder email settings), platform#530 (control-api secret version 8be4c6f6 with CONTROL_EMAIL_RESEND_API_KEY, docs-api secret version f50731ca, Docs mail from mail.munaxa.com) and platform#532 (Docs company mail settings, off). Task definitions that read those secrets or settings are replaced: control-api, docs-api, docs-cloud-setup, db-admin, docs-provision. Testing is down: no ECS service is created or changed.",
+  "intent": "TESTING UP 23 DEC 2026 (thread \"Improve the Control website\", live check of Docs and Work cloud setup): Identity gets IDENTITY_CONTROL_APPROVAL_KEY (Control's licence public key, already in control_licence_public_key), so a customer's second cloud product may join the organisation the first one made with Control's signed approval (munaxa-identity ADR-0011). Work was refused not-configured without it. = Identity's task definition replaced and its running service moved to it, nothing else.",
   "changes": [
     {
-      "address": "aws_ecs_task_definition.db_admin[0]",
+      "address": "module.identity[0].aws_ecs_task_definition.this",
       "actions": ["delete", "create"]
     },
     {
-      "address": "aws_ecs_task_definition.docs_provision[0]",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "aws_vpc_endpoint.s3",
-      "actions": ["update"]
-    },
-    {
-      "address": "module.control_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_api[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_cloud_setup[0].aws_ecs_task_definition.this",
-      "actions": ["delete", "create"]
-    },
-    {
-      "address": "module.docs_cloud_setup[0].aws_iam_role_policy.task[0]",
+      "address": "module.identity[0].aws_ecs_service.this[0]",
       "actions": ["update"]
     }
   ]
