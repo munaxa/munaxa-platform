@@ -6,8 +6,8 @@ exactly this. A change to either side is a PR here first. Owner: the platform (A
 
 Status (5 Nov 2026): the shared bootstrap is applied (G2 on 31 Oct, re-applied twice on 5 Nov); the
 shared stack and every product item in this contract are **not applied** (G3 not authorized; no product
-image published to the shared ECR). Account `229251310592`, region `eu-central-1` only. Evidence:
-`docs/aws-migration/agent-reports/`.
+image published to the shared ECR). Account `229251310592`, region `eu-central-1` only. Evidence: the old agent reports, in the
+Git history before 23 Dec 2026.
 
 ## 1. Environments and names
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Munaxa Docs in Testing (nonprod): fill and maintain the Docs secret bundles INSIDE AWS, so no
 # Docs credential ever passes through Claude, a chat, a repository, a CI runner or a laptop.
-# Report: docs/aws-migration/agent-reports/2026-11-19-docs-first-testing-deployment-program/
+# Report: agent report 2026-11-19-docs-first-testing-deployment-program (Git history before 23 Dec 2026)
 # (file 04 section 6 and file 10). Infrastructure: infra/aws/stack/docs.tf and data.tf.
 #
 # Run it ONLY as the owner, in AWS CloudShell, eu-central-1, account 229251310592:

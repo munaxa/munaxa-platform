@@ -6,7 +6,7 @@
   `aws-foundation/proposed-2026-10-29/iam/`) were written for member accounts. The workloads are
   still in the management account `229251310592`, and the draft `MunaxaEngineering` would be
   **unsafe there** (finding IC-1 below). This folder holds the versions to use instead, under test.
-- **Report:** `docs/aws-migration/agent-reports/2026-11-21-testing-readiness/` (file 02).
+- **Report:** `2026-11-21-testing-readiness` file 02 (agent report, Git history before 23 Dec 2026).
 - **Design and procedure:** [../OPERATOR-ACCESS.md](../OPERATOR-ACCESS.md).
 
 ## 1. Files

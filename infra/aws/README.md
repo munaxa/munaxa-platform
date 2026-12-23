@@ -9,7 +9,7 @@ retirement is approved (G9). The interface every product follows is [CONTRACT.md
 **Status (5 Nov 2026):** `bootstrap/` is applied (G2 on 31 Oct; re-applied on 5 Nov at `46dfbd9` and
 at `6b8997a`, the second re-apply PARTIALLY VERIFIED). `stack/` has **never been applied**: G3 is not
 authorized, and no Testing or Production workload resource is evidenced. No product image is in the
-shared ECR repositories. Evidence: `docs/aws-migration/agent-reports/` (index `README.md`). Every step
+shared ECR repositories. Evidence: the old agent reports, in the Git history before 23 Dec 2026. Every step
 below that creates, changes or deletes anything is an owner approval gate (G1 to G9).
 
 **Access (21 Nov 2026):** AWS IAM Identity Center is the operator identity layer (named users, MFA,
@@ -423,7 +423,7 @@ See the migration report for the evidence and the price sources. In brief:
   (Fargate US$0.04656 per vCPU-hour and US$0.00511 per GB-hour, ALB US$0.027 an hour, RDS
   `db.t4g.micro` US$0.019 an hour, gp3 US$0.137 per GB-month, secrets US$0.40, keys US$1,
   public IPv4 US$0.005 an hour); details in
-  `docs/aws-migration/agent-reports/2026-11-05-testing-readiness/03` §10. The earlier figures were from memory.
+  report `2026-11-05-testing-readiness/03` §10 (Git history before 23 Dec 2026). The earlier figures were from memory.
 - **The account, not just Testing:** Docs Production's idle stack was retired on 4 Nov 2026 (G9 for
   Docs; only its bootstrap and a final snapshot remain). Before that retirement, its idle stack (about US$48 a month) meant the account's US$50 budget (bootstrap) was reached before any Testing session.
 - **Production, always on:** about **US$170 a month** with one task per service, about **US$230**

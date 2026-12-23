@@ -10,7 +10,7 @@
   `eu-central-1`. Testing and Production workloads are in this account "until member accounts
   exist" (`stack/envs/*.tfvars`); the member-account design of 29 Oct 2026 (`munaxa-nonprod`,
   `munaxa-prod`) is kept and not changed here.
-- **Report:** `docs/aws-migration/agent-reports/2026-11-21-aws-native-operator-access/`.
+- **Report:** `2026-11-21-aws-native-operator-access` (agent report, Git history before 23 Dec 2026).
 
 ## 1. Two separate access layers
 
