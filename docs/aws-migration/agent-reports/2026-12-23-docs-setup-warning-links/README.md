@@ -79,3 +79,11 @@ product refuses; with item 2 every number was the same empty string, so they now
 
 
 Not deployed: everything reaches Testing at the next Docs update (no migration needed).
+
+## Addendum: on Testing (23 Dec 2026, 11:31 UTC)
+
+Owner asked at 11:16 UTC whether the fixes were on Testing; they were not (Docs ran 964e0b7). Owner chose
+"Yes, update Docs now" on the card. After the Docs image publish for 9716dc3 passed (run 51316898633),
+the Testing deploy workflow was dispatched by hand (run 51319439390): docs 964e0b7 -> 9716dc3, all other
+apps unchanged, docs migrate exited 0 (no new migration), every Testing service stable at 11:31 UTC.
+docs#217 and docs#218 are now live on Testing. Testing auto-stop unchanged (14:45 Amman).
