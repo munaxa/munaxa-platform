@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Munaxa Control in Testing (nonprod): fill the Control database bundles INSIDE AWS, so neither
 # database credential ever passes through Claude, a chat, a repository, a CI runner or a laptop.
-# Report: docs/aws-migration/agent-reports/2026-11-20-docs-first-next-readiness/ (Control C-0).
+# Report: agent report 2026-11-20-docs-first-next-readiness (Git history before 23 Dec 2026) (Control C-0).
 # Infrastructure: infra/aws/stack/data.tf (bundle keys), ops.tf and scripts/db-bootstrap.sh (the
 # db-admin task creates the control database and its two roles from these two URLs).
 #

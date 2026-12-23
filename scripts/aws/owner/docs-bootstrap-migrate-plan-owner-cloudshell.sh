@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Docs bootstrap (pack item 4, A-3): add the munaxa-docs/migrate ECR repository. PLAN ONLY.
-# Report: munaxa-platform docs/aws-migration/agent-reports/2026-11-21-testing-readiness/ (file 04).
+# Report: agent report 2026-11-21-testing-readiness (Git history before 23 Dec 2026) (file 04).
 #
 # Run as ROOT in AWS CloudShell, Region eu-central-1 (Frankfurt). Root, not MunaxaEngineering: the
 # Docs bootstrap state is tagged Environment=Production and manages the GitHub OIDC provider,

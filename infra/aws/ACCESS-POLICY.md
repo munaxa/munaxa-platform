@@ -82,6 +82,6 @@ When the deployment stage starts, this file is updated first and the change goes
   the authorization in the thread.
 - Readiness reports must not list "no non-root read-only identity" as a blocker for owner-authorized
   read-only development checks (correction of 8 Nov 2026 to
-  `docs/aws-migration/agent-reports/2026-11-07-release-readiness-verification/`).
+  report `2026-11-07-release-readiness-verification`, Git history before 23 Dec 2026).
 - Genuine technical blockers stay: for example, the Config A deployer IAM assessment is still needed
   because root access does not prove the deployer's permissions (§1.2).

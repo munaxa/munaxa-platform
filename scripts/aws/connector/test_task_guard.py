@@ -835,15 +835,10 @@ class NoRevisionNumbers(unittest.TestCase):
     PATTERN = re.compile(r"munaxa-nonprod-(?:db-admin|identity(?:-[a-z]+)?)(?::|%3A)\d|\$C-[a-z-]+:\d|run_one [^\s`]+:\d")
 
     def live_files(self):
+        # The live operator runbooks are in infra/aws/runbooks, so walking infra covers them.
         roots = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "infra"), os.path.join(ROOT, ".github")]
-        reports = os.path.join(ROOT, "docs", "aws-migration", "agent-reports")
-        live_reports = [
-            "2026-11-11-identity-final-operator-runbook",
-            "2026-11-11-identity-first-session-operator-checklist",
-            "2026-11-14-identity-stage-e-blockers-remediation",
-        ]
         files = []
-        for root in roots + [os.path.join(reports, r) for r in live_reports]:
+        for root in roots:
             for d, _, names in os.walk(root):
                 if "node_modules" in d or ".terraform" in d:
                     continue
@@ -864,8 +859,8 @@ class NoRevisionNumbers(unittest.TestCase):
     def test_owner_review_a5_no_live_runbook_starts_a_task_by_hand(self):
         # Owner review A-5: the revision lint alone let a hand-written RunTask (any revision) stand.
         runbooks = [
-            os.path.join(ROOT, "docs", "aws-migration", "agent-reports", "2026-11-11-identity-final-operator-runbook", "00-IDENTITY-FINAL-OPERATOR-RUNBOOK.md"),
-            os.path.join(ROOT, "docs", "aws-migration", "agent-reports", "2026-11-11-identity-first-session-operator-checklist", "00-IDENTITY-FIRST-SESSION-OPERATOR-CHECKLIST.md"),
+            os.path.join(ROOT, "infra", "aws", "runbooks", "identity-final-operator-runbook.md"),
+            os.path.join(ROOT, "infra", "aws", "runbooks", "identity-first-session-operator-checklist.md"),
         ]
         by_hand = re.compile(r'"startedBy"|"taskDefinition"\s*:|operation_name="RunTask"|"RunTask",\s*\{|^\|\s*S-\d+[a-z]?\s*\|\s*`RunTask`')
         offenders = []
@@ -881,8 +876,7 @@ class NoRevisionNumbers(unittest.TestCase):
 
     def test_pass_c_c3_no_run_one_and_the_readme_keeps_e1_families_out_of_run_task(self):
         # Owner review C-3: the checklist still defined run_one, and the README allowed a hand-run db-admin.
-        checklist = read("docs", "aws-migration", "agent-reports", "2026-11-11-identity-first-session-operator-checklist",
-                         "00-IDENTITY-FIRST-SESSION-OPERATOR-CHECKLIST.md")
+        checklist = read("infra", "aws", "runbooks", "identity-first-session-operator-checklist.md")
         self.assertNotRegex(checklist, r"(?m)^\s*run_one\b|run_one\(\)\s*\{")
         readme = read("infra", "aws", "README.md")
         step = readme[readme.index("3. Run the db-admin task"):readme.index("using the\n   `run_task_network`")]
@@ -893,8 +887,7 @@ class NoRevisionNumbers(unittest.TestCase):
 
     def test_owner_review_b7_c8g_call_records_are_never_evidence(self):
         self.assertIn("never committed as evidence", read("scripts", "aws", "connector", "c8g-operator-secret-stack.py"))
-        runbook = read("docs", "aws-migration", "agent-reports", "2026-11-11-identity-final-operator-runbook",
-                       "00-IDENTITY-FINAL-OPERATOR-RUNBOOK.md")
+        runbook = read("infra", "aws", "runbooks", "identity-final-operator-runbook.md")
         self.assertIn("so they are never committed as evidence", runbook)
         # D-LA0 (15 Nov 2026): C-8 and C-8R are retired, never run; the runbook says so.
         self.assertIn("C-8 and C-8R are retired (owner decision D-LA0", runbook)
