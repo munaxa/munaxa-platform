@@ -19,7 +19,7 @@ account or tenant enumeration.
 
 ## Verdict
 
-**0 Critical, 0 High, 0 Medium, 1 Low, 5 Info.** Nothing blocks the merge under the "no open
+**0 Critical, 0 High, 0 Medium, 1 Low, 5 Info.** (L-1 fixed in `04ef259`, see [01-recheck.md](01-recheck.md): 0 open.) Nothing blocks the merge under the "no open
 Critical, High or Medium" rule. L-1 is handed back to the building thread.
 
 ## How the tenant is chosen (checked end to end) [V]
