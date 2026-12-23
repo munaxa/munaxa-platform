@@ -641,9 +641,10 @@ variable "cloud_setup" {
       length(var.identity_oidc_clients) > 0 &&
       length(setintersection([for c in var.identity_oidc_clients : c.client_id], [var.cloud_setup.work_client_id, var.cloud_setup.docs_client_id])) == 0 &&
       var.hosts.docs != null &&
-      var.identity_email_config != null,
+      var.identity_email_config != null &&
+      strcontains(var.control_licence_public_key, "BEGIN PUBLIC KEY"),
     false)
-    error_message = "cloud_setup needs identity_oidc_clients (the provider on), hosts.docs, identity_email_config (the first administrator is invited by email), and client ids not already in identity_oidc_clients."
+    error_message = "cloud_setup needs identity_oidc_clients (the provider on), hosts.docs, identity_email_config (the first administrator is invited by email), control_licence_public_key (Identity checks Control's approvals with it), and client ids not already in identity_oidc_clients."
   }
 }
 
