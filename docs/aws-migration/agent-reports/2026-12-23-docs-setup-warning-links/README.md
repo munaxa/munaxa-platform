@@ -41,7 +41,23 @@ UI only. No new API, permission or data. The target page still checks its own pe
 without it sees the normal "not allowed" page. `?add=1` only opens a form the user could already open
 with the Add button.
 
+Merged: munaxa-docs#217 squash ba58e87 (all checks green).
+
+## Follow-up owner ask (09:58 UTC): a different separator for each part of a numbering rule (munaxa-docs#218)
+
+- Numbering rule builder: every part after the first has a separator picker at its start:
+  "Same (-)" (the rule's separator, default), `-`, `/`, `.`, `_` or None. Example `QMS/QA-2026.0042`.
+- Stored as optional `separatorBefore` on each segment (segments column is already jsonb):
+  no migration; existing rules render exactly as before.
+- Formatter and manual-number matching use each part's own separator; a dropped optional part takes
+  its separator with it; the first part in the number never gets one.
+- Safety check "optional part needs a separator" now checks both sides of the optional part, so two
+  different documents still cannot get the same number.
+- Issued numbers are stored and never re-rendered: a separator change affects only later numbers.
+- New domain tests (mixed separators, dropped optional part, first part, manual matching, refusal).
+
 ## Status
 
-See the PR for check results and merge. Not deployed: reaches Testing at the next Docs update
-(no migration needed).
+Not deployed: both reach Testing at the next Docs update (no migration needed).
+Owner's second screenshot ("Also link here", confidentiality level warning) is the same warning,
+already covered by #217.
