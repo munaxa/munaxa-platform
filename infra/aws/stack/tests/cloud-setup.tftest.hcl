@@ -281,3 +281,104 @@ run "cloud_setup_needs_the_identity_provider_on" {
 
   expect_failures = [var.cloud_setup]
 }
+
+run "cloud_setup_school_part_is_off_without_its_client" {
+  command = plan
+
+  variables {
+    hosts = {
+      identity    = "id.test.munaxa.com"
+      control_api = "control-api.test.munaxa.com"
+      operator    = "operator.test.munaxa.com"
+      work        = "work.test.munaxa.com"
+      school      = "school.test.munaxa.com"
+      docs        = "docs.test.munaxa.com"
+    }
+    images = {
+      identity_api   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      work_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      school_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      docs_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      docs_web       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      docs_antivirus = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      docs_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    }
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    db_bootstrap_products    = ["identity"]
+    docs_redis_image         = "public.ecr.aws/docker/library/redis@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    postgres_image           = "public.ecr.aws/docker/library/postgres@sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    identity_oidc_clients    = [{ client_id = "school-munaxa-demo", organisation = "munaxa-group", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] }]
+    identity_email_config    = { from_address = "no-reply@mail.munaxa.com" }
+    cloud_setup              = { work_client_id = "work-nonprod", docs_client_id = "docs-nonprod" }
+  }
+
+  assert {
+    condition     = !local.school_cloud_on && length(local.school_cloud_environment) == 0 && length(local.school_cloud_secrets) == 0 && !contains(keys(local.cloud_secret_keys), "school-cloud-setup-client")
+    error_message = "Without school_client_id nothing changes for School."
+  }
+}
+
+run "cloud_setup_school_client_carries_out_new_school" {
+  command = plan
+
+  variables {
+    hosts = {
+      identity    = "id.test.munaxa.com"
+      control_api = "control-api.test.munaxa.com"
+      operator    = "operator.test.munaxa.com"
+      work        = "work.test.munaxa.com"
+      school      = "school.test.munaxa.com"
+      docs        = "docs.test.munaxa.com"
+    }
+    images = {
+      identity_api   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-identity/api@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      work_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-work/api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      school_api     = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-school/api@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      docs_api       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/api@sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      docs_web       = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/web@sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      docs_antivirus = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/antivirus@sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      docs_migrate   = "229251310592.dkr.ecr.eu-central-1.amazonaws.com/munaxa-docs/migrate@sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    }
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+    db_bootstrap_products    = ["identity"]
+    docs_redis_image         = "public.ecr.aws/docker/library/redis@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    postgres_image           = "public.ecr.aws/docker/library/postgres@sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    identity_oidc_clients    = [{ client_id = "school-munaxa-demo", organisation = "munaxa-group", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] }]
+    identity_email_config    = { from_address = "no-reply@mail.munaxa.com" }
+    cloud_setup              = { work_client_id = "work-nonprod", docs_client_id = "docs-nonprod", school_client_id = "school-nonprod" }
+  }
+
+  assert {
+    condition = (
+      local.school_cloud_on &&
+      length(local.school_cloud_environment) == 2 &&
+      local.school_cloud_environment["SCHOOL_ONBOARDING"] == "enabled" &&
+      local.school_cloud_environment["IDENTITY_SIGN_IN_DEPLOYMENT_CLIENT"] == "school-nonprod" &&
+      local.school_cloud_secrets[0].name == "IDENTITY_SIGN_IN_CLIENT_SECRETS_CLOUD" &&
+      local.school_cloud_secrets[0].key == "CLIENT_SECRETS" &&
+      local.school_api_environment["IDENTITY_SIGN_IN"] == "enabled"
+    )
+    error_message = "school-api runs New school as the deployment's own client, its secret from school-cloud-setup-client."
+  }
+  assert {
+    condition = (
+      contains(local.cloud_client_ids, "school-nonprod") &&
+      [for c in local.cloud_oidc_clients : c.redirect_uris[0] if c.client_id == "school-nonprod"] == ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] &&
+      [for c in local.cloud_oidc_clients : c.organisation if c.client_id == "school-nonprod"] == ["*"]
+    )
+    error_message = "Identity serves School's client for organisation *, returning to the School callback."
+  }
+}
+
+run "cloud_setup_school_client_names_school" {
+  command = plan
+
+  variables {
+    identity_oidc_clients    = [{ client_id = "school-munaxa-demo", organisation = "munaxa-group", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] }]
+    identity_email_config    = { from_address = "no-reply@mail.munaxa.com" }
+    cloud_setup              = { work_client_id = "work-nonprod", docs_client_id = "docs-nonprod", school_client_id = "nonprod-school" }
+    identity_security_config = { mfa_primary_kid = "nonprod-2026-11", mfa_policy = "off" }
+  }
+
+  expect_failures = [var.cloud_setup]
+}

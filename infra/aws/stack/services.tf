@@ -742,7 +742,7 @@ locals {
   # Munaxa-only for staff once Identity sign-in is wired (munaxa-school#33); parents and students
   # keep their passwords. Without Identity, staff passwords stay on: School refuses to start
   # Munaxa-only with nothing to sign in through.
-  school_identity_environment = merge(length(var.school_identity_sign_in) == 0 ? {
+  school_identity_environment = merge(length(var.school_identity_sign_in) == 0 && !local.school_cloud_on ? {
     STAFF_PASSWORD_SIGN_IN = "enabled"
     } : {
     STAFF_PASSWORD_SIGN_IN        = var.password_sign_in_emergency ? "emergency" : "disabled"
@@ -760,6 +760,27 @@ locals {
     length(var.school_app_sign_in.returns) > 0 && var.school_app_sign_in.test_schemes ? {
       IDENTITY_APP_TEST_SCHEMES = "allowed"
   } : {})
+}
+
+# school-api's environment, shared with the School deletion task (data-deletion.tf), which must
+# start with the same configuration School validates at boot.
+locals {
+  school_api_environment = merge({
+    NODE_ENV            = "production"
+    PORT                = "4000"
+    API_GLOBAL_PREFIX   = "api"
+    API_VERSION         = "v1"
+    CORS_ORIGINS        = local.https.school
+    JWT_ACCESS_TTL      = "900"
+    JWT_REFRESH_TTL     = "2592000"
+    EMAIL_SENDER_DOMAIN = "mail.munaxa.com"
+    # Production refuses DATABASE licensing (school#18). Control is the licence source.
+    LICENSING_MODE    = "CONTROL_PLANE"
+    CONTROL_PLANE_URL = local.https.control_api
+    # File storage (storage.tf). Credentials come from the task role (school#21); no key is set.
+    AWS_S3_BUCKET = local.school_files_bucket.bucket
+    AWS_REGION    = var.region
+  }, local.school_identity_environment, local.school_cloud_environment)
 }
 
 module "school_api" {
@@ -784,23 +805,8 @@ module "school_api" {
   memory = 512
   port   = 4000
 
-  environment = merge({
-    NODE_ENV            = "production"
-    PORT                = "4000"
-    API_GLOBAL_PREFIX   = "api"
-    API_VERSION         = "v1"
-    CORS_ORIGINS        = local.https.school
-    JWT_ACCESS_TTL      = "900"
-    JWT_REFRESH_TTL     = "2592000"
-    EMAIL_SENDER_DOMAIN = "mail.munaxa.com"
-    # Production refuses DATABASE licensing (school#18). Control is the licence source.
-    LICENSING_MODE    = "CONTROL_PLANE"
-    CONTROL_PLANE_URL = local.https.control_api
-    # File storage (storage.tf). Credentials come from the task role (school#21); no key is set.
-    AWS_S3_BUCKET = local.school_files_bucket.bucket
-    AWS_REGION    = var.region
-  }, local.school_identity_environment)
-  secret_arn = aws_secretsmanager_secret.service["school-api"].arn
+  environment = local.school_api_environment
+  secret_arn  = aws_secretsmanager_secret.service["school-api"].arn
 
   # Its own tenants' objects only: School writes every object under tenants/<tenantId>/.
   task_role_policy_json = jsonencode({
@@ -823,7 +829,7 @@ module "school_api" {
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["school-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "school-api"))]
   secret_version_id = lookup(var.secret_version_ids, "school-api", "")
-  extra_secrets     = contains(keys(local.control_token_secret), "school-api") ? [local.control_token_secret["school-api"]] : []
+  extra_secrets     = concat(contains(keys(local.control_token_secret), "school-api") ? [local.control_token_secret["school-api"]] : [], local.school_cloud_secrets)
 
   health_check_command = local.node_health["school-api"]
   create_service       = local.running
