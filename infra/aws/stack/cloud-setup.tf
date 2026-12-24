@@ -15,6 +15,10 @@
 # | docs-cloud-setup       | one long-running task (the API image, apps/api/dist/cloud-setup.js):     |
 # |                        | polls Control, creates and migrates the customer's database, provisions |
 # | docs-db-admin          | adds CREATEDB to edms_owner and the directory database edms_directory    |
+# | school-api             | with school_client_id: SCHOOL_ONBOARDING=enabled and its client as the  |
+# |                        | deployment's (IDENTITY_SIGN_IN_DEPLOYMENT_CLIENT); the onboarding worker |
+# |                        | runs inside the API, as it does outside AWS (munaxa-school onboarding/) |
+# | school-cloud-deletion  | with school_data_deletion: the School API image, dist/deletion.js       |
 #
 # No new copy of a database password anywhere (munaxa-docs#204): Docs reaches the directory and the
 # customers' databases with the roles it already holds (DATABASE_URL, and the owner's
@@ -28,6 +32,9 @@
 # | <env>/identity-oidc-cloud-clients       | CLIENT_SECRETS | <work id>=<A>,<docs id>=<B> (Identity)  |
 # | <env>/work-cloud-setup-client           | CLIENT_SECRET  | <A> (work-api)                          |
 # | <env>/docs-cloud-setup-client           | CLIENT_SECRETS | <docs id>=<B> (docs-api, the task)      |
+# | <env>/school-cloud-setup-client         | CLIENT_SECRETS | <school id>=<C> (school-api, deletion)  |
+#
+# With school_client_id the joined Identity secret also holds <school id>=<C>.
 #
 # Each product reads only its own; Identity reads the joined one. Terraform reads their metadata
 # only (DescribeSecret) and pins each version through secret_version_ids (keys as the secret names
@@ -41,6 +48,8 @@
 
 locals {
   cloud_setup_on = var.cloud_setup != null
+  # School's part needs the School API in this stack and its own client id.
+  school_cloud_on = local.cloud_setup_on && try(var.cloud_setup.school_client_id, null) != null && local.defined.school_api
 
   # Docs: fixed names, edms_ prefixed so docs-db-admin's backup-role check (R-14) covers them.
   docs_directory_database      = "edms_directory"
@@ -50,18 +59,20 @@ locals {
   # client (it calls the organisation, account and work-owner routes), but Identity requires a
   # redirect URI for every client: this one is a path Work does not serve, so a code sent there is
   # never read, and it could not be redeemed without the secret anyway.
-  cloud_oidc_clients = local.cloud_setup_on ? [
+  cloud_oidc_clients = concat(local.cloud_setup_on ? [
     { client_id = var.cloud_setup.work_client_id, organisation = "*", redirect_uris = ["https://${var.hosts.work}/oidc/not-used"] },
     { client_id = var.cloud_setup.docs_client_id, organisation = "*", redirect_uris = ["https://${var.hosts.docs}/auth/federation/callback"] },
-  ] : []
+    ] : [], local.school_cloud_on ? [
+    { client_id = var.cloud_setup.school_client_id, organisation = "*", redirect_uris = ["https://${var.hosts.school}/api/v1/auth/identity/callback"] },
+  ] : [])
   cloud_client_ids = [for c in local.cloud_oidc_clients : c.client_id]
 
   # Each secret's name (without the environment prefix) and the JSON key its reader takes.
-  cloud_secret_keys = {
+  cloud_secret_keys = merge({
     identity-oidc-cloud-clients = "CLIENT_SECRETS"
     work-cloud-setup-client     = "CLIENT_SECRET"
     docs-cloud-setup-client     = "CLIENT_SECRETS"
-  }
+  }, local.school_cloud_on ? { school-cloud-setup-client = "CLIENT_SECRETS" } : {})
 }
 
 data "aws_secretsmanager_secret" "cloud_setup" {
@@ -93,6 +104,15 @@ locals {
     MUNAXA_SIGN_IN_CLOUD_CLIENT    = var.cloud_setup.docs_client_id
   } : {}
   docs_cloud_secrets = local.cloud_setup_on ? [merge(local.cloud_secret["docs-cloud-setup-client"], { name = "MUNAXA_SIGN_IN_CLIENT_SECRETS_CLOUD" })] : []
+
+  # School: the onboarding worker in school-api (Control's New school), as its own client. School
+  # reads the secret beside its bundle's per-school client secrets (munaxa-school
+  # IDENTITY_SIGN_IN_CLIENT_SECRETS_CLOUD).
+  school_cloud_environment = local.school_cloud_on ? {
+    SCHOOL_ONBOARDING                  = "enabled"
+    IDENTITY_SIGN_IN_DEPLOYMENT_CLIENT = var.cloud_setup.school_client_id
+  } : {}
+  school_cloud_secrets = local.school_cloud_on ? [merge(local.cloud_secret["school-cloud-setup-client"], { name = "IDENTITY_SIGN_IN_CLIENT_SECRETS_CLOUD" })] : []
 
   # docs-db-admin, as the RDS master user, before its backup-role check: the owner may create a
   # customer's database (munaxa-docs infra/sql/cloud-setup), and the directory database exists,

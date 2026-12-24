@@ -17,10 +17,13 @@
 # munaxa-work#189. Control hands a deletion out only after the 7-day reminder was sent or the
 # operator recorded telling the customer, so with Control's email off nothing is deleted.
 #
-# School's deletion task (munaxa-school#68, `node dist/deletion.js`, SCHOOL_DELETION=enabled) is not
-# here: it needs School's New school settings (the deployment's Identity client), which this stack
-# does not set yet, so cloud schools cannot be made or deleted in AWS. school-api has no version
-# rights. Docs deletes from docs-cloud-setup (cloud-setup.tf), its own task already.
+# School's deletion task (munaxa-school#68, `node dist/deletion.js`, SCHOOL_DELETION=enabled) is
+# school-cloud-deletion below: off unless school_data_deletion, which needs School's part of
+# cloud_setup (school_client_id: the deployment's Identity client made the school's organisation and
+# removes it). It starts with school-api's own configuration and bundle (School's database role:
+# its deletion runs as the platform inside the row-level rules, munaxa-school#68), and only it may
+# erase old versions of School's files. school-api keeps no version rights. Docs deletes from
+# docs-cloud-setup (cloud-setup.tf), its own task already.
 
 variable "work_data_deletion" {
   description = "Run the Work data deletion task (data-deletion.tf, munaxa-work#189): deletes a cancelled cloud company's data when Munaxa Control says its 90 days are up. Needs cloud_setup. False runs nothing."
@@ -33,8 +36,20 @@ variable "work_data_deletion" {
   }
 }
 
+variable "school_data_deletion" {
+  description = "Run the School data deletion task (school-cloud-deletion, munaxa-school#68): deletes a cancelled cloud school's data when Munaxa Control says its 90 days are up. Needs cloud_setup.school_client_id. False runs nothing."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.school_data_deletion || try(var.cloud_setup.school_client_id, null) != null
+    error_message = "school_data_deletion needs cloud_setup.school_client_id: School's own Identity client removes the school's organisation."
+  }
+}
+
 locals {
-  work_deletion_on = local.defined.work_api && local.cloud_setup_on && var.work_data_deletion
+  work_deletion_on   = local.defined.work_api && local.cloud_setup_on && var.work_data_deletion
+  school_deletion_on = local.school_cloud_on && var.school_data_deletion
 }
 
 module "work_cloud_deletion" {
@@ -112,5 +127,62 @@ module "work_cloud_deletion" {
 
   create_service   = local.running
   desired_count    = 1 # one copy: two would race each other over the same deletion (review I-2)
+  connect_database = true
+}
+
+module "school_cloud_deletion" {
+  source = "../modules/service"
+  count  = local.school_deletion_on ? 1 : 0
+
+  prefix                     = local.common.prefix
+  region                     = local.common.region
+  account_id                 = var.account_id
+  cluster_arn                = local.common.cluster_arn
+  vpc_id                     = local.common.vpc_id
+  subnet_ids                 = local.common.subnet_ids
+  database_security_group_id = local.common.database_security_group_id
+  secrets_kms_key_arn        = local.common.secrets_kms_key_arn
+  log_retention_days         = local.common.log_retention_days
+
+  name    = "school-cloud-deletion"
+  image   = var.images.school_api
+  cpu     = 256
+  memory  = 512
+  command = ["node", "dist/deletion.js"]
+
+  # school-api's configuration (School checks it all at boot); New school stays with the API.
+  environment = merge(local.school_api_environment, {
+    SCHOOL_ONBOARDING = "disabled"
+    SCHOOL_DELETION   = "enabled"
+  })
+  secret_arn        = aws_secretsmanager_secret.service["school-api"].arn
+  secret_keys       = [for k in local.secret_keys["school-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "school-api"))]
+  secret_version_id = lookup(var.secret_version_ids, "school-api", "")
+  extra_secrets = concat(
+    contains(keys(local.control_token_secret), "school-api") ? [local.control_token_secret["school-api"]] : [],
+    local.school_cloud_secrets,
+  )
+
+  task_role_policy_json = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "EraseCancelledSchoolFiles"
+        Effect   = "Allow"
+        Action   = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
+        Resource = ["${local.school_files_bucket.arn}/tenants/*"]
+      },
+      {
+        Sid       = "ListSchoolFileVersions"
+        Effect    = "Allow"
+        Action    = ["s3:ListBucketVersions"]
+        Resource  = [local.school_files_bucket.arn]
+        Condition = { StringLike = { "s3:prefix" = ["tenants/*"] } }
+      },
+    ]
+  })
+
+  create_service   = local.running
+  desired_count    = 1 # one copy: two would race each other over the same deletion
   connect_database = true
 }

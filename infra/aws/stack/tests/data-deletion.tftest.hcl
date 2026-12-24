@@ -255,3 +255,67 @@ run "work_deletion_needs_cloud_setup" {
 
   expect_failures = [var.work_data_deletion]
 }
+
+run "school_deletion_runs_alone_with_its_own_rights" {
+  command = apply
+
+  variables {
+    identity_email_config        = { from_address = "no-reply@mail.munaxa.com" }
+    identity_oidc_clients        = [{ client_id = "school-munaxa-demo", organisation = "munaxa-group", redirect_uris = ["https://school.test.munaxa.com/api/v1/auth/identity/callback"] }]
+    identity_oidc_invite_clients = ["school-munaxa-demo"]
+    school_identity_sign_in      = [{ school = "munaxa-demo", client_id = "school-munaxa-demo", organisation = "munaxa-group" }]
+    cloud_setup                  = { work_client_id = "work-nonprod", docs_client_id = "docs-nonprod", school_client_id = "school-nonprod" }
+    school_data_deletion         = true
+    secret_version_ids = {
+      school-cloud-setup-client = "00000000-0000-4000-8000-000000000014"
+    }
+  }
+
+  assert {
+    condition = (
+      jsondecode(module.school_cloud_deletion[0].task_role_policy_json).Statement == [
+        {
+          Sid      = "EraseCancelledSchoolFiles"
+          Effect   = "Allow"
+          Action   = ["s3:DeleteObject", "s3:DeleteObjectVersion"]
+          Resource = ["${local.school_files_bucket.arn}/tenants/*"]
+        },
+        {
+          Sid       = "ListSchoolFileVersions"
+          Effect    = "Allow"
+          Action    = ["s3:ListBucketVersions"]
+          Resource  = [local.school_files_bucket.arn]
+          Condition = { StringLike = { "s3:prefix" = ["tenants/*"] } }
+        },
+      ]
+    )
+    error_message = "The School deletion task may erase every version of its schools' files, under tenants/ only."
+  }
+  assert {
+    condition = (
+      jsondecode(module.school_cloud_deletion[0].task_definition_container_definitions)[0].command == ["node", "dist/deletion.js"] &&
+      [for e in jsondecode(module.school_cloud_deletion[0].task_definition_container_definitions)[0].environment : e.value if e.name == "SCHOOL_DELETION"] == ["enabled"] &&
+      [for e in jsondecode(module.school_cloud_deletion[0].task_definition_container_definitions)[0].environment : e.value if e.name == "SCHOOL_ONBOARDING"] == ["disabled"] &&
+      [for e in jsondecode(module.school_cloud_deletion[0].task_definition_container_definitions)[0].environment : e.value if e.name == "IDENTITY_SIGN_IN_DEPLOYMENT_CLIENT"] == ["school-nonprod"]
+    )
+    error_message = "The task runs the deletion entry point only, as the deployment's School client."
+  }
+  assert {
+    condition = (
+      length([for s in jsondecode(module.school_cloud_deletion[0].task_definition_container_definitions)[0].secrets : s if s.name == "IDENTITY_SIGN_IN_CLIENT_SECRETS_CLOUD"]) == 1 &&
+      local.school_api_environment["SCHOOL_ONBOARDING"] == "enabled" &&
+      !contains(keys(local.school_api_environment), "SCHOOL_DELETION")
+    )
+    error_message = "school-api carries out New school and never deletes; the task reads the cloud client secret."
+  }
+}
+
+run "school_deletion_needs_the_school_client" {
+  command = plan
+
+  variables {
+    school_data_deletion = true
+  }
+
+  expect_failures = [var.school_data_deletion]
+}

@@ -92,3 +92,8 @@ output "internet_egress_ports" {
   description = "Extra internet egress rules besides 443, by port (Docs Company email: 587 and 465)."
   value       = { for port, rule in aws_vpc_security_group_egress_rule.internet : port => rule.cidr_ipv4 }
 }
+
+output "target_group_arn_suffix" {
+  description = "The ALB target group's ARN suffix, for CloudWatch alarms. Null when the service is not routed or the edge is down."
+  value       = var.create_service && var.routed ? aws_lb_target_group.this[0].arn_suffix : null
+}

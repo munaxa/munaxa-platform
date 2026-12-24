@@ -625,12 +625,32 @@ variable "cloud_setup" {
   type = object({
     work_client_id = string
     docs_client_id = string
+    # School's own client for the whole deployment (IDENTITY_SIGN_IN_DEPLOYMENT_CLIENT): School then
+    # carries out Control's New school and deletes cancelled cloud schools in AWS (cloud-setup.tf).
+    # Null leaves School as it is.
+    school_client_id = optional(string)
   })
   default = null
 
   validation {
     condition     = var.cloud_setup == null || (can(regex("^work-[a-z0-9-]{1,59}$", var.cloud_setup.work_client_id)) && can(regex("^docs-[a-z0-9-]{1,59}$", var.cloud_setup.docs_client_id)))
     error_message = "cloud_setup.work_client_id starts with work- and cloud_setup.docs_client_id with docs-."
+  }
+
+  validation {
+    condition     = try(var.cloud_setup.school_client_id, null) == null || can(regex("^school-[a-z0-9-]{1,57}$", var.cloud_setup.school_client_id))
+    error_message = "cloud_setup.school_client_id starts with school-."
+  }
+
+  # School signs in through Identity with this client: its callback is on the School host, and School
+  # checks Identity's id tokens with identity_public_keys; it must not also be one school's own client.
+  validation {
+    condition = try(var.cloud_setup.school_client_id, null) == null || try(
+      length(try(jsondecode(var.identity_public_keys), [])) > 0 &&
+      !contains([for c in var.identity_oidc_clients : c.client_id], var.cloud_setup.school_client_id) &&
+      !contains([for s in var.school_identity_sign_in : s.client_id], var.cloud_setup.school_client_id),
+    false)
+    error_message = "cloud_setup.school_client_id needs identity_public_keys, and must not be in identity_oidc_clients or school_identity_sign_in."
   }
 
   # Identity's OIDC provider must already be on (identity_oidc_clients, which also needs the hardened
