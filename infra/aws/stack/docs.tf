@@ -104,6 +104,10 @@ locals {
     AV_ICAP_URL                = "icap://${local.docs_scanner_dns}:1344/avscan"
     OPENAPI_ENABLED            = "false"
     METRICS_DRIVER             = "PROMETHEUS"
+    # Scanned Arabic and English text, read by Tesseract as WebAssembly in its own process
+    # (munaxa-docs OCR_DRIVER=TESSERACT_WASM). No system package; Office preview stays off.
+    OCR_DRIVER    = "TESSERACT_WASM"
+    OCR_LANGUAGES = "ara+eng"
     # Production Docs refuses NONE; Control is the licence source (docs#163, docs#165).
     LICENSING_MODE          = "CONTROL_PLANE"
     CONTROL_PLANE_URL       = local.https.control_api

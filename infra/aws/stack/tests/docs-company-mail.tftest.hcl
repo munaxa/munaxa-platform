@@ -133,6 +133,16 @@ run "docs_company_mail_wires_its_own_secret_and_mail_ports" {
     error_message = "The Microsoft client id is plain configuration; no Google sign-in until Google approves."
   }
   assert {
+    condition = {
+      for e in jsondecode(module.docs_api[0].task_definition_container_definitions)[0].environment : e.name => e.value
+      if startswith(e.name, "OCR_") || startswith(e.name, "OFFICE_")
+      } == {
+      OCR_DRIVER    = "TESSERACT_WASM"
+      OCR_LANGUAGES = "ara+eng"
+    }
+    error_message = "docs-api reads scanned text with Tesseract as WebAssembly (owner 24 Dec 2026); Office preview stays off."
+  }
+  assert {
     condition     = contains(module.docs_api[0].execution_role_secret_arns, "arn:aws:secretsmanager:eu-central-1:229251310592:secret:munaxa-nonprod/docs-company-mail-StUvWx")
     error_message = "The docs-api execution role may read exactly that secret."
   }
