@@ -90,7 +90,7 @@ describe('revocation lists', () => {
       revokedAt: now.toISOString(),
       reason: 'CONTRACT_ENDED',
     } as const;
-    expect(applyRevocation(cancelled as never, entry).status).toBe('CANCELLED');
+    expect(applyRevocation(cancelled, entry).status).toBe('CANCELLED');
   });
 
   it('ignores a list for another product, even one naming the same licence id', () => {
