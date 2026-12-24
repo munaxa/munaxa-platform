@@ -413,3 +413,8 @@ identity_passkeys = true
 # approvals. The key is already in work-api version f3eaaee9 (pinned above), and Work images from
 # 178e575 on (published 5 Dec 19:15 UTC) contain the feature; testing-deploy.yml moves Testing to them.
 work_push_notifications = true
+
+# Warnings when the database fills up or runs hot (app-alarms.tf, owner 24 Dec 2026). On-demand
+# Testing gets the database alarms only; the email subscription to the alerts topic is an operator
+# action after the apply.
+app_alarms = true

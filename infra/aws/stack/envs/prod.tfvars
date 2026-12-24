@@ -64,3 +64,7 @@ identity_security_config = {
 # (work-grant-transport.tf); Identity refuses to start in production with it enabled and no
 # credential.
 identity_organisation_api = "disabled"
+
+# Warnings when a site is down, answers with errors, or the database fills up (app-alarms.tf, owner
+# 24 Dec 2026). The email subscription to the alerts topic is an operator action after the apply.
+app_alarms = true
