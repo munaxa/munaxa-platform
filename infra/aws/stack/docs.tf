@@ -256,6 +256,10 @@ module "docs_web" {
     NEXT_PUBLIC_API_URL = "http://${local.docs_api_dns}:3001"
     WEB_TRUST_PROXY     = local.docs_trust_proxy
     PASSWORD_SIGN_IN    = local.docs_password_sign_in
+    # The page's Content-Security-Policy (munaxa-docs apps/web/src/lib/content-security.ts) lets the
+    # browser reach this one bucket only: uploads go there directly, through presigned targets. The
+    # host is the S3 adapter's (virtual-hosted style, the region's own endpoint).
+    CONTENT_SECURITY_EXTRA_ORIGINS = "https://${local.docs_bucket.bucket}.s3.${var.region}.amazonaws.com"
   }
 
   create_service    = local.running
