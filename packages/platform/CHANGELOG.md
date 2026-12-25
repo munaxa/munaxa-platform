@@ -4,6 +4,23 @@ All notable changes to `@munaxa/platform`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](./VERSIONING.md).
 
+## [1.9.0] — 2026-12-25
+
+School's mobile apps get **one launcher icon each**, and the platform is the one place they live.
+Nothing else changed.
+
+### Added
+
+- **`assets/school/app-icons/<app>/`** for `student`, `parent`, `teacher` and `driver`, picked by the
+  owner on 25 Dec 2026: the white Munaxa M on a teal glow with one gold object (Student: the M's last
+  stroke is a pencil that has written a gold line; Parent: a gold roof over the M; Teacher: the M in
+  chalk on a board on an easel, with a gold star; Driver: the M on a road towards a gold location
+  pin). Each folder has `icon.png` (1024, no alpha: iOS and the stores), `icon-dark.png` (iOS dark
+  mode), and the Android adaptive layers `adaptive-background.png` / `adaptive-foreground.png`
+  (432, the artwork shrunk into the safe zone), each beside the SVG it is rendered from.
+- **`scripts/school-app-icons/`**: `draw.py` writes the SVGs, `render.mjs` renders them with
+  Chromium, `draw.py --optimize` shrinks the PNGs. A test checks every file is there at its size.
+
 ## [1.8.0] — 2026-12-01
 
 School's main colour is now **abyssal teal `#063F47`**, and the platform is the one place it is

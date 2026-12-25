@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<radialGradient id="bgd" cx="28%" cy="18%" r="95%"><stop offset="0" stop-color="#0E6470"/><stop offset=".55" stop-color="#063F47"/><stop offset="1" stop-color="#022A31"/></radialGradient>
+<linearGradient id="whd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEBEE"/></linearGradient>
+<linearGradient id="aud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD978"/><stop offset=".55" stop-color="#F7B733"/><stop offset="1" stop-color="#E0931A"/></linearGradient>
+<filter id="sdd" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#00161A" flood-opacity=".45"/></filter>
+<filter id="gld" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+</defs><rect width="1024" height="1024" fill="url(#bgd)"/></svg>
