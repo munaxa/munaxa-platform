@@ -10,7 +10,8 @@ assets/
     ├── social/         Open Graph / share images
     ├── fonts/          the theme's own faces, when it ships them (woff2 + licence)
     ├── illustrations/  spot illustrations and empty-state art
-    └── app-icons/      mobile launcher icons, one folder per app (School only, see below)
+    ├── app-icons/      mobile launcher icons, one folder per app (School, see below)
+    └── app-icon/       the mobile launcher icon of a one-app product (Work, see below)
 ```
 
 The product folder name matches its theme id in [`../themes/`](../themes) and its entry in
@@ -52,6 +53,14 @@ has `draw.py` (writes the SVGs), `render.mjs` (renders them with Chromium) and
 `draw.py --optimize`. To change an icon, change `draw.py`, run all three, and commit the SVGs and
 PNGs together. The School repository copies the PNGs into each app with its `scripts/sync-brand.mjs`
 and checks in CI that its copies still match this package.
+
+## Work app icon (`work/app-icon/`)
+
+Work ships one mobile app, so its launcher icon is one folder with the same set as a School app:
+`icon.png`, `icon-dark.png`, `adaptive-background.png`, `adaptive-foreground.png`, PNG beside its
+SVG. It is drawn by [`../scripts/work-app-icon/draw.py`](../scripts/work-app-icon) and rendered
+with the School `render.mjs`. The Work repository copies the PNGs into its app with
+`scripts/sync-app-icon.mjs` and checks in CI that its copies still match this package.
 
 ## How products use these
 
