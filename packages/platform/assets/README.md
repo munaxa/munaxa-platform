@@ -9,7 +9,8 @@ assets/
     ├── favicon/        browser and app icons
     ├── social/         Open Graph / share images
     ├── fonts/          the theme's own faces, when it ships them (woff2 + licence)
-    └── illustrations/  spot illustrations and empty-state art
+    ├── illustrations/  spot illustrations and empty-state art
+    └── app-icons/      mobile launcher icons, one folder per app (School only, see below)
 ```
 
 The product folder name matches its theme id in [`../themes/`](../themes) and its entry in
@@ -33,6 +34,24 @@ scheme. The symbol has no suffix — it is a single flat product-colour mark tha
 
 `logo2.png` and `Primary_logo.png` are both wrong: the first says nothing, the second breaks the
 casing convention.
+
+## Mobile app icons (`school/app-icons/`)
+
+School ships four mobile apps from one codebase, and each has its own launcher icon:
+`student/`, `parent/`, `teacher/`, `driver/`. Every folder holds the same set, PNG beside its SVG:
+
+| File                      | Size | Used for                                                    |
+| ------------------------- | ---- | ----------------------------------------------------------- |
+| `icon.png`                | 1024 | iOS app icon and store listing; legacy Android (no alpha)   |
+| `icon-dark.png`           | 1024 | iOS dark-mode icon                                          |
+| `adaptive-background.png` | 432  | Android adaptive icon, background layer (the teal glow)     |
+| `adaptive-foreground.png` | 432  | Android adaptive icon, foreground layer (artwork, safe zone) |
+
+They are drawn in code, not imported: [`../scripts/school-app-icons/`](../scripts/school-app-icons)
+has `draw.py` (writes the SVGs), `render.mjs` (renders them with Chromium) and
+`draw.py --optimize`. To change an icon, change `draw.py`, run all three, and commit the SVGs and
+PNGs together. The School repository copies the PNGs into each app with its `scripts/sync-brand.mjs`
+and checks in CI that its copies still match this package.
 
 ## How products use these
 
