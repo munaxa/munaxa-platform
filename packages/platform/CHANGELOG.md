@@ -4,6 +4,23 @@ All notable changes to `@munaxa/platform`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](./VERSIONING.md).
 
+## [1.10.0] — 2026-12-25
+
+Work's mobile app gets a **new launcher icon**, and the platform is the one place it lives.
+Nothing else changed.
+
+### Added
+
+- **`assets/work/app-icon/`**, picked by the owner on 25 Dec 2026: a white staff badge, tilted a
+  little, hanging from a gold clip and lanyard that tilt with it, the maroon Munaxa M printed on the
+  card and a maroon name strip below, on a maroon glow. Same file set as the School app icons:
+  `icon.png` (1024, no alpha: iOS and the stores), `icon-dark.png` (iOS dark mode), and the Android
+  adaptive layers `adaptive-background.png` / `adaptive-foreground.png` (432, the badge shrunk into
+  the safe zone), each beside the SVG it is rendered from.
+- **`scripts/work-app-icon/`**: `draw.py` writes the SVGs (rendered with
+  `scripts/school-app-icons/render.mjs`, then `draw.py --optimize`). A test checks every file is
+  there at its size.
+
 ## [1.9.0] — 2026-12-25
 
 School's mobile apps get **one launcher icon each**, and the platform is the one place they live.
