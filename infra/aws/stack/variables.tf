@@ -1026,6 +1026,12 @@ variable "control_credential_delivery" {
   }
 }
 
+variable "school_push_notifications" {
+  description = "Munaxa School phone notifications through Firebase Cloud Messaging (school-push.tf). True reads FCM_SERVICE_ACCOUNT_JSON from the school-api bundle, which must already hold it."
+  type        = bool
+  default     = false
+}
+
 variable "work_push_notifications" {
   description = "Munaxa Work push notifications through Firebase Cloud Messaging (munaxa-work ADR-0089, work-push.tf). True sets NOTIFICATIONS_PUSH_TRANSPORT=fcm on work-api and reads FCM_SERVICE_ACCOUNT_JSON from the work-api bundle, which must already hold it."
   type        = bool
