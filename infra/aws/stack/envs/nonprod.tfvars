@@ -298,6 +298,10 @@ identity_signing_kid = "identity-nonprod-2026-11"
 identity_public_keys = "[{\"kid\":\"identity-nonprod-2026-11\",\"publicKey\":\"-----BEGIN PUBLIC KEY-----\\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1PulSDhEOvX3B61NzQwO20+q4+42\\n0KcstlgmQccrRJy+byuVwhz2HiJp1itFmUBkugYOR087NqwNr2Kowk5fRQ==\\n-----END PUBLIC KEY-----\"}]"
 
 # Bundle version pins (metadata, not secrets). identity-migrate: supplied by the owner on 10 Nov 2026.
+# school-api: 26 Dec 2026, 0deb44c4 = 98f608eb plus FCM_SERVICE_ACCOUNT_JSON (the key of the service
+# account munaxa-school-push, School's own Firebase project munaxa-school; school-fcm-secret.sh
+# add-key, owner, CloudShell 11:12 UTC; key file deleted, only the version id was sent). Needed by
+# school_push_notifications = true below.
 # work-api: 5 Dec 2026, f3eaaee9 = a027bba0 plus FCM_SERVICE_ACCOUNT_JSON (the key of the Firebase
 # service account munaxa-work-push, Firebase project munaxa-work; work-fcm-secret.sh add-key, owner,
 # CloudShell 19:29 UTC; key file deleted, only the version id was sent; report
@@ -342,7 +346,7 @@ secret_version_ids = {
   # generated in AWS and never returned. school-api's CONTROL_PLANE_TOKEN is the marked placeholder
   # until the owner issues the School credential in the Control portal; RESEND_API_KEY is empty
   # (School skips mail). identity-oidc-clients: created by the connector in the same step.
-  school-api            = "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
+  school-api            = "0deb44c4-4ee6-401b-96a6-37d9d7287301" # 26 Dec: 98f608eb plus FCM_SERVICE_ACCOUNT_JSON (School push)
   school-migrate        = "00600322-99b1-49a4-a860-c8f716c6a453"
   identity-oidc-clients = "3e83e65c-8d47-461f-830f-b70110e5e711"
   # Docs sign-in with Munaxa (1 Dec 2026): created by the root connector, value generated in AWS.
@@ -413,6 +417,11 @@ identity_passkeys = true
 # approvals. The key is already in work-api version f3eaaee9 (pinned above), and Work images from
 # 178e575 on (published 5 Dec 19:15 UTC) contain the feature; testing-deploy.yml moves Testing to them.
 work_push_notifications = true
+
+# School phone notifications (school-push.tf; owner request of 26 Dec 2026, munaxa-school#79): the
+# key is in school-api version 0deb44c4 (pinned above). School images from 4c8b92c on send pushes
+# whenever the key is present; Testing app builds from munaxa-school#80 on register for them.
+school_push_notifications = true
 
 # Warnings when the database fills up or runs hot (app-alarms.tf, owner 24 Dec 2026). On-demand
 # Testing gets the database alarms only; the email subscription to the alerts topic is an operator

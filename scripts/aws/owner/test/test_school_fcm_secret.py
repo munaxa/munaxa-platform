@@ -2,7 +2,7 @@
 """Offline tests of scripts/aws/owner/school-fcm-secret.sh. No AWS call, no network.
 
 Same harness as test_identity_resend_secret.py (the fake CLI fake_aws.py and the two test-only
-substitutions). The school-api bundle is seeded at the Testing pin's version id (98f608eb) with the
+substitutions). The school-api bundle is seeded at the Testing pin's version id (0deb44c4) with the
 base keys only (RESEND_API_KEY empty, as in Testing), so add-key runs. The key file is a fake service account key in the home
 directory.
 
@@ -17,7 +17,7 @@ import test_identity_sso_secrets as sso  # noqa: E402
 
 SCRIPT = os.path.join(HERE, "..", "school-fcm-secret.sh")
 BUNDLE = "munaxa-nonprod/school-api"
-BASE = "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
+BASE = "0deb44c4-4ee6-401b-96a6-37d9d7287301"
 KEY = "FCM_SERVICE_ACCOUNT_JSON"
 # Built from parts so secret scanners do not take the fake key for a real one.
 PEM = "-----BEGIN " + "PRIVATE KEY-----\nFAKEVALUE\n-----END " + "PRIVATE KEY-----\n"

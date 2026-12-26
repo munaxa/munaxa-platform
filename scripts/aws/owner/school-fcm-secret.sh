@@ -92,7 +92,7 @@ TARGETS = [FCM_KEY]
 # The school-api version a write builds on (the Testing pin, nonprod.tfvars
 # secret_version_ids.school-api). If AWSCURRENT is anything else, values nobody reviewed would be
 # carried forward. Update this constant together with the pin before the next run.
-EXPECTED_BASE = "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
+EXPECTED_BASE = "0deb44c4-4ee6-401b-96a6-37d9d7287301"
 MAX_KEY_FILE_BYTES = 16384
 AWS_CANDIDATES = ["/usr/local/bin/aws", "/usr/bin/aws"]
 AWS_REAL_PREFIX = "/usr/local/aws-cli/v2/"
