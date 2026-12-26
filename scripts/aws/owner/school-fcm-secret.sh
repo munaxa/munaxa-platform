@@ -6,7 +6,8 @@
 # (same custody rules).
 #
 # Owner ask 26 Dec 2026: School announcements and messages like Work's, with phone notifications.
-# The School apps use the Firebase project of the Work app (munaxa-work). The key belongs to a
+# The School apps have their OWN Firebase project (owner 26 Dec: not Work's munaxa-work), so a
+# School key can never reach Work phones; this script refuses a key from munaxa-work. The key belongs to a
 # DEDICATED service account (munaxa-school-push) holding only "Firebase Cloud Messaging API Admin",
 # never the default firebase-adminsdk account; this script refuses the default account.
 #
@@ -243,6 +244,8 @@ def fcm_value_problem(v):
         return "PROJECT_ID_FORMAT"
     if not (isinstance(email, str) and re.fullmatch(r"[a-z0-9-]{6,30}@[a-z0-9-]+\.iam\.gserviceaccount\.com", email)):
         return "CLIENT_EMAIL_FORMAT"
+    if project == "munaxa-work" or not email.endswith(f"@{project}.iam.gserviceaccount.com"):
+        return "NOT_THE_SCHOOL_FIREBASE_PROJECT (use the key of the School project, not munaxa-work)"
     if email.startswith("firebase-adminsdk-"):
         return "DEFAULT_FIREBASE_ADMIN_ACCOUNT (create a dedicated account with only Firebase Cloud Messaging API Admin)"
     if not (isinstance(pem, str) and pem.startswith("-----BEGIN PRIVATE KEY-----") and pem.rstrip().endswith("-----END PRIVATE KEY-----")):

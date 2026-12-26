@@ -23,8 +23,8 @@ KEY = "FCM_SERVICE_ACCOUNT_JSON"
 PEM = "-----BEGIN " + "PRIVATE KEY-----\nFAKEVALUE\n-----END " + "PRIVATE KEY-----\n"
 
 
-def service_account(email="munaxa-school-push@munaxa-work.iam.gserviceaccount.com", **override):
-    k = {"type": "service_account", "project_id": "munaxa-work", "private_key_id": "FAKEVALUEabc123",
+def service_account(email="munaxa-school-push@munaxa-school.iam.gserviceaccount.com", **override):
+    k = {"type": "service_account", "project_id": "munaxa-school", "private_key_id": "FAKEVALUEabc123",
          "private_key": PEM, "client_email": email, "client_id": "123456789012345678901",
          "token_uri": "https://oauth2.googleapis.com/token"}
     k.update(override)
@@ -120,7 +120,7 @@ class SchoolFcmSecretTest(unittest.TestCase):
 
     def test_the_default_firebase_admin_account_is_refused(self):
         self.h.reset(bundle=school_bundle())
-        path = self.h.key_file(service_account("firebase-adminsdk-abc12@munaxa-work.iam.gserviceaccount.com"))
+        path = self.h.key_file(service_account("firebase-adminsdk-abc12@munaxa-school.iam.gserviceaccount.com"))
         rc, out = self.h.run("add-key", path, answers=["ADD"])
         self.assertEqual(rc, 1)
         self.assertIn("ABORT DEFAULT_FIREBASE_ADMIN_ACCOUNT", out)
@@ -187,6 +187,14 @@ class SchoolFcmSecretTest(unittest.TestCase):
         self.assertIn("bundle_check    ok", out)
         self.assertEqual(self.writes(), [])
         self.assertClean(out)
+
+    def test_a_key_of_the_work_firebase_project_is_refused(self):
+        self.h.reset(bundle=school_bundle())
+        work = service_account("munaxa-school-push@munaxa-work.iam.gserviceaccount.com", project_id="munaxa-work")
+        rc, out = self.h.run("add-key", self.h.key_file(work))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("ABORT NOT_THE_SCHOOL_FIREBASE_PROJECT", out)
+        self.assertEqual(self.writes(), [])
 
     def test_only_the_mail_key_may_be_empty(self):
         # RESEND_API_KEY is empty in Testing (School skips mail); any other empty value is refused.
