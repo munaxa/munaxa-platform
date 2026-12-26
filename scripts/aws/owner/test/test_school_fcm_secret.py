@@ -124,6 +124,7 @@ class SchoolFcmSecretTest(unittest.TestCase):
         rc, out = self.h.run("add-key", path, answers=["ADD"])
         self.assertEqual(rc, 1)
         self.assertIn("ABORT DEFAULT_FIREBASE_ADMIN_ACCOUNT", out)
+        self.assertIn("KEY_FILE_STILL_IN_HOME delete it now with: rm ", out)
         self.assertTrue(os.path.exists(path))
         self.assertEqual(self.writes(), [])
         self.assertClean(out)

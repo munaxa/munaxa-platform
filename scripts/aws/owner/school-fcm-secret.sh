@@ -62,7 +62,7 @@ exec /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 MODE="$MODE"
   ${AWS_CONTAINER_AUTHORIZATION_TOKEN:+AWS_CONTAINER_AUTHORIZATION_TOKEN="$AWS_CONTAINER_AUTHORIZATION_TOKEN"} \
   ${AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE:+AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE="$AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE"} \
   /usr/bin/python3 -I -W ignore - <<'PY'
-import ctypes, fcntl, getpass, json, logging, os, re, shutil, stat, subprocess, sys, tempfile, uuid, warnings
+import ctypes, fcntl, getpass, json, logging, os, re, shlex, shutil, stat, subprocess, sys, tempfile, uuid, warnings
 
 warnings.simplefilter("ignore")
 logging.disable(logging.CRITICAL)
@@ -119,6 +119,9 @@ def stop(reason):
         say("ABORT AFTER_WRITE_ATTEMPT: send these ABORT lines to Claude before doing anything else")
     else:
         say("NOTHING WRITTEN BY THIS STEP")
+    # The uploaded key is only deleted after a verified write; say so when a run stops before it.
+    if KEY_FILE and os.path.isfile(KEY_FILE) and not os.path.islink(KEY_FILE):
+        say("KEY_FILE_STILL_IN_HOME delete it now with: rm " + shlex.quote(os.path.basename(KEY_FILE)))
     cleanup()
     sys.exit(1)
 
