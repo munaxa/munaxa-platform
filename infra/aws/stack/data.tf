@@ -210,6 +210,7 @@ locals {
       ["DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET", "CONTROL_PLANE_TOKEN", "RESEND_API_KEY"],
       # Sign in with Munaxa Identity (school_identity_sign_in): `client-id=<secret>,...`.
       length(var.school_identity_sign_in) == 0 ? [] : ["IDENTITY_SIGN_IN_CLIENT_SECRETS"],
+      local.school_push_secret_keys, # school-push.tf
     )
   })
 }
