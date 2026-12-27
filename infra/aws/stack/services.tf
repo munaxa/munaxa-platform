@@ -780,7 +780,7 @@ locals {
     # File storage (storage.tf). Credentials come from the task role (school#21); no key is set.
     AWS_S3_BUCKET = local.school_files_bucket.bucket
     AWS_REGION    = var.region
-  }, local.school_identity_environment, local.school_cloud_environment, local.school_bus_directions_environment)
+  }, local.school_identity_environment, local.school_cloud_environment, local.school_bus_directions_environment, local.school_bus_route_planner_environment)
 }
 
 module "school_api" {
@@ -824,7 +824,7 @@ module "school_api" {
         Action   = ["s3:ListBucket"]
         Resource = [local.school_files_bucket.arn]
       },
-    ], local.school_bus_directions_statements) # school-bus-directions.tf
+    ], local.school_bus_directions_statements, local.school_bus_route_planner_statements) # school-bus-directions.tf, school-bus-route-planner.tf
   })
   # CONTROL_PLANE_TOKEN from its own secret once Control delivers it (control-credential-delivery.tf).
   secret_keys       = [for k in local.secret_keys["school-api"] : k if !(k == "CONTROL_PLANE_TOKEN" && contains(keys(local.control_token_secret), "school-api"))]
