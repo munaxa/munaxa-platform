@@ -158,7 +158,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/school-api",
                             "key": "DATABASE_URL",
-                            "version": "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
+                            "version": "0deb44c4-4ee6-401b-96a6-37d9d7287301"
                         },
                         "IDENTITY_OWNER_URL": {
                             "form": "full",
@@ -1082,7 +1082,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/school-api",
                             "key": "DATABASE_URL",
-                            "version": "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
+                            "version": "0deb44c4-4ee6-401b-96a6-37d9d7287301"
                         },
                         "ADMIN_EMAIL": {
                             "form": "partial",
@@ -1093,7 +1093,7 @@ MANIFEST = {
                             "form": "full",
                             "secret": "munaxa-nonprod/school-api",
                             "key": "IDENTITY_SIGN_IN_CLIENT_SECRETS",
-                            "version": "98f608eb-3f50-4ed8-b01c-73bc96b0247a"
+                            "version": "0deb44c4-4ee6-401b-96a6-37d9d7287301"
                         }
                     },
                     "environmentNames": [
