@@ -101,6 +101,17 @@ jobs:
           mv region.pmtiles "out/${key}"
           echo "tiles_key=${key}" >> "$GITHUB_OUTPUT"
 
+      - name: Place list for the map search (areas, streets, landmarks in Arabic and English)
+        env:
+          TILES_KEY: ${{ steps.extract.outputs.tiles_key }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/styles
+          # Published beside the styles (same 5-minute cache, and the publisher role may write
+          # there): apps load it once and search it on the device; nothing typed is sent anywhere.
+          node infra/maps/build-places.mjs "out/${TILES_KEY}" infra/maps/region.geojson \
+            infra/maps/search-area.geojson out/styles/places-jordan-v1.json
+
       - name: Fonts and icons (pinned basemaps-assets)
         id: assets
         run: |

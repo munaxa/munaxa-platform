@@ -11,6 +11,7 @@ No map server runs and no outside map service is called.
 | Monthly refresh (build, check, publish) | `.github/workflows/maps-refresh.yml` |
 | Region (Jordan now; add a country as another feature) | `region.geojson` |
 | Styles and checks | `lib.mjs`, `build-styles.mjs`, `check-tiles.mjs`, `test/` (`npm test`) |
+| Map search place list (country outline: `search-area.geojson`, Natural Earth, public domain) | `places-lib.mjs`, `build-places.mjs` |
 
 ## What an app uses
 
@@ -19,6 +20,7 @@ No map server runs and no outside map service is called.
 | `https://maps.munaxa.com/styles/light-en.json` | Light map, English labels |
 | `https://maps.munaxa.com/styles/light-ar.json` | Light map, Arabic labels |
 | `https://maps.munaxa.com/styles/dark-en.json`, `dark-ar.json` | Dark map |
+| `https://maps.munaxa.com/styles/places-jordan-v1.json` | Map search: areas, towns, streets and landmarks in Arabic and English (about 300 KB compressed). `rows` are `[kind, arabic, english, lng, lat, label row or -1]`, kind `c` town, `a` area, `s` street, `l` landmark. Apps search it on the device, so nothing typed is sent anywhere. |
 
 - **Web (MapLibre GL JS):** register the PMTiles protocol once (`pmtiles` npm package:
   `maplibregl.addProtocol('pmtiles', new Protocol().tile)`), then pass the style URL. The page's
