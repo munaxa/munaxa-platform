@@ -150,29 +150,37 @@ export function dedupe(entries, metres = 300) {
 }
 
 /**
- * The file: `areas` are the cities and areas (an entry's area label points into it by index),
- * `rows` are [kind, arabic, english, lng, lat, areaIndex or -1].
+ * The file: `rows` are [kind, arabic, english, lng, lat, label row or -1], towns first, then
+ * areas, streets and landmarks. A row's label is the area or town it is in.
  */
 export function buildPlacesFile({ cities, areas, streets, landmarks, built }) {
-  const zones = [...cities, ...areas];
-  // Zones by 0.1-degree cell (about 11 km), so each entry looks only at its neighbours.
+  const all = [...cities, ...areas, ...streets, ...landmarks];
+  // Labels: areas, and towns big enough to know (`big`). A wadi or a hamlet is searchable but
+  // never names where something else is.
+  const labels = [];
+  all.forEach((e, i) => {
+    if (e.k === KIND.area || (e.k === KIND.city && e.big)) labels.push(i);
+  });
+  // Labels by 0.1-degree cell (about 11 km), so each entry looks only at its neighbours.
   const cell = (v) => Math.floor(v * 10);
   const grid = new Map();
-  zones.forEach((z, i) => {
-    const key = `${cell(z.lng)}:${cell(z.lat)}`;
+  for (const i of labels) {
+    const key = `${cell(all[i].lng)}:${cell(all[i].lat)}`;
     grid.set(key, [...(grid.get(key) ?? []), i]);
-  });
-  const areaOf = (e) => {
+  }
+  const labelOf = (e) => {
     let best = -1;
     let bestD = Infinity;
     for (let dx = -2; dx <= 2; dx++) {
       for (let dy = -2; dy <= 2; dy++) {
         for (const i of grid.get(`${cell(e.lng) + dx}:${cell(e.lat) + dy}`) ?? []) {
-          const z = zones[i];
-          // An area is labelled with its city; anything else with its area or city.
+          const z = all[i];
+          // An area is labelled with its town; a street or landmark with its area or town.
           if (z === e || (e.k === KIND.area && z.k === KIND.area)) continue;
+          // A town is labelled only by a big town nearby, and a big town by nothing.
+          if (e.k === KIND.city && (e.big || z.k !== KIND.city)) continue;
           const d = distanceMetres(z.lng, z.lat, e.lng, e.lat);
-          // An area is the label within 3 km; a city within 15 km. The nearer area wins.
+          // An area within 3 km, else a town within 15 km. The nearer area wins.
           const reach = z.k === KIND.area ? 3000 : 15000;
           const score = z.k === KIND.area ? d : d + 2500;
           if (d <= reach && score < bestD) {
@@ -184,9 +192,6 @@ export function buildPlacesFile({ cities, areas, streets, landmarks, built }) {
     }
     return best;
   };
-  const rows = [];
-  for (const e of [...zones, ...streets, ...landmarks]) {
-    rows.push([e.k, e.ar, e.en, e.lng, e.lat, areaOf(e)]);
-  }
+  const rows = all.map((e) => [e.k, e.ar, e.en, e.lng, e.lat, labelOf(e)]);
   return { format: PLACES_FORMAT, built, attribution: '© OpenStreetMap contributors', rows };
 }

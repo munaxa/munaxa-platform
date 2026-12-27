@@ -54,22 +54,24 @@ test('the same place seen in two tiles is kept once', () => {
 });
 
 test('rows carry the nearest area or city as a label', () => {
-  const amman = { k: KIND.city, ar: 'عمان', en: 'Amman', lng: 35.93, lat: 31.95 };
+  const amman = { k: KIND.city, ar: 'عمان', en: 'Amman', lng: 35.93, lat: 31.95, big: true };
+  const wadi = { k: KIND.city, ar: 'وادي', en: '', lng: 35.841, lat: 31.99 };
   const khalda = { k: KIND.area, ar: 'خلدا', en: '', lng: 35.84, lat: 31.99 };
   const street = { k: KIND.street, ar: 'شارع خلدا', en: '', lng: 35.842, lat: 31.991 };
   const far = { k: KIND.landmark, ar: 'قلعة', en: 'Castle', lng: 35.7, lat: 31.18 };
   const file = buildPlacesFile({
-    cities: [amman],
+    cities: [amman, wadi],
     areas: [khalda],
     streets: [street],
     landmarks: [far],
     built: '2026-12-27',
   });
   assert.equal(file.format, 1);
-  const [ammanRow, khaldaRow, streetRow, farRow] = file.rows;
+  const [ammanRow, wadiRow, khaldaRow, streetRow, farRow] = file.rows;
   assert.equal(ammanRow[5], -1);
-  assert.equal(khaldaRow[5], 0); // Khalda, Amman
-  assert.equal(streetRow[5], 1); // Khalda Street, Khalda
+  assert.equal(wadiRow[5], 0); // a hamlet is labelled by its town, and never labels anything
+  assert.equal(khaldaRow[5], 0); // Khalda, Amman (not the hamlet next door)
+  assert.equal(streetRow[5], 2); // Khalda Street, Khalda
   assert.equal(farRow[5], -1);
   assert.ok(distanceMetres(35.84, 31.99, 35.842, 31.991) < 300);
 });

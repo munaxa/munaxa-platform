@@ -90,8 +90,11 @@ await eachFeature(z14, ['places', 'roads'], (layer, f, z, x, y, extent) => {
   if (!at) return;
   const kind = f.properties.kind;
   if (layer === 'places') {
-    if (kind === 'locality') cities.push({ k: KIND.city, ...names, ...at });
-    else if (kind === 'neighbourhood' || kind === 'macrohood')
+    if (kind === 'locality') {
+      const p = f.properties;
+      const big = ['city', 'town'].includes(p.kind_detail) || (p.population_rank ?? 0) >= 6;
+      cities.push({ k: KIND.city, ...names, ...at, big });
+    } else if (kind === 'neighbourhood' || kind === 'macrohood')
       areas.push({ k: KIND.area, ...names, ...at });
   } else if (['highway', 'major_road', 'medium_road', 'minor_road'].includes(kind)) {
     streetPoints.push({ k: KIND.street, ...names, ...at });
