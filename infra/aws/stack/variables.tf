@@ -1038,6 +1038,12 @@ variable "school_bus_directions" {
   default     = false
 }
 
+variable "school_bus_route_planner" {
+  description = "Draw best route in the School office through Amazon Location Service (school-bus-route-planner.tf). True sets BUS_ROUTE_PLANNER=1 on school-api and allows geo-routes:OptimizeWaypoints on its task role."
+  type        = bool
+  default     = false
+}
+
 variable "work_push_notifications" {
   description = "Munaxa Work push notifications through Firebase Cloud Messaging (munaxa-work ADR-0089, work-push.tf). True sets NOTIFICATIONS_PUSH_TRANSPORT=fcm on work-api and reads FCM_SERVICE_ACCOUNT_JSON from the work-api bundle, which must already hold it."
   type        = bool
