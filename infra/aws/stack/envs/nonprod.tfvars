@@ -426,6 +426,9 @@ school_push_notifications = true
 # Driver app road directions through Amazon Location routes (platform#591, owner decision 27 Dec 2026).
 school_bus_directions = true
 
+# Draw best route in the School office through Amazon Location (platform#596, owner decision 27 Dec 2026).
+school_bus_route_planner = true
+
 # Warnings when the database fills up or runs hot (app-alarms.tf, owner 24 Dec 2026). On-demand
 # Testing gets the database alarms only; the email subscription to the alerts topic is an operator
 # action after the apply.
