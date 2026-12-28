@@ -939,9 +939,23 @@ run "rds_restart_stop_is_off_by_default" {
       "EcrSignIn", "EcrPull", "Logs", "OwnSecrets", "OwnRdsMasterSecret", "OwnRdsMasterSecretByTag", "OwnKeys",
       "OwnFileBuckets", "ScheduledTasks", "PassOwnRoles", "ThisRegionOnly", "NeverFromADeployerSession",
       "NeverTheOtherEnvironment", "NeverMunaxaDocsProduction", "MunaxaDocsImagesPullOnly", "TestingBackstop",
-      "ControlTokenDelivery", "ControlTokenDeliveryEncrypt", "TestingSessionCleanup", "TestingSessionCleanupLookups",
+      "SchoolBusRoutes", "ControlTokenDelivery", "ControlTokenDeliveryEncrypt", "TestingSessionCleanup",
+      "TestingSessionCleanupLookups",
     ]
     error_message = "Off: the nonprod boundary keeps exactly the applied statements, in order."
+  }
+  # School bus routes (28 Dec 2026): only the two Amazon route actions, only on the default
+  # provider in this region, and only in the nonprod boundary.
+  assert {
+    condition = length([for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s
+      if s.Sid == "SchoolBusRoutes" && s.Effect == "Allow" &&
+      toset(s.Action) == toset(["geo-routes:CalculateRoutes", "geo-routes:OptimizeWaypoints"]) &&
+    s.Resource == "arn:aws:geo-routes:eu-central-1::provider/default"]) == 1
+    error_message = "The nonprod boundary allows exactly the two School route actions on the default provider."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_policy.workload_boundary["prod"].policy).Statement : s if s.Sid == "SchoolBusRoutes"]) == 0
+    error_message = "The prod boundary gains no School route statement yet."
   }
   assert {
     condition = (
@@ -1009,8 +1023,8 @@ run "rds_restart_stop_on_adds_exactly_these_statements" {
     error_message = "On: the nonprod boundary gains exactly StartExecution on this state machine, ListSchedules, and DescribeSecret on the nonprod master secret."
   }
   assert {
-    condition     = length(jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement) == 24
-    error_message = "On: the nonprod boundary has the 20 applied statements plus 4, nothing else changed."
+    condition     = length(jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement) == 25
+    error_message = "On: the nonprod boundary has the 21 applied statements plus 4, nothing else changed."
   }
   assert {
     condition = [for s in jsondecode(aws_iam_policy.workload_boundary["prod"].policy).Statement : s.Sid] == [
