@@ -163,6 +163,16 @@ resource "aws_iam_policy" "workload_boundary" {
           "arn:aws:ecs:${var.region}:${var.account_id}:service/munaxa-${each.key}/*",
         ]
       },
+      # School bus routes from Amazon Location (stack/school-bus-directions.tf and
+      # school-bus-route-planner.tf): the driver's road directions and the office's "Draw best
+      # route". Only these two actions, only on Amazon's own route provider in this region. The
+      # School API task role's own policy still names them, so no other role gains them.
+      {
+        Sid      = "SchoolBusRoutes"
+        Effect   = "Allow"
+        Action   = ["geo-routes:CalculateRoutes", "geo-routes:OptimizeWaypoints"]
+        Resource = ["arn:aws:geo-routes:${var.region}::provider/default"]
+      },
       ] : [], [for statement in [
         # Licence credentials delivered by Control (stack/control-credential-delivery.tf): when the
         # owner issues a product's credential in the Control portal, Control writes it into that
