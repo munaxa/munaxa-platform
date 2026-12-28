@@ -171,7 +171,7 @@ resource "aws_iam_policy" "workload_boundary" {
         Sid      = "SchoolBusRoutes"
         Effect   = "Allow"
         Action   = ["geo-routes:CalculateRoutes", "geo-routes:OptimizeWaypoints"]
-        Resource = "arn:aws:geo-routes:${var.region}::provider/default"
+        Resource = ["arn:aws:geo-routes:${var.region}::provider/default"]
       },
       ] : [], [for statement in [
         # Licence credentials delivered by Control (stack/control-credential-delivery.tf): when the

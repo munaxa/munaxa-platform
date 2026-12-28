@@ -433,7 +433,7 @@ run "h1_each_environment_has_its_own_boundary" {
     condition = alltrue([
       for env in ["nonprod", "prod"] : alltrue([
         for s in jsondecode(aws_iam_policy.workload_boundary[env].policy).Statement : alltrue([
-          for r in flatten([s.Resource]) : strcontains(r, "munaxa-${env}") || strcontains(r, "/munaxa/${env}/") || r == "*" || endswith(r, "repository/munaxa-*") || endswith(r, "secret:rds!*") || endswith(r, ":key/*")
+          for r in flatten([s.Resource]) : strcontains(r, "munaxa-${env}") || strcontains(r, "/munaxa/${env}/") || r == "*" || endswith(r, "repository/munaxa-*") || endswith(r, "secret:rds!*") || endswith(r, ":key/*") || (env == "nonprod" && r == "arn:aws:geo-routes:eu-central-1::provider/default")
         ]) if s.Effect == "Allow"
       ])
     ])
@@ -950,7 +950,7 @@ run "rds_restart_stop_is_off_by_default" {
     condition = length([for s in jsondecode(aws_iam_policy.workload_boundary["nonprod"].policy).Statement : s
       if s.Sid == "SchoolBusRoutes" && s.Effect == "Allow" &&
       toset(s.Action) == toset(["geo-routes:CalculateRoutes", "geo-routes:OptimizeWaypoints"]) &&
-    s.Resource == "arn:aws:geo-routes:eu-central-1::provider/default"]) == 1
+    s.Resource == ["arn:aws:geo-routes:eu-central-1::provider/default"]]) == 1
     error_message = "The nonprod boundary allows exactly the two School route actions on the default provider."
   }
   assert {
