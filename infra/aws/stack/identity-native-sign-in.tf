@@ -39,11 +39,16 @@ variable "identity_native_clients" {
     error_message = "identity_native_clients: each id is 3 to 64 of a-z, 0-9 and -, with at least one redirect URI."
   }
 
-  # An exchange client is a configured confidential client (Identity refuses any other at start).
+  # An exchange client is a configured confidential client (Identity refuses any other at start):
+  # one of identity_oidc_clients, or School's cloud client (cloud_setup.school_client_id, which
+  # cloud-setup.tf adds to Identity's clients for every cloud school's organisation).
   validation {
     condition = alltrue(flatten([
       for client in var.identity_native_clients : [
-        for exchange in client.exchange_clients : contains([for oidc in var.identity_oidc_clients : oidc.client_id], exchange)
+        for exchange in client.exchange_clients : contains(concat(
+          [for oidc in var.identity_oidc_clients : oidc.client_id],
+          try(var.cloud_setup.school_client_id, null) == null ? [] : [var.cloud_setup.school_client_id],
+        ), exchange)
       ]
     ]))
     error_message = "identity_native_clients: every exchange client is a client_id in identity_oidc_clients."

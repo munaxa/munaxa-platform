@@ -293,12 +293,19 @@ class Manifest(unittest.TestCase):
         # Native app sign-in (identity-native-sign-in.tf): id|redirect URIs[|exchange clients], ';'-joined.
         self.assertEqual(identity.get("IDENTITY_NATIVE_SIGN_IN", "disabled"), value("identity_native_sign_in"))
         clients = re.search(r"^identity_native_clients\s*=\s*\[(.*?)^\]", tfvars, re.M | re.S).group(1)
+        cloud = re.search(r'^cloud_setup\s*=.*?school_client_id\s*=\s*"([^"]+)"', tfvars, re.M)
+        cloud_school = cloud.group(1) if cloud else None
+        self.assertIn(cloud_school, (None, "school-nonprod"))
         rendered = []
         for entry in re.findall(r"\{(.*?)\}", clients, re.S):
             cid = re.search(r'id\s*=\s*"([^"]+)"', entry).group(1)
             uris = re.findall(r'"([^"]+)"', re.search(r"redirect_uris\s*=\s*\[(.*?)\]", entry, re.S).group(1))
             exchange = re.search(r"exchange_clients\s*=\s*\[(.*?)\]", entry, re.S)
-            parts = [cid, " ".join(uris)] + ([" ".join(re.findall(r'"([^"]+)"', exchange.group(1)))] if exchange else [])
+            # The manifest is the Stage E view without cloud_setup (its IDENTITY_OIDC_CLIENTS lists no
+            # cloud client either), so School's cloud client (cloud_setup.school_client_id, an exchange
+            # client of school-mobile since platform#599) is not in its copy.
+            exchange_ids = [x for x in re.findall(r'"([^"]+)"', exchange.group(1)) if x != cloud_school] if exchange else []
+            parts = [cid, " ".join(uris)] + ([" ".join(exchange_ids)] if exchange_ids else [])
             rendered.append("|".join(parts))
         self.assertEqual(identity["IDENTITY_NATIVE_CLIENTS"], ";".join(rendered))
         if re.search(r"^\s*identity_default_organisation\s*=", tfvars, re.M):
