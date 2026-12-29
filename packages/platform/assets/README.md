@@ -142,8 +142,10 @@ these:
   recovering geometry, and it never reaches the output.
 - **On-dark.** The `munaxa.` wordmark is set in neutral ink, and on a dark ground it has to be
   white. The `-on-dark` lockups apply exactly that: the neutral ink is remapped to white pixel for
-  pixel, alpha preserved. **The product colour does not change between schemes** — only the
-  neutral does. There is no separate dark-mode brand colour and none was invented.
+  pixel, alpha preserved. The product colour does not change between schemes, except for School
+  and Work (`LIFT_ON_DARK`), whose brand colours are too dark to read on a dark ground: their
+  on-dark lockups wear the theme's own `brand.color.light` (School `#669BA5`, Work `#D27499`).
+  No new colour was invented for this.
 - **Compose.** Finished artwork centred, unscaled in aspect, on a flat canvas for the icons and
   the share image.
 

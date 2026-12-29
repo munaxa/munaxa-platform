@@ -4,6 +4,17 @@ All notable changes to `@munaxa/platform`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](./VERSIONING.md).
 
+## [1.10.1] — 2026-12-29
+
+### Fixed
+
+- **Work's dark logo is coloured, like School's** (owner, 29 Dec 2026). The `-on-dark` Work
+  lockups (`wordmark`, `horizontal-lockup`, `stacked-lockup`) and the dark share card now draw
+  the symbol and the word "work" in Work's `brand.color.light` (`#D27499`), with "munaxa." in
+  white. The burgundy `#6E1E43` they wore before was barely visible on a dark ground. Work joins
+  School in `LIFT_ON_DARK` in `scripts/import-brand-artwork.py`, so a later re-import keeps it.
+  The light lockups and the symbol are unchanged.
+
 ## [1.10.0] — 2026-12-25
 
 Work's mobile app gets a **new launcher icon**, and the platform is the one place it lives.
