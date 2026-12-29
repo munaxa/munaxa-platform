@@ -33,7 +33,7 @@ Five operations, and only these:
              wordmark's ink, the white knockouts — are left exactly alone.
   on-dark  — the neutral ink of the wordmark is remapped to white, alpha preserved. The canonical
              product colour does not change between schemes, except for a product in LIFT_ON_DARK
-             (School), whose brand is too dark to read on a dark ground and wears
+             (School and Work), whose brand is too dark to read on a dark ground and wears
              `brand.color.light` there instead.
   compose  — placing finished artwork, unscaled in aspect, on a flat canvas for icons and the
              share image.
@@ -129,10 +129,11 @@ def canonical_colors() -> dict[str, str]:
 
 
 # Products whose brand is too dark to read on a dark ground (abyssal teal #063F47 is 1.6:1 on the
-# dark card). Their on-dark lockups and the dark share card use `brand.color.light` instead (the
+# dark card; Work's burgundy #6E1E43 all but vanished there too, and the owner asked on 29 Dec 2026
+# for Work's dark logo to be coloured like School's). Their on-dark lockups and the dark share card use `brand.color.light` instead (the
 # dark scheme's `--primary`), so the mark stays legible in dark mode. Every other product keeps
 # its canonical colour on both grounds.
-LIFT_ON_DARK = {"school"}
+LIFT_ON_DARK = {"school", "work"}
 
 
 def on_dark_colour(product: str) -> str:
