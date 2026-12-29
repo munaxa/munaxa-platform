@@ -397,10 +397,12 @@ identity_native_sign_in = "enabled"
 # The Munaxa Teacher and Munaxa Driver apps (2 Dec 2026, munaxa-identity#60 ADR-0013, munaxa-school#51,
 # report 2026-12-02-testing-latest-versions): school-mobile signs in on the app's own screen, and
 # School's server (its confidential client school-munaxa-demo) exchanges that sign-in once for its own
-# School session. Same claimed https return link pattern on the School host.
+# School session. Same claimed https return link pattern on the School host. School's cloud client
+# school-nonprod (every cloud school's organisation, e.g. Al Nakheel Test School) exchanges it too:
+# without it only munaxa-demo staff could sign in to the School staff apps (owner test, 29 Dec 2026).
 identity_native_clients = [
   { id = "work-mobile", redirect_uris = ["https://work.test.munaxa.com/app/signed-in"] },
-  { id = "school-mobile", redirect_uris = ["https://school.test.munaxa.com/app/signed-in"], exchange_clients = ["school-munaxa-demo"] },
+  { id = "school-mobile", redirect_uris = ["https://school.test.munaxa.com/app/signed-in"], exchange_clients = ["school-munaxa-demo", "school-nonprod"] },
 ]
 work_mobile_android_sha256 = [
   "27:90:29:2D:90:58:BF:C0:02:43:AA:E5:D5:5E:D2:43:26:61:C2:7E:71:4A:1E:B7:6B:A8:55:F7:FC:B0:3D:7F",
