@@ -4,6 +4,16 @@ All notable changes to `@munaxa/platform`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](./VERSIONING.md).
 
+## [1.11.1] — 2026-12-31
+
+### Fixed
+
+- **`CountUp` works where NumberFlow cannot run.** On the server, and in a test DOM where the
+  NumberFlow element is not registered, `CountUp` now renders the plain formatted figure
+  (`18,420.500 JOD`) and switches to the rolling number only in a browser. In 1.11.0 a re-render
+  there threw `this.el?.willUpdate is not a function` (Docs' accessibility suite). Same look in
+  the browser.
+
 ## [1.11.0] — 2026-12-31
 
 ### Changed
