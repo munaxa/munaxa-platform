@@ -1,74 +1,85 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import NumberFlow from '@number-flow/react';
 
 /**
- * Counts a number up to `value` the first time it scrolls into view. Progressive: renders the
- * final value immediately without JS or under prefers-reduced-motion, so it's never blank and
- * never animates when motion is unwelcome.
+ * A figure that rolls into place (owner, 31 Dec 2026: NumberFlow for the number cards, kept in the
+ * shared kit). The first time it scrolls into view the digits roll up from 0; after that, a new
+ * `value` rolls only the digits that change.
+ *
+ * Progressive: the final value is in the server HTML, so it is never blank. Under
+ * prefers-reduced-motion it shows the value at once and never rolls. Digits are Western (1, 2, 3)
+ * in every language, as Munaxa's cards show them.
  */
 export function CountUp({
   value,
   decimals = 0,
-  durationMs = 1100,
+  durationMs,
   prefix = '',
   suffix = '',
   separator = ',',
+  locales = 'en-GB',
   className,
 }: {
   value: number;
   decimals?: number;
+  /** How long one roll takes. Leave out for NumberFlow's own timing. */
   durationMs?: number;
   prefix?: string;
   suffix?: string;
-  separator?: string;
+  /** ',' groups thousands (the default); '' turns grouping off. */
+  separator?: ',' | '';
+  /** Number format. Keep the default unless a page needs another digit set. */
+  locales?: Intl.LocalesArgument;
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const [display, setDisplay] = useState(value);
-  const started = useRef(false);
+  const [shown, setShown] = useState(value);
+  const [seen, setSeen] = useState(false);
 
-  function format(n: number) {
-    const fixed = n.toFixed(decimals);
-    const [int, frac] = fixed.split('.');
-    const grouped = int!.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
-    return `${prefix}${grouped}${frac ? '.' + frac : ''}${suffix}`;
-  }
-
+  // Roll up from 0 the first time the figure scrolls into view.
   useEffect(() => {
     const node = ref.current;
-    if (!node || started.current) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-
-    setDisplay(0);
+    if (!node || seen) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSeen(true);
+      return;
+    }
+    setShown(0);
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting || started.current) continue;
-          started.current = true;
-          io.disconnect();
-          const start = performance.now();
-          const tick = (now: number) => {
-            const t = Math.min(1, (now - start) / durationMs);
-            // easeOutCubic
-            const eased = 1 - Math.pow(1 - t, 3);
-            setDisplay(value * eased);
-            if (t < 1) requestAnimationFrame(tick);
-            else setDisplay(value);
-          };
-          requestAnimationFrame(tick);
-        }
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        io.disconnect();
+        requestAnimationFrame(() => setSeen(true));
       },
       { threshold: 0.4 },
     );
     io.observe(node);
     return () => io.disconnect();
-  }, [value, durationMs]);
+  }, [seen]);
+
+  useEffect(() => {
+    if (seen) setShown(value);
+  }, [seen, value]);
 
   return (
     <span ref={ref} className={className}>
-      {format(display)}
+      <NumberFlow
+        value={shown}
+        animated={seen}
+        locales={locales}
+        format={{
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+          useGrouping: separator === ',',
+        }}
+        {...(prefix ? { prefix } : {})}
+        {...(suffix ? { suffix } : {})}
+        {...(durationMs === undefined
+          ? {}
+          : { spinTiming: { duration: durationMs, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' } })}
+      />
     </span>
   );
 }
