@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import NumberFlow from '@number-flow/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import NumberFlow, { type Format } from '@number-flow/react';
 
 /**
  * A figure that rolls into place (owner, 31 Dec 2026: NumberFlow for the number cards, kept in the
  * shared kit). The first time it scrolls into view the digits roll up from 0; after that, a new
  * `value` rolls only the digits that change.
  *
- * Progressive: the final value is in the server HTML, so it is never blank. Under
- * prefers-reduced-motion it shows the value at once and never rolls. Digits are Western (1, 2, 3)
+ * Progressive: the server HTML (and any page without the NumberFlow element, such as a test DOM)
+ * gets the plain formatted value, so it is never blank. Under prefers-reduced-motion it shows the
+ * value at once and never rolls. Digits are Western (1, 2, 3)
  * in every language, as Munaxa's cards show them.
  */
 export function CountUp({
@@ -37,11 +38,25 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement | null>(null);
   const [shown, setShown] = useState(value);
   const [seen, setSeen] = useState(false);
+  const [rolls, setRolls] = useState(false);
+  const format = useMemo<Format>(
+    () => ({
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+      useGrouping: separator === ',',
+    }),
+    [decimals, separator],
+  );
+
+  // NumberFlow only where its custom element is registered (a browser). Elsewhere it cannot update.
+  useEffect(() => {
+    setRolls(typeof customElements !== 'undefined' && !!customElements.get('number-flow-react'));
+  }, []);
 
   // Roll up from 0 the first time the figure scrolls into view.
   useEffect(() => {
     const node = ref.current;
-    if (!node || seen) return;
+    if (!node || seen || !rolls) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setSeen(true);
       return;
@@ -57,11 +72,21 @@ export function CountUp({
     );
     io.observe(node);
     return () => io.disconnect();
-  }, [seen]);
+  }, [seen, rolls]);
 
   useEffect(() => {
     if (seen) setShown(value);
   }, [seen, value]);
+
+  if (!rolls) {
+    return (
+      <span ref={ref} className={className}>
+        {prefix}
+        {new Intl.NumberFormat(locales, format).format(value)}
+        {suffix}
+      </span>
+    );
+  }
 
   return (
     <span ref={ref} className={className}>
@@ -69,11 +94,7 @@ export function CountUp({
         value={shown}
         animated={seen}
         locales={locales}
-        format={{
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals,
-          useGrouping: separator === ',',
-        }}
+        format={format}
         {...(prefix ? { prefix } : {})}
         {...(suffix ? { suffix } : {})}
         {...(durationMs === undefined
