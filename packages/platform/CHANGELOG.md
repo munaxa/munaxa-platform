@@ -4,6 +4,18 @@ All notable changes to `@munaxa/platform`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](./VERSIONING.md).
 
+## [1.11.0] — 2026-12-31
+
+### Changed
+
+- **`CountUp` rolls its digits with NumberFlow** (owner, 31 Dec 2026: picked NumberFlow for the
+  number cards, then asked for it in the shared kit). The first time a figure scrolls into view
+  its digits roll up from 0; a new `value` then rolls only the digits that change. The value is
+  in the server HTML and nothing moves under `prefers-reduced-motion`. Numbers are formatted with
+  `Intl.NumberFormat` (`locales`, default `en-GB`, Western digits), so thousands are grouped.
+  `separator` now takes `','` (default) or `''` (no grouping); `durationMs` is optional and, when
+  given, sets the roll's length. New dependency `@number-flow/react` 0.6.2 (MIT).
+
 ## [1.10.1] — 2026-12-29
 
 ### Fixed
